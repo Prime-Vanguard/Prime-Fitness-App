@@ -1,9 +1,9 @@
-import { SelectionIndicator } from "./selection-indicator";
+import { ForgeBand } from "./forge-band";
 import { ChevronDown } from "lucide-react";
 import { fetchAll } from "@/lib/pagination";
 import { useUnits } from "@/hooks/use-units";
 import { displayWeight, weightUnit } from "@/lib/units";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { weekStart } from "@/lib/streaks";
@@ -70,18 +70,12 @@ export function MuscleHeatmap({ userId }: { userId: string }) {
     locale === "ar" ? names[m] : m.charAt(0).toUpperCase() + m.slice(1);
   const volume = data?.groups[selected];
   return (
-    <section
-      className="mt-6 rounded-xl border border-border bg-card p-4 sm:p-5"
-      data-stitch-muscle-volume
-    >
-      <h2 className="font-display text-lg font-bold">
+    <ForgeBand className="mt-5 sm:p-6" data-stitch-muscle-volume>
+      <h2 className="font-display text-xl font-bold">
         {l("This week's muscle volume", "حجم تدريب العضلات هذا الأسبوع")}
       </h2>
       <p className="mt-1 text-xs text-muted-foreground">
-        {l(
-          "Monday–Sunday · Cairo time. Completed working sets only; a single side counts as half a set. Drop volume stays grouped; timed work is measured in seconds. Brightness is not recovery advice.",
-          "الاثنين–الأحد بتوقيت القاهرة. مجموعات العمل المكتملة فقط؛ الجانب الواحد نصف مجموعة. حجم الدروب مجمع، والثبات بالثواني. الألوان ليست نصيحة للتعافي.",
-        )}
+        {l("Monday to Sunday, Cairo time.", "من الاثنين للأحد بتوقيت القاهرة.")}
       </p>
       {/* A failed refresh does not invalidate previously loaded results or selection. */}
       {error && (
@@ -115,67 +109,76 @@ export function MuscleHeatmap({ userId }: { userId: string }) {
             />
           )}
           {data && (
-            <details className="mt-5 rounded-lg bg-background p-4" data-muscle-breakdown>
-              <summary className="disclosure-trigger flex min-h-11 cursor-pointer items-center gap-2 py-3 text-sm font-semibold">
-                <ChevronDown aria-hidden className="disclosure-chevron size-4 shrink-0" />
-                {l("Muscle breakdown", "تفاصيل العضلات")}
-              </summary>
-              <p className="text-xs text-muted-foreground">
-                {l(
-                  "Sorted by working sets. External-load volume and hold seconds are separate measures; they are not a recovery score.",
-                  "مرتبة حسب مجموعات العمل. حجم الحمل الخارجي وثواني الثبات مقياسان منفصلان وليسا درجة للتعافي.",
-                )}
-              </p>
-              <ol className="mt-3 space-y-2">
-                {[...MUSCLES]
-                  .sort((a, b) => data.groups[b].sets - data.groups[a].sets)
-                  .map((m) => (
-                    <li
-                      key={m}
-                      className="flex flex-wrap justify-between gap-2 border-t border-border py-3 text-xs"
-                    >
-                      <strong>{label(m)}</strong>
-                      <span>
-                        <bdi>
-                          {data.groups[m].sets} {l("sets", "مجموعات")} ·{" "}
-                          {Math.round(displayWeight(data.groups[m].kg, units))} {weightUnit(units)}{" "}
-                          · {data.groups[m].seconds} s
-                        </bdi>
-                      </span>
-                    </li>
-                  ))}
-              </ol>
-            </details>
-          )}
-          {data && (
-            <div className="sliding-selection mt-5 flex flex-wrap gap-3" data-muscle-controls>
-              {/* The marker follows the inspected muscle, independently of volume shading. */}
-              <SelectionIndicator />
-              {MUSCLES.map((m) => (
-                <button
-                  key={m}
-                  aria-pressed={selected === m}
-                  onClick={() => setSelected(m)}
-                  className={`min-h-11 rounded-lg border px-3 py-2 text-xs ${selected === m ? "border-gold bg-background text-foreground" : "border-transparent bg-background text-muted-foreground"}`}
-                >
-                  {label(m)} · {data?.groups[m].sets ?? "—"}
-                </button>
-              ))}
-            </div>
-          )}
-          {data && (
-            <p className="mt-5 rounded-lg bg-background p-4 text-sm" aria-live="polite">
-              <strong>{label(selected)}</strong>: {volume?.sets ?? 0} {l("sets", "مجموعات")} ·{" "}
-              {Math.round(displayWeight(volume?.kg ?? 0, units)).toLocaleString(
-                numberLocale(locale),
-              )}{" "}
-              {weightUnit(units)} {l("lifted (reps × weight)", "مرفوع (التكرارات × الوزن)")}
-              {" · "}
-              {volume?.seconds ?? 0} {l("hold seconds", "ثواني ثبات")}
+            <p className="surface-inset mt-4 p-3 text-sm" aria-live="polite">
+              <strong>{label(selected)}</strong>:{" "}
+              <bdi>
+                {volume?.sets ?? 0} {l("sets", "مجموعات")} ·{" "}
+                {Math.round(displayWeight(volume?.kg ?? 0, units)).toLocaleString(
+                  numberLocale(locale),
+                )}{" "}
+                {weightUnit(units)} · {volume?.seconds ?? 0} {l("s hold", "ث ثبات")}
+              </bdi>
             </p>
           )}
+          {data && !MUSCLES.some((m) => data.groups[m].sets > 0) && (
+            <p className="mt-4 text-sm text-muted-foreground">
+              {l(
+                "Finish a workout this week and the muscles you trained light up here.",
+                "خلّص تمرين الأسبوع ده والعضلات اللي اتمرنت هتنوّر هنا.",
+              )}
+            </p>
+          )}
+          {data && (
+            // Ranked by working sets; every muscle stays a button so the map works by keyboard.
+            <ul className="mt-5 flex flex-wrap gap-3" data-muscle-controls>
+              {[...MUSCLES]
+                .sort((x, y) => data.groups[y].sets - data.groups[x].sets)
+                .map((m, index, sorted) => {
+                  const g = data.groups[m];
+                  const worked = g.sets > 0;
+                  const ring = `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold border ${selected === m ? "border-gold" : "border-transparent"}`;
+                  // Trained muscles get a full row; the rest collapse into small buttons.
+                  return worked ? (
+                    <li key={m} className="basis-full">
+                      <button
+                        type="button"
+                        aria-pressed={selected === m}
+                        onClick={() => setSelected(m)}
+                        className={`surface-inset flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-start text-sm ${ring}`}
+                      >
+                        <span className="font-semibold">{label(m)}</span>
+                        <bdi className="text-xs tabular-nums">
+                          {g.sets} {l("sets", "مجموعات")}
+                          {g.kg > 0 &&
+                            ` · ${Math.round(displayWeight(g.kg, units)).toLocaleString(numberLocale(locale))} ${weightUnit(units)}`}
+                          {g.seconds > 0 && ` · ${g.seconds} ${l("s", "ث")}`}
+                        </bdi>
+                      </button>
+                    </li>
+                  ) : (
+                    <Fragment key={m}>
+                      {index > 0 && data.groups[sorted[index - 1]!].sets > 0 && (
+                        <li className="basis-full pt-1 text-xs text-muted-foreground">
+                          {l("Not trained this week", "ما اتمرنتش الأسبوع ده")}
+                        </li>
+                      )}
+                      <li>
+                        <button
+                          type="button"
+                          aria-pressed={selected === m}
+                          onClick={() => setSelected(m)}
+                          className={`surface-inset min-h-11 px-3 py-2 text-xs text-muted-foreground ${ring}`}
+                        >
+                          {label(m)}
+                        </button>
+                      </li>
+                    </Fragment>
+                  );
+                })}
+            </ul>
+          )}
           {!!data?.unmapped && (
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-3 text-xs text-muted-foreground">
               {data.unmapped}{" "}
               {l(
                 "sets have an unrecognized muscle label and are not mapped.",
@@ -183,8 +186,20 @@ export function MuscleHeatmap({ userId }: { userId: string }) {
               )}
             </p>
           )}
+          <details className="mt-4 text-xs text-muted-foreground" data-muscle-breakdown>
+            <summary className="disclosure-trigger flex min-h-11 cursor-pointer items-center gap-2 py-3 text-sm font-semibold text-foreground">
+              <ChevronDown aria-hidden className="disclosure-chevron size-4 shrink-0" />
+              {l("How it's calculated", "طريقة الحساب")}
+            </summary>
+            <p>
+              {l(
+                "Completed working sets only; a single side counts as half a set. Drop volume stays grouped, and timed work is measured in seconds. Volume is reps × weight. Gold means more sets; it is not recovery advice.",
+                "مجموعات العمل المكتملة فقط؛ الجانب الواحد نصف مجموعة. حجم الدروب مجمع، والثبات بالثواني. الحجم = التكرارات × الوزن. الذهبي يعني مجموعات أكتر، ومش نصيحة للتعافي.",
+              )}
+            </p>
+          </details>
         </>
       )}
-    </section>
+    </ForgeBand>
   );
 }

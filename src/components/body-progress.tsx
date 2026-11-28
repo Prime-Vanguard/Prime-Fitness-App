@@ -291,6 +291,24 @@ export function BodyProgress({ userId }: { userId: string }) {
       )}
       {series.length > 1 && <DeferredProgressChart series={series} label={label} unit={unit} />}
       {!ordered.length && completeHistory && (
+        // A ghost line previews where the trend will draw; it carries no data.
+        <svg
+          aria-hidden
+          viewBox="0 0 300 60"
+          className="mb-2 h-16 w-full text-gold/30 rtl:-scale-x-100"
+          preserveAspectRatio="none"
+        >
+          <path
+            d="M0 48 C40 44 60 30 100 34 S160 20 200 24 S260 10 300 12"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeDasharray="6 6"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+      )}
+      {!ordered.length && completeHistory && (
         <p className="text-sm text-muted-foreground">
           {l(
             "Add your first body check to start your trend.",
