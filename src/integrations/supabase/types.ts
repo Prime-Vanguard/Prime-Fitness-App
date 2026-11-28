@@ -1780,18 +1780,21 @@ export type Database = {
         Row: {
           code: string;
           discoverable: boolean;
+          feed_auto_share: boolean;
           member_id: string;
           sharing: boolean;
         };
         Insert: {
           code?: string;
           discoverable?: boolean;
+          feed_auto_share?: boolean;
           member_id: string;
           sharing?: boolean;
         };
         Update: {
           code?: string;
           discoverable?: boolean;
+          feed_auto_share?: boolean;
           member_id?: string;
           sharing?: boolean;
         };
@@ -2404,6 +2407,7 @@ export type Database = {
         Returns: undefined;
       };
       social_action: { Args: { _data?: Json; _op: string }; Returns: Json };
+      feed_action: { Args: { _data?: Json; _op: string }; Returns: Json };
       start_session_occurrence: {
         Args: { _occurrence: string; _session: string; _started: string };
         Returns: Json;

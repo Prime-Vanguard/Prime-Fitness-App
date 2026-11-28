@@ -3846,6 +3846,119 @@ test("member-code discovery is opt-in and a reviewed friend request uses the soc
   await expect(page.getByText("Request sent", { exact: false })).toBeVisible();
 });
 
+/** A friend's post as feed_action returns it, with the shared fixture exercises. */
+function feedPostFixture(overrides: Row = {}) {
+  return {
+    id: crypto.randomUUID(),
+    member_id: crypto.randomUUID(),
+    author: "Training Friend",
+    mine: false,
+    audience: null,
+    created_at: new Date().toISOString(),
+    respect: 2,
+    fire: 0,
+    reaction: null,
+    summary: {
+      title: "Push day",
+      finished_at: new Date().toISOString(),
+      duration_seconds: 3000,
+      volume_kg: 2400,
+      working_sets: 6,
+      hold_seconds: 0,
+      exercise_count: 2,
+      exercises: [
+        {
+          exercise_id: exerciseId,
+          name_en: "Bench Press",
+          name_ar: "ضغط صدر",
+          sets: 4,
+          best: { weight_kg: 60, reps: 5 },
+          new_best: true,
+        },
+        {
+          exercise_id: secondExercise,
+          name_en: "Barbell Row",
+          name_ar: null,
+          sets: 2,
+          best: null,
+          new_best: false,
+        },
+      ],
+    },
+    ...overrides,
+  };
+}
+
+test("the feed shows a friend's workout, reacts, goes offline cleanly and copies the workout", async ({
+  page,
+  context,
+}) => {
+  await fakeBackend(context);
+  await trainingFeatures(context, { social: true });
+  const post = feedPostFixture();
+  const calls: Row[] = [];
+  let autoShare = false;
+  await context.route("**/rest/v1/rpc/feed_action", (route) => {
+    const body = route.request().postDataJSON();
+    calls.push(body);
+    if (body._op === "auto_share") autoShare = body._data.on;
+    if (body._op === "list")
+      return route.fulfill({ json: { posts: [post], more: false, auto_share: autoShare } });
+    return route.fulfill({ json: {} });
+  });
+  // Visiting Train once downloads the exercise library that "Do this workout" uses.
+  await page.goto("/train");
+  await expect(page.getByRole("button", { name: "Start workout", exact: true })).toBeVisible();
+  await page.goto("/today");
+  const circle = page.getByRole("region", { name: "Workout feed" });
+  await expect(circle.getByRole("heading", { name: "From your circle" })).toBeVisible();
+  await expect(circle.getByRole("article", { name: "Training Friend: Push day" })).toBeVisible();
+  await page.goto("/rewards?section=community&community=feed");
+  const card = page.getByRole("article", { name: "Training Friend: Push day" });
+  await expect(card).toContainText("New best");
+  await expect(card).toContainText("60 kg × 5");
+  await expect(card).toContainText("2400 kg");
+  const respect = card.getByRole("button", { name: /Respect/ });
+  await respect.click();
+  await expect(respect).toHaveAttribute("aria-pressed", "true");
+  await expect(respect).toContainText("3");
+  expect(calls.at(-1)).toEqual({ _op: "react", _data: { post_id: post.id, kind: "respect" } });
+  await respect.click();
+  await expect(respect).toHaveAttribute("aria-pressed", "false");
+  expect(calls.at(-1)).toEqual({ _op: "react", _data: { post_id: post.id, kind: null } });
+  const autoShareBox = page.getByLabel(/Post every finished workout automatically/);
+  await autoShareBox.click();
+  await expect(autoShareBox).toBeChecked();
+  await expect
+    .poll(() => calls.find((c) => c._op === "auto_share"))
+    .toEqual({
+      _op: "auto_share",
+      _data: { on: true },
+    });
+  await context.setOffline(true);
+  await expect(page.getByText("Connect to see your circle's workouts.")).toBeVisible();
+  await context.setOffline(false);
+  await card.getByRole("button", { name: "Do this workout", exact: true }).click();
+  await expect(page).toHaveURL(/\/train/);
+  await expect(page.getByText("Push day").first()).toBeVisible();
+  await expect(page.getByText("Barbell Row").first()).toBeVisible();
+});
+
+test("the Arabic feed reads right to left with Arabic actions", async ({ page, context }) => {
+  await fakeBackend(context, "ar");
+  await trainingFeatures(context, { social: true });
+  await context.route("**/rest/v1/rpc/feed_action", (route) =>
+    route.fulfill({ json: { posts: [feedPostFixture()], more: false, auto_share: false } }),
+  );
+  await page.goto("/rewards?section=community&community=feed");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  const card = page.getByRole("article", { name: "Training Friend: Push day" });
+  await expect(card).toContainText("ضغط صدر");
+  await expect(card).toContainText("أفضل رقم جديد");
+  await expect(card.getByRole("button", { name: /احترام/ })).toBeVisible();
+  await expect(card.getByRole("button", { name: "اعمل التمرين ده" })).toBeVisible();
+});
+
 test("focused exercise cards retain drafts and edit the original set with delete undo", async ({
   page,
   context,
@@ -11556,6 +11669,12 @@ test("mission debrief shows confirmed XP, then the held level-up forges with a r
   context,
 }) => {
   const backend = await fakeBackend(context);
+  await trainingFeatures(context, { social: true });
+  const shares: Row[] = [];
+  await context.route("**/rest/v1/rpc/feed_action", (route) => {
+    shares.push(route.request().postDataJSON());
+    return route.fulfill({ json: { id: crypto.randomUUID() } });
+  });
   const version = crypto.randomUUID();
   backend.tables.program_assignments = [
     { id: crypto.randomUUID(), member_id: userId, program_version_id: version, active: true },
@@ -11722,6 +11841,19 @@ test("mission debrief shows confirmed XP, then the held level-up forges with a r
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { shared?: string }).shared))
     .toBe("prime-fitness-workout.png image/png 1");
+  await page.keyboard.press("Escape");
+  // Posting to the feed sends only the session and the chosen audience.
+  await complete.getByRole("button", { name: "Post to feed", exact: true }).click();
+  const posting = page.getByRole("dialog", { name: "Post this workout" });
+  await posting.getByRole("radio", { name: "Friends and pod" }).click();
+  await posting.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(posting.getByText("Posted.")).toBeVisible();
+  expect(shares).toEqual([
+    {
+      _op: "share",
+      _data: { session_id: backend.tables.workout_sessions![0]!.id, audience: "both" },
+    },
+  ]);
 });
 
 test("rank-up plays the ascension and a new badge leaves a dot on Rewards until opened", async ({

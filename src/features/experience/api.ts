@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { SyncRequestError } from "@/lib/queued-sync-access";
-type FeatureMethod = "social_action" | "save_cardio_log" | "get_cardio_history";
+type FeatureMethod = "social_action" | "feed_action" | "save_cardio_log" | "get_cardio_history";
 // One typed RPC boundary; validate backend JSON before it enters feature state.
 export async function featureCall<N extends FeatureMethod, T>(
   name: N,

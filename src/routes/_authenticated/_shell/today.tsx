@@ -17,6 +17,7 @@ import { RankCrest } from "@/components/rank-crest";
 import { useI18n } from "@/lib/i18n";
 import { numberLocale } from "@/lib/number-locale";
 import { ForgeBand } from "@/components/forge-band";
+import { WorkoutFeed } from "@/features/social/feed";
 import { Button } from "@/components/ui/button";
 import {
   campaignToPlay,
@@ -531,6 +532,10 @@ function Today() {
             </p>
           )}
         </section>
+      </div>
+
+      <div className="mt-4">
+        <WorkoutFeed userId={user.id} preview />
       </div>
 
       <div className="mt-4">

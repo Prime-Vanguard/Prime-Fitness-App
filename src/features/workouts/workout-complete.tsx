@@ -21,6 +21,7 @@ import { useCountUp } from "@/hooks/use-count-up";
 import { debriefRecord, holdForWorkout, updateDebrief } from "@/lib/celebrate";
 import { RankCrest } from "@/components/rank-crest";
 import { WorkoutShareCard } from "./workout-share-card";
+import { PostToFeed } from "@/features/social/post-to-feed";
 
 const DEBRIEF_MS = 3500;
 
@@ -473,6 +474,7 @@ export function WorkoutComplete({
         newBest={newBest}
         showRank
       />
+      {receipt.workingSets > 0 && <PostToFeed userId={memberId} sessionId={receipt.id} />}
       <div className="grid gap-3 sm:grid-cols-2">
         <Button asChild className="h-auto min-h-11 whitespace-normal text-center">
           <Link to="/train" search={{ section: "history", session: receipt.id }}>
