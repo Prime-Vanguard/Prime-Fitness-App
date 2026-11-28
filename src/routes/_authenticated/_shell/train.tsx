@@ -14,7 +14,8 @@ import { PageHeader } from "@/components/page-header";
 import { MemberSections } from "@/components/member-sections";
 import { LegacyWorkoutRecovery } from "@/components/legacy-workout-recovery";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { ForgeBand } from "@/components/forge-band";
+import { supabase } from "@/integrations/supabase/client";
 import { RenameWorkoutSheet } from "@/components/rename-workout-sheet";
 import { renameWorkout } from "@/lib/workout-title";
 import { useI18n } from "@/lib/i18n";
@@ -47,8 +48,9 @@ function Train() {
   const { workout: w, ready, error } = controller;
   const { data: features } = useTrainingFeatures(user.id);
   const queryClient = useQueryClient();
-  const [newName, setNewName] = useState("");
   const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);
+  // One repeat at a time: a second tap while history loads would start a second session.
+  const [repeating, setRepeating] = useState(false);
   const search = Route.useSearch(),
     navigate = Route.useNavigate();
   const section = search.section ?? "workout",
@@ -69,12 +71,12 @@ function Train() {
   });
   const history = historyResult?.rows;
   // Shares the unfiltered first history page cache; a failed read just hides the card.
-  const latest = useQuery({
+  const recent = useQuery({
     enabled: ready && section === "workout" && !w.session,
     queryKey: ["sessions", user.id, 0, undefined, undefined, undefined],
     networkMode: "always",
     queryFn: ({ signal }) => loadWorkoutHistoryPage(user.id, {}, signal),
-  }).data?.rows[0];
+  }).data?.rows.slice(0, 3);
   const linkedOutsidePage =
     !!expandedHistory && !!history && !history.some((s) => s.id === expandedHistory);
   const linked = useQuery({
@@ -91,6 +93,74 @@ function Train() {
   });
   const displayedHistory =
     linkedOutsidePage && linked.data ? [linked.data, ...(history ?? [])] : history;
+  const recentIds = (recent ?? []).map((s) => s.id);
+  // Exercise names for the recent cards; a failed or offline read only hides the names.
+  const recentExercises = useQuery({
+    enabled: recentIds.length > 0 && section === "workout" && ready && !w.session,
+    queryKey: ["recent-exercises", user.id, recentIds.join()],
+    retry: 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("workout_exercises")
+        .select("session_id,snapshot")
+        .eq("member_id", user.id)
+        .in("session_id", recentIds);
+      if (error) throw error;
+      return data;
+    },
+  }).data;
+  const exerciseNames = (sessionId: string) =>
+    (recentExercises ?? [])
+      .filter((row) => row.session_id === sessionId)
+      .map((row) => {
+        const snap = row.snapshot as { name_en?: string; name_ar?: string | null } | null;
+        return (locale === "ar" && snap?.name_ar) || snap?.name_en || "";
+      })
+      .filter((name, i, all) => !!name && all.indexOf(name) === i);
+  // Starts a free session with a past workout's exercises and working-set counts.
+  const repeat = (s: { id: string; title: string | null }) => {
+    setRepeating(true);
+    void repeatSession(s)
+      .catch((e: Error) => toast.error(e.message))
+      .finally(() => setRepeating(false));
+  };
+  const repeatSession = async (s: { id: string; title: string | null }) => {
+    const { slots, sets } = await loadWorkoutHistoryDetails(
+      user.id,
+      s.id,
+      AbortSignal.timeout(15000),
+    );
+    const snapshotExercises = slots.map((slot) =>
+      exerciseWithSnapshot(
+        slot.exercise_id,
+        slot.snapshot,
+        (w.exercises as ExerciseGuidance[]).find((exercise) => exercise.id === slot.exercise_id),
+      ),
+    );
+    if (!snapshotExercises.length)
+      throw new Error(l("This workout has no exercises to repeat.", "لا توجد تمارين لتكرارها."));
+    await controller.start(
+      // A generic source keeps the generic title so the session header names the muscles.
+      !s.title || ["Workout", "تمرين"].includes(s.title)
+        ? t("workout")
+        : `${s.title} · ${l("Repeat", "تكرار")}`,
+      slots.map((slot, i) => ({
+        id: slot.exercise_id,
+        sets: Math.max(
+          1,
+          sets.filter((row) => row.workout_exercise_id === slot.id && row.set_role === "working")
+            .length,
+        ),
+        reps: String(
+          sets.find((row) => row.workout_exercise_id === slot.id)?.duration_seconds ??
+            sets.find((row) => row.workout_exercise_id === slot.id)?.reps ??
+            "",
+        ),
+        exercise: snapshotExercises[i]!,
+      })),
+      snapshotExercises,
+    );
+  };
   if (ready && w.session && search.view !== "overview")
     return <WorkoutSession key={`${w.session.id}:${units}`} controller={controller} />;
   return (
@@ -213,76 +283,88 @@ function Train() {
             </Button>
           </section>
         ) : (
-          <div className="mt-5 rounded-xl bg-card p-4">
+          <ForgeBand className="mt-5">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-heading text-base font-bold">{l("Free session", "جلسة حرة")}</h2>
-              <Dumbbell aria-hidden className="h-5 w-5 shrink-0 text-muted-foreground" />
+              <h2 className="font-display text-xl font-bold">{l("Free session", "جلسة حرة")}</h2>
+              <Dumbbell aria-hidden className="size-6 shrink-0 text-gold" />
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
               {l(
-                "Your sets save on this device first, then sync when connected.",
-                "تُحفظ مجموعاتك على هذا الجهاز أولاً، ثم تُزامن عند الاتصال.",
+                "Add exercises as you go and name it when you like. Sets save on this phone first.",
+                "ضيف التمارين وإنت بتتمرن وسمّيه وقت ما تحب. المجموعات بتتحفظ على الموبايل الأول.",
               )}
             </p>
-            <label className="mt-4 block text-xs text-muted-foreground">
-              {l("Workout name (optional)", "اسم التمرين (اختياري)")}
-              <Input
-                className="mt-1"
-                maxLength={80}
-                placeholder={l("e.g. Push day", "مثال: يوم الدفع")}
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-              />
-            </label>
             <Button
-              className="mt-3 w-full"
+              className="mt-4 w-full"
               size="lg"
               disabled={!w.exercises.length}
               onClick={() => {
-                // Blank keeps the generic title, which the session header replaces with trained muscles.
-                void controller
-                  .start(newName.trim().slice(0, 80) || t("workout"))
-                  .then(() => setNewName(""))
-                  .catch((e: Error) => toast.error(e.message));
+                // The generic title is replaced in the session header by the muscles trained.
+                void controller.start(t("workout")).catch((e: Error) => toast.error(e.message));
               }}
             >
               {t("startWorkout")}
             </Button>
-          </div>
+          </ForgeBand>
         ))}
-      {section === "workout" && ready && !w.session && latest && (
-        <button
-          type="button"
-          onClick={() => void navigate({ search: { section: "history", session: latest.id } })}
-          className="mt-4 flex min-h-16 w-full items-center gap-4 rounded-2xl bg-card p-4 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-        >
-          <History aria-hidden className="size-5 shrink-0 text-gold" />
-          <span className="min-w-0 flex-1">
-            <span className="block text-xs text-muted-foreground">
-              {l("Last workout", "آخر تمرين")}
-            </span>
-            <span className="block truncate font-heading font-bold">
-              {latest.title || t("workout")}
-            </span>
-            <span className="block text-xs text-muted-foreground">
-              {new Date(latest.started_at).toLocaleDateString(numberLocale(locale), {
-                timeZone: "Africa/Cairo",
-                weekday: "short",
-                day: "numeric",
-                month: "short",
-              })}
-              {" · "}
-              {(() => {
-                const sets = latest.set_logs?.[0]?.count ?? 0;
-                return l(sets === 1 ? "1 set" : `${sets} sets`, `${sets} مجموعة`);
-              })()}
-            </span>
-          </span>
-          <ChevronRight
-            aria-hidden
-            className="size-5 shrink-0 text-muted-foreground rtl:rotate-180"
-          />
-        </button>
+      {section === "workout" && ready && !w.session && !!recent?.length && (
+        <section className="mt-6" aria-labelledby="recent-workouts">
+          <h2 id="recent-workouts" className="font-heading text-base font-bold">
+            {l("Recent workouts", "آخر التمارين")}
+          </h2>
+          <ul className="mt-3 space-y-3">
+            {recent.map((s) => {
+              const sets = s.set_logs?.[0]?.count ?? 0;
+              const names = exerciseNames(s.id);
+              return (
+                <li key={s.id} className="surface-card p-4">
+                  <button
+                    type="button"
+                    onClick={() => void navigate({ search: { section: "history", session: s.id } })}
+                    className="flex min-h-11 w-full items-center gap-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                  >
+                    <History aria-hidden className="size-5 shrink-0 text-gold" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-heading font-bold">
+                        {s.title || t("workout")}
+                      </span>
+                      <span className="block text-xs text-muted-foreground">
+                        {new Date(s.started_at).toLocaleDateString(numberLocale(locale), {
+                          timeZone: "Africa/Cairo",
+                          weekday: "short",
+                          day: "numeric",
+                          month: "short",
+                        })}
+                        {", "}
+                        {l(sets === 1 ? "1 set" : `${sets} sets`, `${sets} مجموعة`)}
+                      </span>
+                    </span>
+                    <ChevronRight
+                      aria-hidden
+                      className="size-5 shrink-0 text-muted-foreground rtl:rotate-180"
+                    />
+                  </button>
+                  {!!names.length && (
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      {names.slice(0, 4).join(l(", ", "، "))}
+                      {names.length > 4 &&
+                        l(` and ${names.length - 4} more`, ` و${names.length - 4} كمان`)}
+                    </p>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="mt-3"
+                    disabled={!ready || !!w.session || repeating}
+                    onClick={() => repeat(s)}
+                  >
+                    {l("Repeat workout", "تكرار الجلسة")}
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
       {features?.cardio && section === "workout" && (
         <button
@@ -495,54 +577,8 @@ function Train() {
                       <Button
                         size="sm"
                         variant="outline"
-                        disabled={!!w.session || !ready}
-                        onClick={() => {
-                          void (async () => {
-                            const { slots, sets } = await loadWorkoutHistoryDetails(
-                              user.id,
-                              s.id,
-                              AbortSignal.timeout(15000),
-                            );
-                            const snapshotExercises = slots.map((slot) =>
-                              exerciseWithSnapshot(
-                                slot.exercise_id,
-                                slot.snapshot,
-                                (w.exercises as ExerciseGuidance[]).find(
-                                  (exercise) => exercise.id === slot.exercise_id,
-                                ),
-                              ),
-                            );
-                            if (!snapshotExercises.length)
-                              throw new Error(
-                                l(
-                                  "This workout has no exercises to repeat.",
-                                  "لا توجد تمارين لتكرارها.",
-                                ),
-                              );
-                            await controller.start(
-                              `${s.title ?? t("workout")} · ${l("Repeat", "تكرار")}`,
-                              slots.map((slot, i) => ({
-                                id: slot.exercise_id,
-                                sets: Math.max(
-                                  1,
-                                  sets.filter(
-                                    (row) =>
-                                      row.workout_exercise_id === slot.id &&
-                                      row.set_role === "working",
-                                  ).length,
-                                ),
-                                reps: String(
-                                  sets.find((row) => row.workout_exercise_id === slot.id)
-                                    ?.duration_seconds ??
-                                    sets.find((row) => row.workout_exercise_id === slot.id)?.reps ??
-                                    "",
-                                ),
-                                exercise: snapshotExercises[i]!,
-                              })),
-                              snapshotExercises,
-                            );
-                          })().catch((e) => toast.error(e.message));
-                        }}
+                        disabled={!!w.session || !ready || repeating}
+                        onClick={() => repeat(s)}
                       >
                         {l("Repeat workout", "تكرار الجلسة")}
                       </Button>

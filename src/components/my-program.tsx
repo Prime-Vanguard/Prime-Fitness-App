@@ -1,6 +1,7 @@
 import { SelectionIndicator } from "./selection-indicator";
 import { useState } from "react";
-import { LockKeyhole, CalendarDays, ChevronDown } from "lucide-react";
+import { LockKeyhole, CalendarDays, ChevronDown, ClipboardList } from "lucide-react";
+import { EmptyState } from "./empty-state";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { loadAssignedTraining } from "@/lib/training-assignment";
@@ -54,9 +55,32 @@ export function MyProgram({
     return <p role="status">{locale === "ar" ? "..." : "Loading assigned program..."}</p>;
   if (!data)
     return (
-      <p className="mt-6 rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
-        {t("noProgram")}
-      </p>
+      <div className="mt-6">
+        <EmptyState
+          icon={ClipboardList}
+          text={
+            canStart
+              ? locale === "ar"
+                ? "لسه مفيش برنامج. مدربك هيحدده، ولحد ما يحصل اتمرن بحرية."
+                : "No program yet. Your coach assigns one; until then, train freely."
+              : t("noProgram")
+          }
+          action={
+            canStart && (
+              <Button
+                variant="outline"
+                // Free sessions need the downloaded exercise library, as on the Workout tab.
+                disabled={!exercises.length}
+                onClick={() =>
+                  void onStart(t("workout"), []).catch((e: Error) => toast.error(e.message))
+                }
+              >
+                {locale === "ar" ? "ابدأ جلسة حرة" : "Start a free session"}
+              </Button>
+            )
+          }
+        />
+      </div>
     );
   const items = (data.program_items ?? [])
     .filter((i) => i.week === week)

@@ -1131,7 +1131,7 @@ for (const locale of ["en", "ar"] as const) {
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
         .toBe(true);
     }
-    const metrics = page.locator("[data-stitch-progress-metrics]");
+    const metrics = page.locator("[data-progress-metrics-scope]");
     await expect(metrics).toContainText(locale === "ar" ? "بما فيه المستورد" : "including imports");
     await expect(metrics).toContainText(locale === "ar" ? "القاهرة" : "Cairo time");
   });
@@ -5466,15 +5466,13 @@ for (const locale of ["en", "ar"] as const) {
     for (const width of [320, 390, 1280]) {
       await page.setViewportSize({ width, height: 844 });
       const spacing = await page.locator("[data-stitch-muscle-volume]").evaluate((section) => {
-        const disclosure = section
-          .querySelector("[data-muscle-breakdown]")!
-          .getBoundingClientRect();
         const controls = section.querySelector("[data-muscle-controls]")!;
-        const style = getComputedStyle(controls);
+        const disclosure = section.querySelector("[data-muscle-breakdown]")!;
         return {
-          vertical: controls.getBoundingClientRect().top - disclosure.bottom,
-          row: parseFloat(style.rowGap),
-          column: parseFloat(style.columnGap),
+          vertical:
+            disclosure.getBoundingClientRect().top - controls.getBoundingClientRect().bottom,
+          row: parseFloat(getComputedStyle(controls).rowGap),
+          column: parseFloat(getComputedStyle(controls).columnGap),
         };
       });
       expect(spacing.vertical).toBeGreaterThanOrEqual(16);
@@ -9547,14 +9545,112 @@ test("offline finish waits for server acceptance before showing the durable comp
   expect(backend.tables.workout_sessions![0]!.id).toBe(id);
 });
 
-test("workout names are set at start, changed mid-workout and renamed in history", async ({
+test("muscle volume lists trained muscles first, then untrained ones once", async ({
+  page,
+  context,
+}) => {
+  const backend = await fakeBackend(context);
+  const now = new Date().toISOString();
+  const sessionId = "00000000-0000-4000-8000-000000073000";
+  backend.tables.workout_sessions = [
+    {
+      id: sessionId,
+      member_id: userId,
+      title: "Push",
+      origin: "native",
+      started_at: now,
+      finished_at: now,
+    },
+  ];
+  backend.tables.set_logs = [1, 2, 3].map((set_number) => ({
+    id: crypto.randomUUID(),
+    member_id: userId,
+    session_id: sessionId,
+    exercise_id: exerciseId,
+    set_number,
+    reps: 8,
+    weight_kg: 60,
+    set_role: "working",
+    side: "bilateral",
+    logging_mode: "weighted_reps",
+    load_convention: "external_total",
+    created_at: now,
+    workout_sessions: { finished_at: now },
+  }));
+  const muscle = String(backend.tables.exercises!.find((e) => e.id === exerciseId)!.muscle);
+  await page.goto("/progress");
+  const items = page.locator("[data-muscle-controls] > li");
+  await expect(items.first()).toContainText("3 sets");
+  await expect(items.first()).toContainText(new RegExp(muscle, "i"));
+  await expect(items.nth(1)).toHaveText("Not trained this week");
+  await expect(page.getByText("Not trained this week", { exact: true })).toHaveCount(1);
+  await items.nth(2).getByRole("button").click();
+  await expect(items.nth(2).getByRole("button")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-stitch-muscle-volume] [aria-live]")).toContainText("0 sets");
+});
+
+test("Train lists recent workouts with their exercises and repeats one", async ({
+  page,
+  context,
+}) => {
+  const backend = await fakeBackend(context);
+  const exercise = backend.tables.exercises!.find((e) => e.id === exerciseId)!;
+  const sessionId = "00000000-0000-4000-8000-000000071000";
+  backend.tables.workout_sessions = [
+    {
+      id: sessionId,
+      member_id: userId,
+      title: "Upper strength",
+      origin: "native",
+      started_at: "2026-11-20T09:00:00Z",
+      finished_at: "2026-11-20T09:45:00Z",
+    },
+  ];
+  const slotId = crypto.randomUUID();
+  backend.tables.workout_exercises = [
+    {
+      id: slotId,
+      member_id: userId,
+      session_id: sessionId,
+      exercise_id: exerciseId,
+      snapshot: exercise,
+    },
+  ];
+  backend.tables.set_logs = [1, 2].map((set_number) => ({
+    id: crypto.randomUUID(),
+    member_id: userId,
+    session_id: sessionId,
+    workout_exercise_id: slotId,
+    exercise_id: exerciseId,
+    set_number,
+    reps: 8,
+    weight_kg: 50,
+    set_role: "working",
+    side: "bilateral",
+    logging_mode: "weighted_reps",
+    load_convention: "external_total",
+    created_at: "2026-11-20T09:10:00Z",
+  }));
+  await page.goto("/train");
+  const recent = page.getByRole("region", { name: "Recent workouts" });
+  await expect(recent.getByText("Upper strength")).toBeVisible();
+  await expect(recent).toContainText(String(exercise.name_en));
+  await recent.getByRole("button", { name: "Repeat workout", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Upper strength · Repeat", exact: true }),
+  ).toBeVisible();
+});
+
+test("workout names are set in the session, changed mid-workout and renamed in history", async ({
   page,
   context,
 }) => {
   const backend = await fakeBackend(context);
   await page.goto("/train");
-  await page.getByLabel("Workout name (optional)", { exact: true }).fill("  Push day  ");
   await page.getByRole("button", { name: "Start workout", exact: true }).click();
+  await page.getByRole("button", { name: "Rename workout", exact: true }).click();
+  await page.getByRole("dialog").getByLabel("Workout name", { exact: true }).fill("  Push day  ");
+  await page.getByRole("dialog").getByRole("button", { name: "Save name", exact: true }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Push day", exact: true }),
   ).toBeVisible();

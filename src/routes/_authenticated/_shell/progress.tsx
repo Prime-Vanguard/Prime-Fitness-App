@@ -231,6 +231,7 @@ function Page() {
         ))}
       {section === "overview" && (
         <>
+          <MuscleHeatmap userId={user.id} />
           {overview.isPending && (
             <LoadingPlaceholder
               label={locale === "ar" ? "جارٍ تحميل الملخص…" : "Loading progress summary…"}
@@ -245,8 +246,6 @@ function Page() {
             </p>
           )}
           {!overview.isPending && <ProgressMetrics data={overview.data} />}
-
-          <MuscleHeatmap userId={user.id} />
         </>
       )}
       {(section === "body" || visited.has("body")) && (
