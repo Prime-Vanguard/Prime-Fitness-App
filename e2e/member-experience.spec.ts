@@ -4512,6 +4512,11 @@ test("history details retain all sets and frozen labels with catalogue visuals o
   await expect(bench.locator('img[src*="/images/0025-"]')).toBeVisible();
   await expect(page.getByRole("region", { name: "Old hold", exact: true })).toContainText("35 sec");
   await expect(page.getByText("88888", { exact: false })).toHaveCount(0);
+  // A past workout can be shared as a card too.
+  await page.getByRole("button", { name: "Share workout", exact: true }).click();
+  const shareCard = page.getByRole("dialog", { name: "Your workout card" });
+  await expect(shareCard.getByRole("img")).toHaveAttribute("alt", /^Imported training, /);
+  await shareCard.getByRole("button", { name: "Close", exact: true }).click();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => window.scrollTo(0, 0));
   expect(
@@ -11690,6 +11695,33 @@ test("mission debrief shows confirmed XP, then the held level-up forges with a r
   await sound.getByRole("button", { name: "Turn on sound", exact: true }).click();
   await expect(sound).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem("pf-celebration-sound"))).toBe("on");
+  // The workout card: story by default, square on request, shared as one PNG file.
+  await page.evaluate(() => {
+    const w = window as unknown as { shared?: string };
+    Object.assign(navigator, {
+      canShare: () => true,
+      share: async ({ files }: { files: File[] }) => {
+        w.shared = `${files[0]!.name} ${files[0]!.type} ${files.length}`;
+      },
+    });
+  });
+  await complete.getByRole("button", { name: "Share workout", exact: true }).click();
+  const share = page.getByRole("dialog", { name: "Your workout card" });
+  const card = share.getByRole("img");
+  await expect(card).toHaveAttribute("alt", /Duration \d+ min, Volume \d+ kg, Working sets \d+/);
+  const size = () =>
+    card.evaluate((img: HTMLImageElement) => `${img.naturalWidth}x${img.naturalHeight}`);
+  await expect.poll(size).toBe("1080x1920");
+  await share.getByRole("radio", { name: "Square", exact: true }).click();
+  await expect(share.getByRole("radio", { name: "Square" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect.poll(size).toBe("1080x1080");
+  await share.getByRole("button", { name: "Share", exact: true }).click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { shared?: string }).shared))
+    .toBe("prime-fitness-workout.png image/png 1");
 });
 
 test("rank-up plays the ascension and a new badge leaves a dot on Rewards until opened", async ({

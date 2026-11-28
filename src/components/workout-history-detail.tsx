@@ -10,16 +10,26 @@ import { useI18n } from "@/lib/i18n";
 import { Button } from "./ui/button";
 import { ExerciseThumbnail } from "./exercise-thumbnail";
 import { ExerciseDetail } from "./exercise-discovery";
+import { completionFromSets } from "@/lib/workout-completion";
+import { WorkoutShareCard } from "@/features/workouts/workout-share-card";
 
 export function WorkoutHistoryDetail({
   memberId,
   sessionId,
+  session,
   exercises,
   guidanceEnabled,
   units,
 }: {
   memberId: string;
   sessionId: string;
+  session?: {
+    title: string | null;
+    started_at: string;
+    finished_at: string;
+    time_precision: string;
+    activity_date: string | null;
+  };
   exercises: ExerciseGuidance[];
   guidanceEnabled: boolean;
   units: Units;
@@ -151,6 +161,27 @@ export function WorkoutHistoryDetail({
           </section>
         );
       })}
+      {session && groups.size > 0 && (
+        <WorkoutShareCard
+          receipt={completionFromSets(
+            {
+              id: sessionId,
+              title: session.title,
+              startedAt: session.started_at,
+              finishedAt: session.finished_at,
+            },
+            (data?.sets ?? []).map((set) => ({ ...set, slot: set.workout_exercise_id ?? "" })),
+            [...groups.values()].map((group) => group.exercise),
+          )}
+          memberId={memberId}
+          units={units}
+          activityDate={
+            session.time_precision === "date"
+              ? (session.activity_date ?? session.finished_at.slice(0, 10))
+              : null
+          }
+        />
+      )}
       {detail && guidanceEnabled && (
         <ExerciseDetail
           key={detail.id}
