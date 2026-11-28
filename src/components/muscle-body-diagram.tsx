@@ -1,19 +1,6 @@
-import Body, { type ExtendedBodyPart, type Slug } from "react-muscle-highlighter";
+import Body from "react-muscle-highlighter";
 import { MUSCLES, type Muscle } from "@/lib/muscle-volume";
-
-// These surfaces visualize aggregate groups, not separately measured muscle volumes.
-const surfaces: Record<Muscle, Slug[]> = {
-  chest: ["chest"],
-  back: ["upper-back", "lower-back", "trapezius"],
-  shoulders: ["deltoids"],
-  biceps: ["biceps"],
-  triceps: ["triceps"],
-  core: ["abs", "obliques"],
-  quads: ["quadriceps"],
-  hamstrings: ["hamstring"],
-  glutes: ["gluteal"],
-  calves: ["calves"],
-};
+import { muscleBodyData, surfaces } from "@/lib/muscle-body-data";
 
 export function MuscleBodyDiagram({
   sets,
@@ -27,20 +14,7 @@ export function MuscleBodyDiagram({
   locale: string;
 }) {
   const ar = locale === "ar";
-  const max = Math.max(1, ...MUSCLES.map((m) => sets[m] ?? 0));
-  const data: ExtendedBodyPart[] = MUSCLES.flatMap((muscle) =>
-    surfaces[muscle].map((slug) => ({
-      slug,
-      color:
-        (sets[muscle] ?? 0)
-          ? `rgba(212,175,55,${0.3 + ((sets[muscle] ?? 0) / max) * 0.7})`
-          : "#2C3E55",
-      styles: {
-        stroke: selected === muscle ? "#F1F5F9" : "#61748D",
-        strokeWidth: selected === muscle ? 4 : 1.5,
-      },
-    })),
-  );
+  const data = muscleBodyData(sets, selected);
   return (
     <div className="mx-auto my-4 w-full max-w-md">
       <div className="grid grid-cols-2 gap-3" dir="ltr">

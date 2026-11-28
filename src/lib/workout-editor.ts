@@ -385,7 +385,9 @@ export function workoutSlots(w: Pick<Workout, "plan" | "sets">) {
   return slots;
 }
 
-export const workingCount = (sets: WorkoutSet[]) =>
+export const workingCount = (
+  sets: { set_role?: string | null | undefined; side?: string | null | undefined }[],
+) =>
   sets.reduce(
     (n, s) =>
       n +

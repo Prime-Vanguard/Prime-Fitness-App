@@ -20,6 +20,7 @@ import { useGamification } from "@/hooks/use-gamification";
 import { useCountUp } from "@/hooks/use-count-up";
 import { debriefRecord, holdForWorkout, updateDebrief } from "@/lib/celebrate";
 import { RankCrest } from "@/components/rank-crest";
+import { WorkoutShareCard } from "./workout-share-card";
 
 const DEBRIEF_MS = 3500;
 
@@ -178,6 +179,14 @@ export function WorkoutComplete({
     if (on) void celebrationSound("chime");
     setOfferSound(false);
   };
+  const newBest = new Set(
+    top
+      .filter((set) => {
+        const earlier = prior.data?.get(set.exerciseId);
+        return !!earlier && set.e1rm > earlier.best1rm;
+      })
+      .map((set) => set.exerciseId),
+  );
   const ranges = receipt.repRanges;
   const rangeTotal = ranges ? ranges.strength + ranges.hypertrophy + ranges.endurance : 0;
   return (
@@ -410,15 +419,14 @@ export function WorkoutComplete({
           <h3 className="font-heading text-base font-bold">{l("Top sets", "أفضل المجموعات")}</h3>
           <ul className="divide-y divide-border rounded-xl bg-card px-4">
             {top.map((set) => {
-              const earlier = prior.data?.get(set.exerciseId);
-              const newBest = !!earlier && set.e1rm > earlier.best1rm;
+              const isNewBest = newBest.has(set.exerciseId);
               return (
                 <li key={set.exerciseId} className="flex items-center justify-between gap-3 py-3">
                   <span className="min-w-0 break-words text-sm font-medium">
                     {(locale === "ar" && set.nameAr) || set.name || l("Exercise", "تمرين")}
                   </span>
                   <span className="flex shrink-0 items-center gap-2 text-sm tabular-nums">
-                    {newBest && (
+                    {isNewBest && (
                       <span className="best-plate rounded-full bg-gold/15 px-2 py-0.5 text-xs font-semibold text-gold">
                         {l("New best", "أفضل رقم جديد")}
                       </span>
@@ -458,6 +466,13 @@ export function WorkoutComplete({
       >
         {l("View confirmed XP and PV points in Rewards", "عرض نقاط XP وPV المعتمدة في المكافآت")}
       </Link>
+      <WorkoutShareCard
+        receipt={receipt}
+        memberId={memberId}
+        units={units}
+        newBest={newBest}
+        showRank
+      />
       <div className="grid gap-3 sm:grid-cols-2">
         <Button asChild className="h-auto min-h-11 whitespace-normal text-center">
           <Link to="/train" search={{ section: "history", session: receipt.id }}>

@@ -553,6 +553,7 @@ function Train() {
                       <WorkoutHistoryDetail
                         memberId={user.id}
                         sessionId={s.id}
+                        session={s}
                         exercises={w.exercises as ExerciseGuidance[]}
                         guidanceEnabled={features?.guidance === true}
                         units={units}
