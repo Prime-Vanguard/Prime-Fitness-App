@@ -17,6 +17,7 @@ import { VanguardRoadmap } from "@/components/vanguard-roadmap";
 import { XpGuide } from "@/components/xp-guide";
 import { PodCommunity } from "@/components/pod-community";
 import { SocialPanel } from "@/features/social/social-panel";
+import { WorkoutFeed } from "@/features/social/feed";
 import { ShareAchievement } from "@/components/share-achievement";
 import { Gift } from "lucide-react";
 import { useSinceLastVisit } from "@/hooks/use-since-last-visit";
@@ -63,12 +64,12 @@ export const Route = createFileRoute("/_authenticated/_shell/rewards")({
     raw: Record<string, unknown>,
   ): {
     section?: "journey" | "shop" | "community" | "activity" | undefined;
-    community?: "pods" | "friends" | "challenges" | "leaderboard" | undefined;
+    community?: "feed" | "pods" | "friends" | "challenges" | "leaderboard" | undefined;
   } => ({
     section: pageSection(raw["section"], ["journey", "shop", "community", "activity"], "journey"),
     community: pageSection(
       raw["community"],
-      ["pods", "friends", "challenges", "leaderboard"],
+      ["feed", "pods", "friends", "challenges", "leaderboard"],
       "pods",
     ),
   }),
@@ -485,6 +486,7 @@ function Page() {
               value={community}
               appearance="segmented"
               items={[
+                ...(features?.social ? [["feed", l("Feed", "الدايرة")] as const] : []),
                 ["pods", l("Pods", "المجموعات")],
                 ...(features?.social
                   ? [
@@ -503,6 +505,11 @@ function Page() {
                 })
               }
             />
+            {community === "feed" && (
+              <div className="mt-4">
+                <WorkoutFeed userId={user.id} />
+              </div>
+            )}
             <div hidden={community !== "pods"}>
               <PodCommunity userId={user.id} active={community === "pods"} />
             </div>
@@ -513,14 +520,15 @@ function Page() {
                 active={community === "friends" || community === "challenges"}
               />
             </div>
-            {!features?.social && (community === "friends" || community === "challenges") && (
-              <p role="status" className="mt-4 text-sm">
-                {l(
-                  "Social availability could not be confirmed. Choose Pods or reconnect.",
-                  "تعذر تأكيد إتاحة الميزات الاجتماعية. اختر المجموعات أو أعد الاتصال.",
-                )}
-              </p>
-            )}
+            {!features?.social &&
+              (community === "feed" || community === "friends" || community === "challenges") && (
+                <p role="status" className="mt-4 text-sm">
+                  {l(
+                    "Social availability could not be confirmed. Choose Pods or reconnect.",
+                    "تعذر تأكيد إتاحة الميزات الاجتماعية. اختر المجموعات أو أعد الاتصال.",
+                  )}
+                </p>
+              )}
           </>
         )}
         {section === "community" && (

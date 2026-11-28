@@ -14,6 +14,39 @@ import { mergeExerciseSnapshots, type PlanItem } from "@/lib/training-tools";
 import { fetchAll } from "@/lib/pagination";
 import { parseVersionItems } from "@/lib/program-versions";
 
+/** A new session draft over `w`; apply it inside changeWorkout. */
+export function startDraft(
+  w: Workout,
+  title: string,
+  plan: PlanItem[] = [],
+  snapshot: Workout["exercises"] = [],
+  context?: { occurrence_id?: string; session_id?: string },
+): Workout {
+  if (w.session) throw new Error("Finish or discard your current workout first.");
+  if (!w.exercises.length && !snapshot.length)
+    throw new Error("Connect once to download the exercise library before starting offline.");
+  return {
+    ...emptyWorkout(w.userId),
+    exercises: [
+      ...new Map(
+        [
+          ...w.exercises,
+          ...snapshot.map((e) => ({ ...w.exercises.find((old) => old.id === e.id), ...e })),
+        ].map((e) => [e.id, e]),
+      ).values(),
+    ],
+    plan: plan.map((p) => ({ ...p, slot_key: p.slot_key || `local:${crypto.randomUUID()}` })),
+    session: {
+      id: context?.session_id ?? crypto.randomUUID(),
+      ...(context?.occurrence_id ? { occurrence_id: context.occurrence_id } : {}),
+      member_id: w.userId,
+      title,
+      started_at: new Date().toISOString(),
+      synced: false,
+    },
+  };
+}
+
 // Expose the durable local workout draft and immediate reconnect/focus retries.
 export function useWorkout(userId: string) {
   const [workout, setWorkout] = useState<Workout>(() => emptyWorkout(userId));
@@ -177,31 +210,7 @@ export function useWorkout(userId: string) {
     snapshot: Workout["exercises"] = [],
     context?: { occurrence_id?: string; session_id?: string },
   ) => {
-    await change((w) => {
-      if (w.session) throw new Error("Finish or discard your current workout first.");
-      if (!w.exercises.length && !snapshot.length)
-        throw new Error("Connect once to download the exercise library before starting offline.");
-      return {
-        ...emptyWorkout(userId),
-        exercises: [
-          ...new Map(
-            [
-              ...w.exercises,
-              ...snapshot.map((e) => ({ ...w.exercises.find((old) => old.id === e.id), ...e })),
-            ].map((e) => [e.id, e]),
-          ).values(),
-        ],
-        plan: plan.map((p) => ({ ...p, slot_key: p.slot_key || `local:${crypto.randomUUID()}` })),
-        session: {
-          id: context?.session_id ?? crypto.randomUUID(),
-          ...(context?.occurrence_id ? { occurrence_id: context.occurrence_id } : {}),
-          member_id: userId,
-          title,
-          started_at: new Date().toISOString(),
-          synced: false,
-        },
-      };
-    });
+    await change((w) => startDraft(w, title, plan, snapshot, context));
     void navigator.storage?.persist?.().catch(() => {});
   };
   return {
