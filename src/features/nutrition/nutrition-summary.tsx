@@ -48,8 +48,8 @@ export function NutritionSummary({
           {hasTarget ? (
             <>
               {l("eaten of", "مأكولة من")}{" "}
-              <bdi dir="ltr" className="tabular-nums">
-                {target.toLocaleString(numberLocale(locale))} kcal
+              <bdi className="tabular-nums">
+                {target.toLocaleString(numberLocale(locale))} {t("kcal")}
               </bdi>
             </>
           ) : (
@@ -103,7 +103,7 @@ export function NutritionSummary({
               <p className="mt-2 flex min-h-10 flex-wrap content-start items-baseline gap-1 text-sm font-semibold tabular-nums sm:text-base">
                 <bdi>{Math.round(totals[key])}</bdi>
                 <span className="whitespace-nowrap text-[10px] font-normal text-muted-foreground">
-                  {goal != null && goal > 0 ? ` / ${goal}` : ""} g
+                  {goal != null && goal > 0 ? ` / ${goal}` : ""} {t("grams")}
                 </span>
               </p>
               {complete && goal != null && goal > 0 && (

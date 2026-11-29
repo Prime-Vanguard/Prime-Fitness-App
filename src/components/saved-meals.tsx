@@ -39,7 +39,7 @@ export function SavedMeals({
   logged: MealItem[];
   onLogged: () => void;
 }) {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const { data: features } = useTrainingFeatures(userId);
   const { state: local } = useMemberData(userId);
   const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
@@ -176,7 +176,7 @@ export function SavedMeals({
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{favorite.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {items.length} {l("items", "عناصر")} · {mealCalories(items)} kcal
+                  {items.length} {l("items", "عناصر")} · {mealCalories(items)} {t("kcal")}
                 </p>
               </div>
               <Button

@@ -155,7 +155,7 @@ export function NutritionEntrySheet({
                   disabled={adding}
                   onClick={() => choose(r)}
                 >
-                  {r.name} · {r.calories} kcal
+                  {r.name} · {r.calories} {t("kcal")}
                 </Button>
               ))}
             </div>
@@ -231,7 +231,7 @@ export function NutritionEntrySheet({
                           </span>
                         </span>
                         <span className="tabular-nums text-muted-foreground">
-                          {x.calories} kcal
+                          {x.calories} {t("kcal")}
                         </span>
                       </button>
                     </li>
@@ -292,15 +292,26 @@ export function NutritionEntrySheet({
                       {locale === "ar" ? "الإجمالي الذي سيُحفظ" : "Total to save"}:
                     </span>
                     <span className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
-                      <bdi dir="ltr">{portionTotals.calories} kcal</bdi>
+                      <bdi>
+                        {portionTotals.calories} {t("kcal")}
+                      </bdi>
                       <span>
-                        {t("protein")} <bdi dir="ltr">{portionTotals.protein_g} g</bdi>
+                        {t("protein")}{" "}
+                        <bdi>
+                          {portionTotals.protein_g} {t("grams")}
+                        </bdi>
                       </span>
                       <span>
-                        {t("carbs")} <bdi dir="ltr">{portionTotals.carbs_g} g</bdi>
+                        {t("carbs")}{" "}
+                        <bdi>
+                          {portionTotals.carbs_g} {t("grams")}
+                        </bdi>
                       </span>
                       <span>
-                        {t("fat")} <bdi dir="ltr">{portionTotals.fat_g} g</bdi>
+                        {t("fat")}{" "}
+                        <bdi>
+                          {portionTotals.fat_g} {t("grams")}
+                        </bdi>
                       </span>
                     </span>
                   </p>
@@ -333,37 +344,37 @@ export function NutritionEntrySheet({
                   {t("calories")}
                   <Input
                     inputMode="numeric"
-                    placeholder="kcal"
+                    placeholder={t("kcal")}
                     aria-label={t("calories")}
                     value={f.calories}
                     onChange={(e) => updateDraft({ calories: e.target.value })}
                   />
                 </label>
                 <label className="text-sm">
-                  {t("protein")} (g)
+                  {t("protein")} ({t("grams")})
                   <Input
                     inputMode="decimal"
-                    placeholder="P g"
+                    placeholder={t("grams")}
                     aria-label={t("protein")}
                     value={f.protein_g}
                     onChange={(e) => updateDraft({ protein_g: e.target.value })}
                   />
                 </label>
                 <label className="text-sm">
-                  {t("carbs")} (g)
+                  {t("carbs")} ({t("grams")})
                   <Input
                     inputMode="decimal"
-                    placeholder="C g"
+                    placeholder={t("grams")}
                     aria-label={t("carbs")}
                     value={f.carbs_g}
                     onChange={(e) => updateDraft({ carbs_g: e.target.value })}
                   />
                 </label>
                 <label className="text-sm">
-                  {t("fat")} (g)
+                  {t("fat")} ({t("grams")})
                   <Input
                     inputMode="decimal"
-                    placeholder="F g"
+                    placeholder={t("grams")}
                     aria-label={t("fat")}
                     value={f.fat_g}
                     onChange={(e) => updateDraft({ fat_g: e.target.value })}

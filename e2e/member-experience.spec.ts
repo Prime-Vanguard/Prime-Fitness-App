@@ -5277,7 +5277,7 @@ for (const locale of ["en", "ar"] as const) {
     await page.getByRole("button", { name: l("Add food", "إضافة طعام"), exact: true }).click();
     await expect(
       page.getByRole("region", { name: l("Quick recent foods", "أطعمة حديثة سريعة") }),
-    ).toContainText("100 kcal");
+    ).toContainText(l("100 kcal", "100 سعرة"));
     await page
       .getByRole("dialog")
       .getByRole("button", { name: l("Close", "إغلاق"), exact: true })
@@ -6317,15 +6317,21 @@ for (const locale of ["en", "ar"] as const) {
     await sheet.screenshot({ path: `artifacts/phase3-food-sheet-${locale}.png` });
     await sheet.getByRole("button", { name: l("Add food", "إضافة طعام"), exact: true }).click();
     await expect(sheet).toBeHidden();
-    await page.getByRole("button", { name: "+750 ml", exact: true }).click();
-    await expect(page.getByText("750 / 2500 ml", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: l("+750 ml", "+750 مل"), exact: true }).click();
+    await expect(
+      page.getByText(l("750 / 2500 ml", "750 / 2500 مل"), { exact: true }),
+    ).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: `artifacts/phase3-nutrition-${locale}.png`, fullPage: true });
     await page.reload();
-    await expect(page.getByText("750 / 2500 ml", { exact: true })).toBeVisible();
-    await expect(page.locator("[data-stitch-meals]")).toContainText("450 kcal");
+    await expect(
+      page.getByText(l("750 / 2500 ml", "750 / 2500 مل"), { exact: true }),
+    ).toBeVisible();
+    await expect(page.locator("[data-stitch-meals]")).toContainText(l("450 kcal", "450 سعرة"));
     await page.goto("/today");
-    await expect(page.getByText("450 / 2200 kcal", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText(l("450 / 2200 kcal", "450 / 2200 سعرة"), { exact: true }),
+    ).toBeVisible();
     expect(backend.tables.food_logs).toHaveLength(0);
     expect(backend.tables.water_logs).toHaveLength(0);
   });
@@ -10722,6 +10728,13 @@ test("approved rank emblems cache offline and appear in the exported story", asy
     return [...new Set(result)];
   });
   expect(cachedEmblems).toHaveLength(18);
+  // Share lives in the rank card; an empty badge catalogue shows no section.
+  await expect(
+    page
+      .locator("[data-stitch-reward-summary]")
+      .getByRole("button", { name: "Share achievement", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Badges/ })).toHaveCount(0);
   await context.setOffline(true);
   expect(
     await page.evaluate(

@@ -99,9 +99,12 @@ export function NutritionDateNav({
           </button>
         ))}
       </div>
-      <p className="text-xs text-muted-foreground">
-        {l("● Food logged · ◌ Waiting to sync", "● طعام مسجل · ◌ بانتظار المزامنة")}
-      </p>
+      {/* Explain the hollow mark only while something is actually waiting. */}
+      {Object.values(days).some((d) => d?.pending) && (
+        <p className="text-xs text-muted-foreground" data-nutrition-pending-note>
+          {l("◌ Waiting to sync", "◌ بانتظار المزامنة")}
+        </p>
+      )}
       {day !== today && (
         <Button variant="ghost" className="w-full" onClick={() => onSelect(today)}>
           {t("today")}

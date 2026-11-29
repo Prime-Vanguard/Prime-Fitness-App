@@ -49,9 +49,11 @@ export function BadgesPanel({ userId }: { userId: string }) {
       });
     },
   });
+  // An empty catalogue is not something the member can act on, so hide the section.
+  if (badges?.length === 0) return null;
   return (
     <>
-      <section className="mt-6 rounded-xl border border-border bg-card p-5">
+      <section className="surface-card mt-6 p-5">
         <h2 className="flex items-center gap-2 font-display text-lg font-bold">
           <Award className="h-5 w-5 text-gold" />
           {t("badges")}
@@ -70,11 +72,6 @@ export function BadgesPanel({ userId }: { userId: string }) {
             <Button variant="outline" onClick={() => void retryBadges()}>
               {l("Retry badges", "إعادة تحميل الأوسمة")}
             </Button>
-          </p>
-        )}
-        {badges?.length === 0 && (
-          <p className="mt-3 text-sm text-muted-foreground">
-            {l("No badges are available yet.", "لا توجد أوسمة متاحة بعد.")}
           </p>
         )}
         <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">

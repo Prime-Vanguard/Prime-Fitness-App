@@ -265,7 +265,8 @@ function Page() {
               disabled={adding}
               onClick={() => addWater(ml)}
             >
-              <Droplet aria-hidden className="h-4 w-4 shrink-0" />+{ml} ml
+              <Droplet aria-hidden className="h-4 w-4 shrink-0" />
+              <bdi>+{ml}</bdi> {t("ml")}
             </Button>
           ))}
         </div>
@@ -323,10 +324,9 @@ function Page() {
                   <div className="flex items-center gap-1">
                     <p className="text-sm tabular-nums text-muted-foreground">
                       <bdi dir="ltr">
-                        {totalsAvailable
-                          ? rows.reduce((sum, row) => sum + row.calories, 0) + " kcal"
-                          : "—"}
+                        {totalsAvailable ? rows.reduce((sum, row) => sum + row.calories, 0) : "—"}
                       </bdi>
+                      {totalsAvailable && " " + t("kcal")}
                     </p>
                     {/* One add control per meal; empty meals need no separate placeholder. */}
                     <Button
@@ -366,10 +366,14 @@ function Page() {
                       />
                       <div className="flex items-start justify-between gap-3">
                         <span className="min-w-0 break-words font-medium">{x.name}</span>
-                        <span className="shrink-0 tabular-nums">{x.calories} kcal</span>
+                        <span className="shrink-0 tabular-nums">
+                          {x.calories} {t("kcal")}
+                        </span>
                       </div>
                       <span className="flex flex-wrap items-center gap-2 text-xs tabular-nums text-muted-foreground">
-                        P{Number(x.protein_g)} C{Number(x.carbs_g)} F{Number(x.fat_g)}
+                        {locale === "ar"
+                          ? `${t("protein")} ${Number(x.protein_g)} · ${t("carbs")} ${Number(x.carbs_g)} · ${t("fat")} ${Number(x.fat_g)} ${t("grams")}`
+                          : `P${Number(x.protein_g)} C${Number(x.carbs_g)} F${Number(x.fat_g)}`}
                         <Button
                           variant="ghost"
                           size="icon"

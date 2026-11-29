@@ -73,10 +73,13 @@ function Bar({
       <div className="flex justify-between text-sm">
         <span className="text-muted-foreground">{label}</span>
         {/* Keep "value / target unit" in reading order inside Arabic text. */}
-        <bdi dir="ltr" className="tabular-nums">
-          <span className="font-semibold">{Math.round(value)}</span>
-          {target ? ` / ${target}` : ""} {unit}
-        </bdi>
+        <span className="tabular-nums">
+          <bdi dir="ltr">
+            <span className="font-semibold">{Math.round(value)}</span>
+            {target ? ` / ${target}` : ""}
+          </bdi>{" "}
+          {unit}
+        </span>
       </div>
       <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-background">
         <div
@@ -544,9 +547,14 @@ function Today() {
           <div className="mt-3 space-y-3">
             {fuelAvailable ? (
               <>
-                <Bar label={t("calories")} value={kcal} target={tg?.calories} unit="kcal" />
-                <Bar label={t("protein")} value={protein} target={tg?.protein_g} unit="g" />
-                <Bar label={t("water")} value={water} target={tg?.water_ml} unit="ml" />
+                <Bar label={t("calories")} value={kcal} target={tg?.calories} unit={t("kcal")} />
+                <Bar
+                  label={t("protein")}
+                  value={protein}
+                  target={tg?.protein_g}
+                  unit={t("grams")}
+                />
+                <Bar label={t("water")} value={water} target={tg?.water_ml} unit={t("ml")} />
               </>
             ) : (
               <p role="status" className="text-sm text-muted-foreground">
