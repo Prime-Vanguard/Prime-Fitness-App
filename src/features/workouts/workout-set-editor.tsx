@@ -50,7 +50,7 @@ export function DraftFields({
                 type="button"
                 variant="secondary"
                 size="icon"
-                className="h-12 w-9 shrink-0 text-lg"
+                className="h-12 w-12 shrink-0 text-lg"
                 aria-label={l(`Decrease ${label}`, `إنقاص ${label}`)}
                 onClick={() => onChange({ [key]: stepMeasure(draft[key], -steps[key]) })}
               >
@@ -69,7 +69,7 @@ export function DraftFields({
                 type="button"
                 variant="secondary"
                 size="icon"
-                className="h-12 w-9 shrink-0 text-lg"
+                className="h-12 w-12 shrink-0 text-lg"
                 aria-label={l(`Increase ${label}`, `زيادة ${label}`)}
                 onClick={() => onChange({ [key]: stepMeasure(draft[key], steps[key]) })}
               >

@@ -543,8 +543,8 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
                         {previous.isPending
                           ? l("Loading previous performance…", "جارٍ تحميل الأداء السابق…")
                           : l(
-                              "No compatible previous performance is available. You can still log your sets.",
-                              "لا يتوفر أداء سابق متوافق. يمكنك تسجيل مجموعاتك.",
+                              "No earlier sets for this exercise yet. Log your first one.",
+                              "لسه مفيش مجموعات سابقة للتمرين ده. سجّل أول واحدة.",
                             )}
                       </p>
                     )
@@ -766,10 +766,7 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
       />
       {restPreference.error && (
         <p role="status" className="text-xs text-muted-foreground">
-          {l(
-            "Saved rest preference unavailable; using the device default.",
-            "تفضيل الراحة غير متاح؛ يُستخدم إعداد الجهاز.",
-          )}
+          {l("Using the default rest time for now.", "بنستخدم وقت الراحة الافتراضي دلوقتي.")}
         </p>
       )}
       <Sheet open={overview} onOpenChange={setOverview}>

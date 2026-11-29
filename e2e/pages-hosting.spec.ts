@@ -576,7 +576,7 @@ test("downloads older personal records and opens them after an offline restart",
   await page.goto(base + "nutrition?day=2020-01-15");
   await expect(page.getByText("0 / 2500 ml", { exact: true })).toBeVisible();
   await page.goto(base + "nutrition?day=2021-01-10");
-  await expect(page.getByText(/Complete totals are unavailable/)).toBeVisible();
+  await expect(page.getByText(/Showing only what's on this phone/)).toBeVisible();
   await page.goto(base + "progress?section=body");
   await expect(page.getByText(/64\.2/).first()).toBeVisible();
   await expect(page.getByText("Archived check-in", { exact: true })).toBeVisible();

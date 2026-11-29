@@ -395,8 +395,8 @@ export function ExerciseDiscovery({
             {(context.history.data?.unavailable || context.history.error) && (
               <p className="text-xs text-muted-foreground">
                 {l(
-                  "Completed history is unavailable. Device choices remain available.",
-                  "سجل الجلسات المكتملة غير متاح. تبقى اختيارات الجهاز متاحة.",
+                  "Couldn't load your history. Favorites and recent picks still work.",
+                  "تعذر تحميل سجلك. المفضلة والاختيارات الأخيرة شغالة.",
                 )}
                 <Button variant="ghost" size="sm" onClick={() => void context.history.refetch()}>
                   {l("Retry history", "إعادة تحميل السجل")}

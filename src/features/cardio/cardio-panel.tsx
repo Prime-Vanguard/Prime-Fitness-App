@@ -210,11 +210,11 @@ function CardioContent({ userId, progressOnly }: { userId: string; progressOnly:
         <p role="status" className="text-sm text-muted-foreground">
           {l(
             remote.fetchStatus === "paused"
-              ? "Older history is unavailable offline; device entries remain available."
-              : "Loading history; device entries remain available.",
+              ? "Older sessions need a connection. Sessions on this phone are below."
+              : "Loading older sessions. Sessions on this phone are below.",
             remote.fetchStatus === "paused"
-              ? "السجل الأقدم غير متاح دون اتصال؛ تبقى إدخالات الجهاز متاحة."
-              : "جارٍ تحميل السجل؛ تبقى إدخالات الجهاز متاحة.",
+              ? "الجلسات الأقدم محتاجة نت. جلسات موبايلك تحت."
+              : "بنحمّل الجلسات الأقدم. جلسات موبايلك تحت.",
           )}
         </p>
       )}

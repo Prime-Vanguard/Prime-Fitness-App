@@ -177,8 +177,8 @@ function Page() {
       {loadError && (
         <p role="alert">
           {locale === "ar"
-            ? "تعذر تحديث البيانات؛ النسخة المحلية قديمة."
-            : "Could not refresh data; cached entries may be out of date."}
+            ? "تعذر التحديث. بتشوف المحفوظ على موبايلك."
+            : "Couldn't refresh. You're seeing what's saved on this phone."}
           <Button variant="outline" onClick={() => void retryNutrition()}>
             {locale === "ar" ? "إعادة المحاولة" : "Retry nutrition"}
           </Button>
@@ -187,8 +187,8 @@ function Page() {
       {features?.offline && (
         <p className="mt-2 text-xs text-muted-foreground">
           {locale === "ar"
-            ? "نسخة الجهاز لآخر 7 أيام؛ الأهداف مخزنة والمكافآت بعد المزامنة."
-            : "7-day device cache · cached targets · rewards after sync."}{" "}
+            ? "آخر 7 أيام شغالة من غير نت. الـXP بتوصل بعد ما ترجع أونلاين."
+            : "The last 7 days work offline. XP arrives after you reconnect."}{" "}
           {local.lastSync
             ? new Date(local.lastSync).toLocaleString(
                 locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
@@ -227,10 +227,10 @@ function Page() {
               {locale === "ar"
                 ? loadingTotals
                   ? "جارٍ تحميل إجماليات التغذية…"
-                  : "الإجماليات الكاملة غير متاحة؛ تُعرض سجلات الجهاز فقط."
+                  : "بنعرض المسجل على موبايلك بس. اتصل بالنت للإجمالي الكامل."
                 : loadingTotals
                   ? "Loading nutrition totals…"
-                  : "Complete totals are unavailable; only device entries are shown."}
+                  : "Showing only what's on this phone. Reconnect for full totals."}
             </p>
           )
         )}

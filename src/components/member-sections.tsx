@@ -11,6 +11,7 @@ export function MemberSections<T extends string>({
   appearance = "underline",
   equalWidth = false,
   animated = true,
+  badges,
 }: {
   label: string;
   value: T;
@@ -20,6 +21,8 @@ export function MemberSections<T extends string>({
   appearance?: "underline" | "segmented";
   equalWidth?: boolean;
   animated?: boolean;
+  /** Small counts beside a section, with a spoken description that leaves its name intact. */
+  badges?: Partial<Record<T, { count: number; description: string }>>;
 }) {
   const sliding = animated;
   return (
@@ -52,9 +55,19 @@ export function MemberSections<T extends string>({
           disabled={disabled}
           variant="ghost"
           aria-pressed={value === id}
+          aria-description={badges?.[id]?.count ? badges[id]!.description : undefined}
           onClick={() => onSelect(id)}
         >
           {title}
+          {!!badges?.[id]?.count && (
+            <span
+              aria-hidden
+              data-section-badge
+              className="ms-1.5 inline-grid min-w-5 place-items-center rounded-full bg-gold px-1.5 text-[11px] font-bold leading-5 tabular-nums text-gold-foreground"
+            >
+              {badges[id]!.count > 99 ? "99+" : badges[id]!.count}
+            </span>
+          )}
         </Button>
       ))}
     </nav>

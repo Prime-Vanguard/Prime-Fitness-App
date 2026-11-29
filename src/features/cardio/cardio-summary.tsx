@@ -38,8 +38,8 @@ export function CardioSummary({
           {loading
             ? l("Loading recorded activity…", "جارٍ تحميل النشاط المسجّل…")
             : l(
-                "Recent activity is unavailable. Reconnect or refresh history.",
-                "النشاط الأخير غير متاح. اتصل أو حدّث السجل.",
+                "Couldn't load recent cardio. Reconnect, then refresh.",
+                "تعذر تحميل الكارديو الأخير. اتصل بالنت وحدّث.",
               )}
         </p>
       </section>
@@ -59,7 +59,7 @@ export function CardioSummary({
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
           {recent.length}{" "}
-          {l("sessions · includes pending device entries", "جلسات · تشمل إدخالات الجهاز المعلقة")}
+          {l("sessions · includes some still syncing", "جلسات · منها اللي لسه بيتزامن")}
         </p>
       </section>
     );
@@ -131,8 +131,8 @@ export function CardioSummary({
       )}
       <p className="text-xs leading-5 text-muted-foreground">
         {l(
-          "Recorded activity, including pending device entries. No weekly target has been configured.",
-          "النشاط المسجّل، بما فيه إدخالات الجهاز المعلقة. لم يتم تحديد هدف أسبوعي.",
+          "Includes sessions still syncing. No weekly cardio target yet.",
+          "بيشمل الجلسات اللي لسه بتتزامن. لسه مفيش هدف كارديو أسبوعي.",
         )}
       </p>
     </section>

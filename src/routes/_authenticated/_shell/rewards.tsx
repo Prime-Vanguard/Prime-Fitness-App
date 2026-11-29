@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { VanguardRoadmap } from "@/components/vanguard-roadmap";
 import { XpGuide } from "@/components/xp-guide";
 import { PodCommunity } from "@/components/pod-community";
+import { useFeedReactions } from "@/features/social/use-feed-reactions";
 import { SocialPanel } from "@/features/social/social-panel";
 import { WorkoutFeed } from "@/features/social/feed";
 import { ShareAchievement } from "@/components/share-achievement";
@@ -88,6 +89,7 @@ function Page() {
     navigate = Route.useNavigate(),
     section = search.section ?? "journey";
   const community = search.community ?? "pods";
+
   const [shopSearch, setShopSearch] = useState("");
   const [affordable, setAffordable] = useState(false),
     [available, setAvailable] = useState(false);
@@ -114,6 +116,16 @@ function Page() {
   useEffect(() => setRewardsNew(user.id, false), [user.id]);
   const intents = intentsReady ? storedIntents : [];
   const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const reactions = useFeedReactions(user.id);
+  const onFeed = section === "community" && community === "feed";
+  const { markSeen } = reactions;
+  useEffect(() => {
+    if (onFeed) markSeen();
+  }, [onFeed, markSeen]);
+  const reactionBadge = {
+    count: onFeed ? 0 : reactions.unseen,
+    description: l(`${reactions.unseen} new reactions`, `${reactions.unseen} تفاعل جديد`),
+  };
   useEffect(() => {
     let alive = true;
     const read = () =>
@@ -422,6 +434,7 @@ function Page() {
           ["community", l("Community", "المجتمع")],
           ["activity", l("Earn PV", "اكسب PV")],
         ]}
+        badges={{ community: reactionBadge }}
         onSelect={(next) => {
           const order = ["journey", "shop", "community", "activity"];
           const forward = order.indexOf(next) > order.indexOf(section);
@@ -499,6 +512,7 @@ function Page() {
                   : []),
                 ["leaderboard", t("leaderboard")],
               ]}
+              badges={{ feed: reactionBadge }}
               onSelect={(community) =>
                 void navigate({
                   search: {

@@ -55,8 +55,7 @@ export function NutritionSummary({
           ) : (
             l("kcal eaten · no target", "سعرة مأكولة · دون هدف")
           )}
-          {!complete &&
-            ` · ${l("device entries, partial totals", "إدخالات الجهاز، إجماليات جزئية")}`}
+          {!complete && ` · ${l("this phone only", "من موبايلك بس")}`}
         </p>
       </div>
       <div>
@@ -73,10 +72,13 @@ export function NutritionSummary({
           <p className="mt-2 text-xs text-muted-foreground">
             {!complete
               ? l(
-                  "Remaining budget unavailable until complete totals load.",
-                  "المتبقي غير متاح حتى تحميل الإجماليات الكاملة.",
+                  "Reconnect to see what's left for today.",
+                  "اتصل بالنت عشان تشوف المتبقي النهارده.",
                 )
-              : l("Ask your coach to configure targets.", "اطلب من مدربك تحديد الأهداف.")}
+              : l(
+                  "No targets yet. Ask your coach to set them.",
+                  "لسه مفيش أهداف. اطلبها من مدربك.",
+                )}
           </p>
         )}
       </div>

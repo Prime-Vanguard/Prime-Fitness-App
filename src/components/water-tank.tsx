@@ -36,8 +36,8 @@ export function WaterTank({
         {!target && (
           <p className="text-xs text-muted-foreground">
             {locale === "ar"
-              ? "مقياس بصري: 2 لتر؛ لم يتم تحديد هدف"
-              : "Visual scale: 2 L; no target configured"}
+              ? "لسه مفيش هدف مياه. الشريط بيعرض 2 لتر."
+              : "No water target yet. The bar shows 2 L."}
           </p>
         )}
       </div>
