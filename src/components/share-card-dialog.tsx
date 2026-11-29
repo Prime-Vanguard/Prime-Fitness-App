@@ -111,8 +111,8 @@ export function ShareCardDialog({
                       if (e.name !== "AbortError")
                         toast.error(
                           l(
-                            "Sharing unavailable. Download the card instead.",
-                            "المشاركة غير متاحة. نزّل البطاقة.",
+                            "Couldn't share. Download the card instead.",
+                            "تعذرت المشاركة. نزّل البطاقة بدلاً من ذلك.",
                           ),
                         );
                     })

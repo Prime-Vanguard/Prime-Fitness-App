@@ -127,7 +127,7 @@ export function LeaderboardPanel({ userId, active }: { userId: string; active: b
       )}
       {boardError && (
         <p role="alert" className="mt-3 text-sm">
-          {l("Leaderboard unavailable.", "الصدارة غير متاحة.")}{" "}
+          {l("Couldn't load the leaderboard.", "تعذر تحميل الصدارة.")}{" "}
           <Button variant="outline" onClick={() => void retryBoard()}>
             {l("Retry leaderboard", "إعادة تحميل الصدارة")}
           </Button>

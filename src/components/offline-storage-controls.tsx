@@ -63,7 +63,7 @@ export function OfflineStorageControls({
                   `${formatBytes(quota.usage!)} used of ${formatBytes(quota.quota!)}`,
                   `المستخدم ${formatBytes(quota.usage!)} من ${formatBytes(quota.quota!)}`,
                 )
-              : label("Storage estimate unavailable", "تقدير المساحة غير متاح")}
+              : label("Can't check free space", "تعذر معرفة المساحة المتاحة")}
           </dd>
         </div>
       </dl>

@@ -135,7 +135,8 @@ export function AvatarCropDialog({
       canvas.width = 512;
       canvas.height = 512;
       const context = canvas.getContext("2d");
-      if (!context) throw new Error(l("Photo editing is unavailable.", "تعديل الصور غير متاح."));
+      if (!context)
+        throw new Error(l("This browser can't edit photos.", "هذا المتصفح لا يدعم تعديل الصور."));
       context.fillStyle = "#fff";
       context.fillRect(0, 0, 512, 512);
       context.drawImage(image.bitmap, left, top, side, side, 0, 0, 512, 512);

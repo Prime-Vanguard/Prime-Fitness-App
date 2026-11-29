@@ -440,8 +440,8 @@ function Train() {
                 : linked.error
                   ? l("Could not open linked workout.", "تعذر فتح الجلسة المرتبطة.")
                   : l(
-                      "This workout is unavailable for your account.",
-                      "هذه الجلسة غير متاحة لحسابك.",
+                      "You can't open this workout from your account.",
+                      "لا يمكنك فتح هذه الجلسة من حسابك.",
                     )}
               {linked.error && (
                 <Button variant="outline" onClick={() => void linked.refetch()}>

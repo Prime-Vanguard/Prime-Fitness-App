@@ -286,8 +286,8 @@ function SocialContent({
                     if (!result)
                       setNotice(
                         l(
-                          "Member unavailable or discovery disabled.",
-                          "العضو غير متاح أو الظهور معطل.",
+                          "No member found, or they've turned off discovery.",
+                          "لم يتم العثور على العضو، أو أوقف الظهور.",
                         ),
                       );
                   })

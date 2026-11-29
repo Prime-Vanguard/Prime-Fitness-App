@@ -68,7 +68,7 @@ export function BadgesPanel({ userId }: { userId: string }) {
         )}
         {badgeError && (
           <p role="alert" className="mt-3 text-sm">
-            {l("Badges unavailable.", "الأوسمة غير متاحة.")}{" "}
+            {l("Couldn't load badges.", "تعذر تحميل الأوسمة.")}{" "}
             <Button variant="outline" onClick={() => void retryBadges()}>
               {l("Retry badges", "إعادة تحميل الأوسمة")}
             </Button>

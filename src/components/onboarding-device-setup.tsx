@@ -34,8 +34,8 @@ export function OnboardingDeviceSetup({ onDone }: { onDone: () => void }) {
         </p>
         <p className="rounded-lg bg-background p-3 text-xs leading-relaxed text-muted-foreground">
           {l(
-            "Background push alerts and scheduled reminders are not available yet.",
-            "تنبيهات الدفع في الخلفية والتذكيرات المجدولة غير متاحة بعد.",
+            "Push alerts and scheduled reminders are coming later.",
+            "تنبيهات الدفع والتذكيرات المجدولة قادمة لاحقاً.",
           )}
         </p>
       </section>

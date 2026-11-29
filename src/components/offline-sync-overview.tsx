@@ -26,7 +26,7 @@ export function OfflineSyncOverview({
   const label = (english: string, arabic: string) => (locale === "ar" ? arabic : english);
   const clear = label("Nothing waiting", "لا توجد تغييرات معلقة");
   const attention = label("Needs attention", "تحتاج معالجة");
-  const unavailable = label("Device status unavailable", "حالة الجهاز غير متاحة");
+  const unavailable = label("Couldn't read this phone's status", "تعذرت قراءة حالة الهاتف");
   const waiting = (count: number) => label(`${count} waiting to sync`, `${count} بانتظار المزامنة`);
   const cardio = error ? null : readCardioQueue(state);
   const settings = profileSettingsStatus(state);

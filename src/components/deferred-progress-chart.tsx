@@ -15,8 +15,8 @@ export function DeferredProgressChart(props: ProgressChartProps) {
     return (
       <p role="alert" className="mt-3 text-sm">
         {ar
-          ? "تعذر تحميل الرسم؛ القيم متاحة في الجدول."
-          : "Chart unavailable; values remain available in the table."}
+          ? "تعذر تحميل الرسم. أرقامك في الجدول."
+          : "Couldn't load the chart. Your numbers are in the table."}
         <Button variant="outline" onClick={() => void chart.refetch()}>
           {ar ? "إعادة تحميل الرسم" : "Retry chart"}
         </Button>

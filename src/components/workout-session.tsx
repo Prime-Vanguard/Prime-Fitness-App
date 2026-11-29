@@ -572,8 +572,8 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
                         {!online && !previous.isPending && !previous.data && (
                           <p className="text-xs text-muted-foreground">
                             {l(
-                              "Previous performance is not available offline for this slot.",
-                              "السجل السابق لهذه الخانة غير متاح دون اتصال.",
+                              "Go online to see last time's numbers for this slot.",
+                              "اتصل بالإنترنت لعرض أرقام المرة السابقة لهذه الخانة.",
                             )}
                           </p>
                         )}
@@ -649,16 +649,16 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
                         {previous.isError && (
                           <p className="mt-2 text-xs text-muted-foreground">
                             {l(
-                              "Previous performance unavailable. You can still log a set.",
-                              "السجل السابق غير متاح. يمكنك تسجيل المجموعة.",
+                              "Couldn't load last time's numbers. You can still log a set.",
+                              "تعذر تحميل أرقام المرة السابقة. يمكنك تسجيل المجموعة.",
                             )}
                           </p>
                         )}
                         {!online && !previous.isPending && !previous.data && (
                           <p className="mt-2 text-xs text-muted-foreground">
                             {l(
-                              "Previous performance is not available offline for this exercise.",
-                              "السجل السابق لهذا التمرين غير متاح دون اتصال.",
+                              "Go online to see last time's numbers for this exercise.",
+                              "اتصل بالإنترنت لعرض أرقام المرة السابقة لهذا التمرين.",
                             )}
                           </p>
                         )}

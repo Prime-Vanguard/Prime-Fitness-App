@@ -140,8 +140,8 @@ function Page() {
           if (alive)
             setRedemptionError(
               locale === "ar"
-                ? "تخزين الجهاز غير متاح. لن يتم إرسال طلب مكافأة جديد."
-                : "Device storage unavailable. No new reward request will be submitted.",
+                ? "تعذر الحفظ على هذا الهاتف، لذلك لم يُرسل طلب المكافأة. حاول مرة أخرى."
+                : "This phone couldn't save it, so no reward request was sent. Try again.",
             );
         });
     read();

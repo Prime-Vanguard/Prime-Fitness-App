@@ -29,10 +29,7 @@ export function XpGuide() {
       {!data ? (
         <p className="mt-2 text-sm text-muted-foreground" role="status">
           {isError
-            ? l(
-                "XP rules are unavailable. Reconnect to view earning rates.",
-                "قواعد الخبرة غير متاحة. أعد الاتصال لعرض معدلات الكسب.",
-              )
+            ? l("Go online to see how you earn XP.", "اتصل بالإنترنت لمعرفة طرق كسب نقاط الخبرة.")
             : l("Loading XP rules…", "جارٍ تحميل قواعد الخبرة…")}
         </p>
       ) : (

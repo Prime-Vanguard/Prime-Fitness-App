@@ -443,8 +443,8 @@ function Today() {
           {!data ? (
             <p role="status" className="mt-3 text-sm text-muted-foreground">
               {locale === "ar"
-                ? "تقدم المهام غير متاح بعد. اتصل لتحديثه."
-                : "Quest progress is not available yet. Connect to refresh it."}
+                ? "اتصل بالإنترنت لتحميل مهام اليوم."
+                : "Go online to load today's quests."}
             </p>
           ) : (
             <div ref={questList} className="relative mt-3">
@@ -559,8 +559,8 @@ function Today() {
             ) : (
               <p role="status" className="text-sm text-muted-foreground">
                 {locale === "ar"
-                  ? "الإجماليات الكاملة غير متاحة بعد."
-                  : "Complete totals are not available yet."}
+                  ? "اتصل بالإنترنت لعرض إجماليات اليوم كاملة."
+                  : "Go online to see today's full totals."}
               </p>
             )}
             {features?.offline && (
