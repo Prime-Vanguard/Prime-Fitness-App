@@ -72,3 +72,26 @@ export function dailyBest(sets: SetRow[], exerciseId: string) {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([date, value]) => ({ date, value }));
 }
+
+type BestCandidate = {
+  set_role?: string | null | undefined;
+  weight_kg?: number | string | null | undefined;
+  reps?: number | null | undefined;
+  duration_seconds?: number | null | undefined;
+};
+/** A session's best working set: timed sets by duration; loaded sets beat bodyweight reps, then by e1RM. */
+export function bestWorkingSet<T extends BestCandidate>(rows: T[]): T | undefined {
+  const score = (row: T): [number, number] =>
+    row.duration_seconds != null
+      ? [0, row.duration_seconds]
+      : row.weight_kg
+        ? [1, e1rm(Number(row.weight_kg), row.reps ?? 0)]
+        : [0, row.reps ?? 0];
+  const beats = (b: T, a: T) => {
+    const [x, y] = [score(b), score(a)];
+    return x[0] !== y[0] ? x[0] > y[0] : x[1] > y[1];
+  };
+  return rows
+    .filter((row) => (row.set_role ?? "working") === "working")
+    .reduce<T | undefined>((a, b) => (!a || beats(b, a) ? b : a), undefined);
+}

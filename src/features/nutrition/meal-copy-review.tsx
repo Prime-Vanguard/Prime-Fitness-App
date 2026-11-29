@@ -111,8 +111,8 @@ export function MealCopyReview({
       if (!records.length)
         throw new Error(
           l(
-            "No source entries available. Offline history may be incomplete.",
-            "لا توجد سجلات مصدر متاحة. قد يكون السجل غير مكتمل دون اتصال.",
+            "Nothing to copy from that meal. Pick another day or meal.",
+            "مفيش حاجة تتنسخ من الوجبة دي. اختار يوم أو وجبة تانية.",
           ),
         );
       if (records.length > 50)

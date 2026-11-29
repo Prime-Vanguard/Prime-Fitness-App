@@ -5,7 +5,7 @@ import { formatDuration } from "@/lib/duration";
 import { useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { priorBests } from "@/lib/prior-bests";
-import { e1rm } from "@/lib/records";
+import { bestWorkingSet, e1rm } from "@/lib/records";
 import {
   Check,
   ChevronDown,
@@ -107,20 +107,7 @@ export function WorkoutExerciseCard({
     }
   }
   // The session's best working set, shown on the collapsed card.
-  // Timed sets rank by duration; otherwise any loaded set beats bodyweight reps, then by e1RM.
-  const score = (row: WorkoutSet): [number, number] =>
-    row.duration_seconds != null
-      ? [0, row.duration_seconds]
-      : row.weight_kg
-        ? [1, e1rm(Number(row.weight_kg), row.reps ?? 0)]
-        : [0, row.reps ?? 0];
-  const beats = (b: WorkoutSet, a: WorkoutSet) => {
-    const [x, y] = [score(b), score(a)];
-    return x[0] !== y[0] ? x[0] > y[0] : x[1] > y[1];
-  };
-  const best = rows
-    .filter((row) => (row.set_role ?? "working") === "working")
-    .reduce<WorkoutSet | undefined>((a, b) => (!a || beats(b, a) ? b : a), undefined);
+  const best = bestWorkingSet(rows);
   const bestText =
     best &&
     (best.duration_seconds != null
@@ -154,7 +141,11 @@ export function WorkoutExerciseCard({
         onValueChange={(value) => setTab(value as typeof tab)}
         dir={locale === "ar" ? "rtl" : "ltr"}
       >
-        <div data-exercise-preview className="rounded-xl bg-card p-4">
+        {/* The open exercise is one card: header on top, its active panel below. */}
+        <div
+          data-exercise-preview
+          className={active ? "rounded-t-xl bg-card p-4" : "rounded-xl bg-card p-4"}
+        >
           <div className="flex items-center gap-3">
             <ExerciseThumbnail
               exercise={cardExercise}
@@ -254,12 +245,12 @@ export function WorkoutExerciseCard({
           )}
         </div>
         {active && (
-          <div className="mt-4">
+          <div>
             <TabsContent value="log" forceMount hidden={tab !== "log"} className="space-y-4">
               <div
                 ref={feedbackRef}
                 data-execution-table
-                className="space-y-3 rounded-xl bg-card p-4"
+                className="space-y-3 rounded-b-xl border-t border-border/50 bg-card p-4"
               >
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="flex items-center gap-2 text-sm font-bold">
@@ -288,12 +279,15 @@ export function WorkoutExerciseCard({
                       <li
                         key={row.id}
                         data-feedback-record={row.id}
-                        className={`relative flex min-h-11 items-center gap-3 rounded-lg bg-success/5 ps-3 text-sm ${fresh(row) ? "set-spark" : ""}`}
+                        className={`relative flex min-h-11 items-center gap-3 rounded-lg bg-gold/5 ps-3 text-sm ${fresh(row) ? "set-spark" : ""}`}
                       >
-                        <Check
+                        <span
                           aria-hidden
-                          className={`h-4 w-4 shrink-0 text-success ${fresh(row) ? "set-stamp" : ""}`}
-                        />
+                          data-done-check
+                          className={`grid size-5 shrink-0 place-items-center rounded-full bg-gold text-gold-foreground ${fresh(row) ? "set-stamp" : ""}`}
+                        >
+                          <Check className="size-3.5" strokeWidth={3} />
+                        </span>
                         <span className="w-4 shrink-0 text-center text-xs text-muted-foreground">
                           {row.set_number}
                         </span>
@@ -374,7 +368,7 @@ export function WorkoutExerciseCard({
                 value="about"
                 forceMount
                 hidden={tab !== "about"}
-                className="space-y-3 rounded-2xl bg-card p-4"
+                className="space-y-3 rounded-b-xl border-t border-border/50 bg-card p-4"
               >
                 <p className="text-sm text-[#CBD5E1]">
                   {l(
@@ -391,7 +385,7 @@ export function WorkoutExerciseCard({
               value="history"
               forceMount
               hidden={tab !== "history"}
-              className="space-y-3 rounded-2xl bg-card p-4"
+              className="space-y-3 rounded-b-xl border-t border-border/50 bg-card p-4"
             >
               <h3 className="text-sm font-semibold">
                 {l("Previous completed performance", "الأداء المكتمل السابق")}

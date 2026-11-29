@@ -171,8 +171,8 @@ export function NutritionEntrySheet({
                     ? "جارٍ تحميل مكتبة الطعام…"
                     : "Loading food library…"
                   : locale === "ar"
-                    ? "المكتبة غير متاحة دون اتصال. يمكنك استخدام الإضافة السريعة أو المفضلة المخزنة."
-                    : "Library unavailable offline. Use Quick macros or cached Favorites."}
+                    ? "البحث عن الأكل محتاج نت. استخدم الإضافة السريعة أو المفضلة دلوقتي."
+                    : "Food search needs a connection. Use Quick macros or Favorites for now."}
               </p>
             )}
             {libraryError && (

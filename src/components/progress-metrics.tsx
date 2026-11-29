@@ -14,7 +14,7 @@ export function ProgressMetrics({
         {[
           { label: t("thisWeek"), value: data?.weekly },
           { label: t("totalWorkouts"), value: data?.workouts },
-          { label: l("Logged set entries", "سجلات المجموعات"), value: data?.sets },
+          { label: l("Sets logged", "المجموعات المسجلة"), value: data?.sets },
         ].map(({ label, value }) => (
           <div
             key={label}
@@ -45,8 +45,8 @@ export function ProgressMetrics({
           </li>
           <li>
             {l(
-              "Set entries: each side or drop segment is a separate entry.",
-              "سجلات المجموعات: كل جهة أو جزء تنازلي سجل منفصل.",
+              "Sets: each side and each drop counts on its own.",
+              "المجموعات: كل جهة وكل مجموعة تنازلية بتتحسب لوحدها.",
             )}
           </li>
         </ul>

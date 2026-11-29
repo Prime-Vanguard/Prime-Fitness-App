@@ -250,8 +250,8 @@ export function WorkoutExerciseOptions({
                 {rest.error && (
                   <p role="status" className="text-xs text-amber-400">
                     {l(
-                      "Saved rest preference unavailable; using the device default. Continue to retry saving this interval.",
-                      "تفضيل الراحة غير متاح؛ يُستخدم إعداد الجهاز. تابع لإعادة محاولة حفظ هذه المدة.",
+                      "Using the default rest time for now. Continue to retry saving this interval.",
+                      "بنستخدم وقت الراحة الافتراضي دلوقتي. تابع لإعادة محاولة حفظ هذه المدة.",
                     )}
                   </p>
                 )}

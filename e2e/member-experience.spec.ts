@@ -1160,9 +1160,9 @@ for (const locale of ["en", "ar"] as const) {
       .click();
     await page.getByLabel(locale === "ar" ? "السعرات" : "Calories", { exact: true }).fill("500");
     await page.getByRole("dialog").locator('button[type="submit"]').click();
-    await expect(summary).toContainText(locale === "ar" ? "إجماليات جزئية" : "partial totals");
+    await expect(summary).toContainText(locale === "ar" ? "من موبايلك بس" : "this phone only");
     await expect(summary).toContainText(
-      locale === "ar" ? "المتبقي غير متاح" : "Remaining budget unavailable",
+      locale === "ar" ? "عشان تشوف المتبقي" : "Reconnect to see what's left",
     );
     await expect(summary).not.toContainText(/%/);
     expect(backend.tables.food_logs).toHaveLength(0);
@@ -1220,7 +1220,7 @@ for (const locale of ["en", "ar"] as const) {
     await page.goto("/nutrition");
     const alert = page
       .getByRole("alert")
-      .filter({ hasText: locale === "ar" ? "تعذر تحديث البيانات" : "Could not refresh data" });
+      .filter({ hasText: locale === "ar" ? "تعذر التحديث" : "Couldn't refresh" });
     await expect(alert).toBeVisible({ timeout: 15000 });
     await expect(
       page.getByRole("status").filter({
@@ -3847,6 +3847,43 @@ test("member-code discovery is opt-in and a reviewed friend request uses the soc
 });
 
 /** A friend's post as feed_action returns it, with the shared fixture exercises. */
+test("reactions on your posts badge Community and Feed until you open Feed", async ({
+  page,
+  context,
+}) => {
+  await fakeBackend(context);
+  await trainingFeatures(context, { social: true });
+  // Two respects and a fire from others, plus the member's own reaction, which never counts.
+  const mine = feedPostFixture({
+    mine: true,
+    author: "Member",
+    respect: 2,
+    fire: 2,
+    reaction: "fire",
+  });
+  await context.route("**/rest/v1/rpc/feed_action", (route) =>
+    route.fulfill({
+      json:
+        route.request().postDataJSON()._op === "list"
+          ? { posts: [mine, feedPostFixture()], more: false, auto_share: false }
+          : {},
+    }),
+  );
+  await page.goto("/rewards");
+  const community = page.getByRole("button", { name: "Community", exact: true });
+  await expect(community.locator("[data-section-badge]")).toHaveText("3");
+  await expect(community).toHaveAttribute("aria-description", "3 new reactions");
+  await community.click();
+  await expect(
+    page.getByRole("button", { name: "Feed", exact: true }).locator("[data-section-badge]"),
+  ).toHaveText("3");
+  await page.getByRole("button", { name: "Feed", exact: true }).click();
+  await expect(page.locator("[data-section-badge]")).toHaveCount(0);
+  await page.goto("/rewards");
+  await expect(page.getByRole("button", { name: "Community", exact: true })).toBeVisible();
+  await expect(page.locator("[data-section-badge]")).toHaveCount(0);
+});
+
 function feedPostFixture(overrides: Row = {}) {
   return {
     id: crypto.randomUUID(),
@@ -4839,6 +4876,26 @@ test("the session header totals sets, inputs ghost last time and finished exerci
   const bench = page.getByRole("button", { name: /^Bench Press/ }).first();
   await expect(bench).toHaveAttribute("aria-expanded", "false");
   await expect(bench).toContainText("best 70 kg × 8");
+});
+
+test("the rest ring keeps the length its rest started with", async ({ page, context }) => {
+  await fakeBackend(context);
+  await page.goto("/train");
+  await page.getByRole("button", { name: "Start workout", exact: true }).click();
+  await page.getByLabel("kg", { exact: true }).fill("60");
+  await page.getByLabel("Reps", { exact: true }).fill("8");
+  await page.getByRole("button", { name: "Log set", exact: true }).click();
+  const ring = page.locator("[data-rest-dock] svg circle").nth(1);
+  const filled = async () => Number((await ring.getAttribute("stroke-dasharray"))!.split(" ")[0]);
+  await expect.poll(filled).toBeGreaterThan(90);
+  // Doubling the slot's rest preference mid-rest must not halve the running ring.
+  await page.getByRole("button", { name: "Rest settings", exact: true }).click();
+  await page.getByLabel("Seconds", { exact: true }).fill("180");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  expect(await filled()).toBeGreaterThan(85);
+  await page.getByRole("button", { name: "Shorten rest 15 seconds" }).click();
+  await expect.poll(filled).toBeLessThan(85);
 });
 
 test("plate math, warmups, swapping and shared superset rest", async ({ page, context }) => {
@@ -6315,8 +6372,13 @@ for (const locale of ["en", "ar"] as const) {
       .click();
     await expectAlignedControls(page);
     await sheet.screenshot({ path: `artifacts/phase3-food-sheet-${locale}.png` });
+    // The legend is gone; the pending note shows only while a day waits to sync.
+    await expect(page.locator("[data-nutrition-pending-note]")).toHaveCount(0);
     await sheet.getByRole("button", { name: l("Add food", "إضافة طعام"), exact: true }).click();
     await expect(sheet).toBeHidden();
+    await expect(page.locator("[data-nutrition-pending-note]")).toContainText(
+      l("Waiting to sync", "بانتظار المزامنة"),
+    );
     await page.getByRole("button", { name: l("+750 ml", "+750 مل"), exact: true }).click();
     await expect(
       page.getByText(l("750 / 2500 ml", "750 / 2500 مل"), { exact: true }),
@@ -10436,7 +10498,7 @@ test("complete progress includes the PR after the first thousand sets", async ({
   await expect(
     page
       .locator("[data-stitch-progress-metrics] > div")
-      .filter({ hasText: "Logged set entries" })
+      .filter({ hasText: "Sets logged" })
       .getByRole("definition")
       .first(),
   ).toHaveText("1,105");

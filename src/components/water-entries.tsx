@@ -247,8 +247,8 @@ export function WaterEntries({
           {!rows.length && (
             <p className="mt-4 text-sm text-muted-foreground">
               {l(
-                "No water entries available for this date.",
-                "لا توجد سجلات مياه متاحة لهذا التاريخ.",
+                "No water logged this day. Tap a + button to add some.",
+                "مفيش مياه متسجلة اليوم ده. دوس على زرار + عشان تضيف.",
               )}
             </p>
           )}
