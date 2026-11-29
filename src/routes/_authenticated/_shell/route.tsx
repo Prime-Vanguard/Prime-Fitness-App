@@ -21,6 +21,7 @@ import { stripAppBase } from "@/lib/app-path";
 import { useI18n } from "@/lib/i18n";
 import { useWorkoutSummary } from "@/hooks/use-workout-summary";
 import { BrandLockup } from "@/components/brand-lockup";
+import { PageTitleContext } from "@/components/page-title-context";
 import {
   WorkspaceNavigation,
   WorkspaceBottomNavigation,
@@ -105,6 +106,7 @@ function Shell() {
   };
 
   const pageRef = useRef<HTMLDivElement>(null);
+  const [pageTitle, setPageTitle] = useState<string | null>(null);
   useEffect(() => {
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     if (reducedMotion.matches) return;
@@ -197,174 +199,198 @@ function Shell() {
   };
 
   return (
-    <div className="min-h-dvh bg-background md:flex" data-studio-shell data-workspace={workspace}>
-      <a
-        href="#main-content"
-        className="fixed start-4 top-2 z-[100] -translate-y-24 rounded-lg bg-primary px-4 py-3 text-primary-foreground focus:translate-y-0"
-      >
-        {locale === "ar" ? "تخطى إلى المحتوى" : "Skip to content"}
-      </a>
-      <aside
-        className={
-          focused
-            ? "hidden"
-            : "sticky top-0 hidden h-dvh w-[88px] shrink-0 flex-col overflow-hidden border-e border-border bg-sidebar md:flex lg:w-60"
-        }
-      >
-        <WorkspaceNavigation {...navigationProps} />
-      </aside>
-
-      <header
-        className={
-          focused
-            ? "hidden"
-            : "flex min-h-14 items-center justify-between gap-2 border-b border-border px-4 py-1 md:hidden"
-        }
-      >
-        <div className="min-w-0">
-          <BrandLockup />
-          {/* Members have one workspace; only staff need to see which one is active. */}
-          {workspace !== "fitness" && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              {workspaceName(workspace, locale === "ar")}
-            </p>
-          )}
-        </div>
-        <div className="flex shrink-0">
-          <NotificationBell userId={user.id} className={controlClass} />
-          <Link to="/profile" aria-label={t("profile")} className={controlClass}>
-            <User className="h-5 w-5" />
-          </Link>
-          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-            <SheetTrigger asChild>
-              <button className={controlClass} aria-label={locale === "ar" ? "القائمة" : "Menu"}>
-                <Menu className="h-5 w-5" />
-              </button>
-            </SheetTrigger>
-            <SheetContent
-              side={locale === "ar" ? "left" : "right"}
-              className="flex w-72 max-w-[calc(100vw-1rem)] flex-col overflow-hidden border-border bg-sidebar p-0"
-            >
-              <SheetTitle className="sr-only">{locale === "ar" ? "القائمة" : "Menu"}</SheetTitle>
-              <WorkspaceNavigation {...navigationProps} drawer />
-            </SheetContent>
-          </Sheet>
-        </div>
-      </header>
-
-      <main
-        id="main-content"
-        data-app-content
-        data-staff-layout={adminRoute || undefined}
-        tabIndex={-1}
-        onClick={(e) => {
-          if ((e.target as HTMLElement).closest("a[data-pf-tab]")) haptic("tab");
-        }}
-        className={`min-w-0 flex-1 px-4 focus:outline-none md:px-6 lg:px-8 ${focused ? "pb-[calc(10rem+env(safe-area-inset-bottom))] md:mx-auto md:max-w-4xl" : workout?.session ? "pb-[calc(11rem+env(safe-area-inset-bottom))]" : "pb-[calc(6rem+env(safe-area-inset-bottom))]"}`}
-      >
-        {/* Focus mode owns one compact header inside WorkoutSession. */}
-        {!focused && (
-          <header
-            data-app-toolbar
-            data-staff-toolbar={adminRoute || undefined}
-            className="-mx-4 mb-6 hidden min-h-18 items-center justify-between gap-3 border-b border-border bg-sidebar px-4 md:-mx-6 md:flex md:px-6 lg:-mx-8 lg:px-8"
-          >
-            <p className="min-w-0 text-sm font-semibold">
-              {workspaceName(workspace, locale === "ar")}
-            </p>
-            <div className="flex shrink-0 items-center gap-2">
-              <NotificationBell userId={user.id} className={controlClass} />
-              <Link to="/profile" aria-label={t("profile")} className={controlClass}>
-                <User aria-hidden className="size-5" />
-              </Link>
-            </div>
-          </header>
-        )}
-        {/* Staff tables use the wider reference canvas; member reading width stays bounded. */}
-        <div
-          ref={pageRef}
-          className={`app-page-flow mx-auto w-full ${adminRoute ? "max-w-[1440px]" : "max-w-[960px]"}`}
+    <PageTitleContext.Provider value={setPageTitle}>
+      <div className="min-h-dvh bg-background md:flex" data-studio-shell data-workspace={workspace}>
+        <a
+          href="#main-content"
+          className="fixed start-4 top-2 z-[100] -translate-y-24 rounded-lg bg-primary px-4 py-3 text-primary-foreground focus:translate-y-0"
         >
-          {data?.profile && !data.offlineAccountPrepared && (
-            <p role="status" className="my-4 rounded-lg border border-gold/40 p-3 text-sm">
-              {locale === "ar"
-                ? "تعذر تجهيز بيانات حسابك للاستخدام دون اتصال. يمكنك الاستمرار عبر الإنترنت؛ تحقق من مساحة التخزين وإعدادات المتصفح ثم أعد تحميل التطبيق."
-                : "Your account details could not be prepared for offline use. You can continue online; check device storage and browser settings, then reload the app."}
-            </p>
-          )}
-          {adminRoute && (permissionError || !data || !data.isAdmin) ? (
-            <div>
-              <p
-                role={permissionError ? "alert" : "status"}
-                className="mt-6 text-sm text-muted-foreground"
-              >
-                {permissionError
-                  ? locale === "ar"
-                    ? "تعذر التحقق من الصلاحيات. أعد الاتصال وحاول مرة أخرى."
-                    : "Permissions could not be verified. Reconnect and try again."
-                  : !data
-                    ? locale === "ar"
-                      ? "جارٍ التحقق من الصلاحيات…"
-                      : "Checking permissions…"
-                    : t("notAllowed")}
+          {locale === "ar" ? "تخطى إلى المحتوى" : "Skip to content"}
+        </a>
+        <aside
+          className={
+            focused
+              ? "hidden"
+              : "sticky top-0 hidden h-dvh w-[88px] shrink-0 flex-col overflow-hidden border-e border-border bg-sidebar md:flex lg:w-60"
+          }
+        >
+          <WorkspaceNavigation {...navigationProps} />
+        </aside>
+
+        <header
+          className={
+            focused
+              ? "hidden"
+              : "flex min-h-14 items-center justify-between gap-2 border-b border-border px-4 py-1 md:hidden"
+          }
+        >
+          <div className="min-w-0">
+            {pageTitle ? (
+              <div className="flex min-w-0 items-center gap-3">
+                <BrandLockup markOnly />
+                {/* The page keeps its own (visually hidden) h1; this is the visible label. */}
+                <span
+                  aria-hidden
+                  className="truncate font-display text-2xl font-bold leading-none"
+                  data-app-title
+                >
+                  {pageTitle}
+                </span>
+              </div>
+            ) : (
+              <BrandLockup />
+            )}
+            {/* Members have one workspace; only staff need to see which one is active. */}
+            {workspace !== "fitness" && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                {workspaceName(workspace, locale === "ar")}
               </p>
-              <Button asChild variant="outline" className="mt-4">
-                <Link to="/today">
-                  {locale === "ar" ? "العودة إلى لياقتي" : "Return to My Fitness"}
-                </Link>
-              </Button>
-            </div>
-          ) : (
-            <Outlet />
-          )}
-          <LevelUpWatcher userId={user.id} />
-          <WorkoutCompletionRefresh userId={user.id} />
-          <StaffOfflineRevalidation actor={user.id} />
-          <AutomaticOfflinePreparation
-            memberId={user.id}
-            completionId={workout?.completion?.id}
-            enabled={
-              !!trainingFeatures?.offline &&
-              data?.profile?.access_active === true &&
-              data.offlineAccountPrepared
-            }
-          />
-          <MemberSync
-            userId={user.id}
-            recordsEnabled={trainingFeatures?.offline === true}
-            workoutsEnabled
-            cardioEnabled={trainingFeatures?.cardio === true}
-            settingsEnabled={data?.profile?.access_active === true}
-            overview={
-              path === "/profile" &&
-              new URLSearchParams(location.searchStr).get("section") === "offline"
-            }
-            workout={workout}
-          />
-        </div>
-      </main>
+            )}
+          </div>
+          <div className="flex shrink-0">
+            <NotificationBell userId={user.id} className={controlClass} />
+            {/* Profile lives in the menu and on Today; no duplicate icon on phones. */}
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+              <SheetTrigger asChild>
+                <button className={controlClass} aria-label={locale === "ar" ? "القائمة" : "Menu"}>
+                  <Menu className="h-5 w-5" />
+                </button>
+              </SheetTrigger>
+              <SheetContent
+                side={locale === "ar" ? "left" : "right"}
+                className="flex w-72 max-w-[calc(100vw-1rem)] flex-col overflow-hidden border-border bg-sidebar p-0"
+              >
+                <SheetTitle className="sr-only">{locale === "ar" ? "القائمة" : "Menu"}</SheetTitle>
+                <WorkspaceNavigation {...navigationProps} drawer />
+              </SheetContent>
+            </Sheet>
+          </div>
+        </header>
 
-      {!focused && workout?.session && (
-        <Link
-          to="/train"
-          className="fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex min-h-14 items-center justify-between gap-3 rounded-xl border border-gold/60 bg-card px-4 py-3 md:inset-x-auto md:end-6 md:bottom-6 md:w-96"
+        <main
+          id="main-content"
+          data-app-content
+          data-staff-layout={adminRoute || undefined}
+          tabIndex={-1}
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest("a[data-pf-tab]")) haptic("tab");
+          }}
+          className={`min-w-0 flex-1 px-4 focus:outline-none md:px-6 lg:px-8 ${focused ? "pb-[calc(10rem+env(safe-area-inset-bottom))] md:mx-auto md:max-w-4xl" : workout?.session ? "pb-[calc(11rem+env(safe-area-inset-bottom))]" : "pb-[calc(6rem+env(safe-area-inset-bottom))]"}`}
         >
-          <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold">
-              {workout.session.title || t("workout")}
+          {/* Focus mode owns one compact header inside WorkoutSession. */}
+          {!focused && (
+            <header
+              data-app-toolbar
+              data-staff-toolbar={adminRoute || undefined}
+              className="-mx-4 mb-6 hidden min-h-18 items-center justify-between gap-3 border-b border-border bg-sidebar px-4 md:-mx-6 md:flex md:px-6 lg:-mx-8 lg:px-8"
+            >
+              {pageTitle ? (
+                <p
+                  aria-hidden
+                  className="min-w-0 truncate font-display text-2xl font-bold"
+                  data-app-title
+                >
+                  {pageTitle}
+                </p>
+              ) : (
+                <p className="min-w-0 text-sm font-semibold">
+                  {workspaceName(workspace, locale === "ar")}
+                </p>
+              )}
+              <div className="flex shrink-0 items-center gap-2">
+                <NotificationBell userId={user.id} className={controlClass} />
+                <Link to="/profile" aria-label={t("profile")} className={controlClass}>
+                  <User aria-hidden className="size-5" />
+                </Link>
+              </div>
+            </header>
+          )}
+          {/* Staff tables use the wider reference canvas; member reading width stays bounded. */}
+          <div
+            ref={pageRef}
+            className={`app-page-flow mx-auto w-full ${adminRoute ? "max-w-[1440px]" : "max-w-[960px]"}`}
+          >
+            {data?.profile && !data.offlineAccountPrepared && (
+              <p role="status" className="my-4 rounded-lg border border-gold/40 p-3 text-sm">
+                {locale === "ar"
+                  ? "تعذر تجهيز بيانات حسابك للاستخدام دون اتصال. يمكنك الاستمرار عبر الإنترنت؛ تحقق من مساحة التخزين وإعدادات المتصفح ثم أعد تحميل التطبيق."
+                  : "Your account details could not be prepared for offline use. You can continue online; check device storage and browser settings, then reload the app."}
+              </p>
+            )}
+            {adminRoute && (permissionError || !data || !data.isAdmin) ? (
+              <div>
+                <p
+                  role={permissionError ? "alert" : "status"}
+                  className="mt-6 text-sm text-muted-foreground"
+                >
+                  {permissionError
+                    ? locale === "ar"
+                      ? "تعذر التحقق من الصلاحيات. أعد الاتصال وحاول مرة أخرى."
+                      : "Permissions could not be verified. Reconnect and try again."
+                    : !data
+                      ? locale === "ar"
+                        ? "جارٍ التحقق من الصلاحيات…"
+                        : "Checking permissions…"
+                      : t("notAllowed")}
+                </p>
+                <Button asChild variant="outline" className="mt-4">
+                  <Link to="/today">
+                    {locale === "ar" ? "العودة إلى لياقتي" : "Return to My Fitness"}
+                  </Link>
+                </Button>
+              </div>
+            ) : (
+              <Outlet />
+            )}
+            <LevelUpWatcher userId={user.id} />
+            <WorkoutCompletionRefresh userId={user.id} />
+            <StaffOfflineRevalidation actor={user.id} />
+            <AutomaticOfflinePreparation
+              memberId={user.id}
+              completionId={workout?.completion?.id}
+              enabled={
+                !!trainingFeatures?.offline &&
+                data?.profile?.access_active === true &&
+                data.offlineAccountPrepared
+              }
+            />
+            <MemberSync
+              userId={user.id}
+              recordsEnabled={trainingFeatures?.offline === true}
+              workoutsEnabled
+              cardioEnabled={trainingFeatures?.cardio === true}
+              settingsEnabled={data?.profile?.access_active === true}
+              overview={
+                path === "/profile" &&
+                new URLSearchParams(location.searchStr).get("section") === "offline"
+              }
+              workout={workout}
+            />
+          </div>
+        </main>
+
+        {!focused && workout?.session && (
+          <Link
+            to="/train"
+            className="fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex min-h-14 items-center justify-between gap-3 rounded-xl border border-gold/60 bg-card px-4 py-3 md:inset-x-auto md:end-6 md:bottom-6 md:w-96"
+          >
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold">
+                {workout.session.title || t("workout")}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {workout.phase === "active"
+                  ? t("continueWorkout")
+                  : locale === "ar"
+                    ? "بانتظار تأكيد المزامنة"
+                    : "Waiting for sync confirmation"}
+              </span>
             </span>
-            <span className="text-xs text-muted-foreground">
-              {workout.phase === "active"
-                ? t("continueWorkout")
-                : locale === "ar"
-                  ? "بانتظار تأكيد المزامنة"
-                  : "Waiting for sync confirmation"}
-            </span>
-          </span>
-          <Dumbbell className="h-5 w-5 shrink-0 text-gold" />
-        </Link>
-      )}
-      {!focused && <WorkspaceBottomNavigation destinations={destinations} />}
-    </div>
+            <Dumbbell className="h-5 w-5 shrink-0 text-gold" />
+          </Link>
+        )}
+        {!focused && <WorkspaceBottomNavigation destinations={destinations} />}
+      </div>
+    </PageTitleContext.Provider>
   );
 }

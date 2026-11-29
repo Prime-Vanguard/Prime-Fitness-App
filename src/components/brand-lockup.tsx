@@ -2,7 +2,14 @@ import logo from "@/assets/logo.png";
 import { cn } from "@/lib/utils";
 
 // Keep the English brand name left-to-right, including inside Arabic layouts.
-export function BrandLockup({ rail = false }: { rail?: boolean }) {
+export function BrandLockup({
+  rail = false,
+  markOnly = false,
+}: {
+  rail?: boolean;
+  /** Just the crest, for the compact top bar beside a page title. */
+  markOnly?: boolean;
+}) {
   return (
     <div
       dir="ltr"
@@ -23,6 +30,7 @@ export function BrandLockup({ rail = false }: { rail?: boolean }) {
         className={cn(
           "min-w-0 whitespace-nowrap font-display text-xl font-extrabold leading-none",
           rail && "md:hidden lg:block",
+          markOnly && "sr-only",
         )}
       >
         Prime <span className="text-gold">Fitness</span>

@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useContext, useEffect, type ReactNode } from "react";
+import { PageTitleContext } from "./page-title-context";
 
 export function PageHeader({
   eyebrow,
@@ -16,6 +17,15 @@ export function PageHeader({
   /** Optional contextual status shares the eyebrow row without absolute positioning. */
   accessory?: ReactNode;
 }) {
+  const setTitle = useContext(PageTitleContext);
+  // Plain titles move into the compact top bar; eyebrowed (staff) headers keep theirs.
+  const inBar = !!setTitle && !eyebrow && !compact;
+  useEffect(() => {
+    if (!inBar) return;
+    setTitle(title);
+    return () => setTitle(null);
+  }, [inBar, setTitle, title]);
+  if (inBar && !accessory && !children) return <h1 className="sr-only">{title}</h1>;
   return (
     <div className="pt-5 pb-3 md:pt-0" data-page-header>
       {(eyebrow || accessory) && (
@@ -35,9 +45,11 @@ export function PageHeader({
       )}
       <h1
         className={
-          compact
-            ? "font-heading text-2xl font-bold leading-8"
-            : "font-display text-[40px] leading-[1.05] font-extrabold md:text-5xl"
+          inBar
+            ? "sr-only"
+            : compact
+              ? "font-heading text-2xl font-bold leading-8"
+              : "font-display text-[40px] leading-[1.05] font-extrabold md:text-5xl"
         }
       >
         {title}
