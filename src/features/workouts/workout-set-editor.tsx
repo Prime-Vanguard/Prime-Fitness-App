@@ -12,6 +12,7 @@ export function DraftFields({
   timed,
   units,
   effortOpen = false,
+  ghost,
 }: {
   draft: SetDraft;
   onChange: (v: Partial<SetDraft>) => void;
@@ -19,6 +20,8 @@ export function DraftFields({
   units: Units;
   /** Show RPE without the toggle, e.g. when editing a logged set. */
   effortOpen?: boolean;
+  /** Last time's values, shown faintly until the member types. */
+  ghost?: { weight?: string | undefined; reps?: string | undefined } | undefined;
 }) {
   const { locale, t } = useI18n();
   const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
@@ -59,6 +62,7 @@ export function DraftFields({
                 className="h-12 min-w-0 flex-1 px-0.5 text-center text-lg font-semibold tabular-nums"
                 inputMode={key === "reps" ? "numeric" : "decimal"}
                 value={draft[key]}
+                placeholder={ghost?.[key] || undefined}
                 onChange={(e) => onChange({ [key]: e.target.value })}
               />
               <Button

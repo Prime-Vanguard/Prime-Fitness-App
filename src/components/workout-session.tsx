@@ -33,6 +33,7 @@ import {
 } from "@/lib/workout-editor";
 import { displayWeight, weightUnit, formatMeasure } from "@/lib/units";
 import { trainingLabel } from "@/lib/training-labels";
+import { setMetrics, type PerformanceSet } from "@/lib/training-model";
 import type { ExerciseGuidance } from "@/lib/exercise-guidance";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -149,6 +150,9 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
     `${prior.duration_seconds != null ? formatDuration(prior.duration_seconds) : prior.reps} × ${
       prior.weight_kg == null ? "—" : formatMeasure(displayWeight(prior.weight_kg, units))
     } ${wu}`;
+  // Live session totals for the header; same volume rules as the debrief.
+  const volumeKg = sets.reduce((sum, set) => sum + setMetrics(set as PerformanceSet).kg, 0);
+  const workingSets = workingCount(sets);
   const currentRows = sets.filter(
     (s) => s.exercise_id === exerciseId && (s.slot_key ?? "") === selection,
   );
@@ -230,9 +234,22 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
               </Button>
             )}
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            <SessionTime started={w.session!.started_at} />
-            {" · "}
+          <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
+            <span className="font-display text-sm font-bold tabular-nums text-foreground">
+              <SessionTime started={w.session!.started_at} />
+            </span>
+            <span>
+              <bdi className="font-display text-sm font-bold tabular-nums text-foreground">
+                {formatMeasure(Math.round(displayWeight(volumeKg, units)))}
+              </bdi>{" "}
+              {wu}
+            </span>
+            <span>
+              <bdi className="font-display text-sm font-bold tabular-nums text-foreground">
+                {formatMeasure(workingSets)}
+              </bdi>{" "}
+              {workingSets === 1 ? l("set", "مجموعة") : t("sets")}
+            </span>
             <button
               className="underline decoration-dotted underline-offset-4 focus-visible:ring-2 focus-visible:ring-gold"
               aria-haspopup="dialog"
@@ -256,7 +273,7 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
         )}
       </header>
       <div
-        className="mb-4 flex gap-1.5"
+        className="mb-4 flex gap-1"
         role="img"
         aria-label={l(
           `${slots.length} exercises in this workout`,
@@ -270,7 +287,7 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
           return (
             <span
               key={`${slot.key}:${slot.id}`}
-              className={`h-1.5 flex-1 rounded-full ${slot.sets > 0 && count >= slot.sets ? "bg-success" : slot.key === selection && slot.id === exerciseId ? "bg-foreground" : "bg-raised"}`}
+              className={`h-1 flex-1 rounded-full ${slot.sets > 0 && count >= slot.sets ? "bg-success" : slot.key === selection && slot.id === exerciseId ? "bg-gold" : "bg-raised"}`}
             />
           );
         })}
@@ -496,7 +513,7 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
                     <Button
                       type="submit"
                       form={`planned-${firstPlanned.id}`}
-                      className="h-12 w-full uppercase"
+                      className="h-12 w-full"
                       disabled={busy || !restPreference.ready || !!w.holdStartedAt}
                     >
                       <Check aria-hidden className="size-4" />
@@ -607,6 +624,7 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
                           onChange={updateDraft}
                           timed={timed}
                           units={units}
+                          ghost={editor.ghost}
                         />
                         {previous.data && (
                           <button

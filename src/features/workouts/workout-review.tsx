@@ -81,7 +81,7 @@ export function WorkoutReview({
         <div className="min-h-0 overflow-y-auto overscroll-contain p-5" data-workout-review-scroll>
           <div className="mx-auto max-w-lg space-y-4" data-stitch-workout-review>
             <div aria-hidden className="mx-auto h-1 w-12 rounded-full bg-border" />
-            <p className="text-xs font-semibold uppercase tracking-widest text-gold">
+            <p className="text-sm font-semibold text-gold">
               {discard
                 ? l("Session recovery", "استعادة الجلسة")
                 : l("Session checkpoint", "مراجعة الجلسة")}

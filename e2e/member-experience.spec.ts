@@ -4792,6 +4792,55 @@ test("exercise options stays responsive with the full catalogue and searches eve
   );
 });
 
+test("the session header totals sets, inputs ghost last time and finished exercises collapse to their best set", async ({
+  page,
+  context,
+}) => {
+  await fakeBackend(context);
+  await context.route("**/rest/v1/set_logs?**", async (route) => {
+    const url = new URL(route.request().url());
+    if (
+      route.request().method() !== "GET" ||
+      !url.searchParams.get("select")?.includes("workout_sessions!inner") ||
+      url.searchParams.get("exercise_id") !== `eq.${exerciseId}`
+    )
+      return route.fallback();
+    await route.fulfill({
+      json: [
+        {
+          id: "87000000-0000-4000-8000-000000000001",
+          session_id: "87000000-0000-4000-8000-000000000002",
+          exercise_id: exerciseId,
+          reps: 8,
+          weight_kg: 70,
+          duration_seconds: null,
+          slot_key: "",
+          created_at: "2026-10-01T10:10:00Z",
+          workout_sessions: { finished_at: "2026-10-01T11:00:00Z", origin: "native" },
+        },
+      ],
+    });
+  });
+  await page.goto("/train");
+  await page.getByRole("button", { name: "Start workout", exact: true }).click();
+  await expect(page.getByLabel("kg", { exact: true })).toHaveAttribute("placeholder", "70");
+  await expect(page.getByLabel("Reps", { exact: true })).toHaveAttribute("placeholder", "8");
+  // An empty weight logs the ghosted 70 kg, not a bodyweight set.
+  for (const kg of ["", "62.5"]) {
+    await page.getByLabel("kg", { exact: true }).fill(kg);
+    await page.getByLabel("Reps", { exact: true }).fill("8");
+    await page.getByRole("button", { name: "Log set", exact: true }).click();
+  }
+  const header = page.locator("[data-workout-session] header");
+  await expect(header).toContainText("1060 kg");
+  await expect(header).toContainText("2 sets");
+  await page.getByRole("button", { name: "Add exercise", exact: true }).click();
+  await chooseFromLibrary(page, "Barbell Row");
+  const bench = page.getByRole("button", { name: /^Bench Press/ }).first();
+  await expect(bench).toHaveAttribute("aria-expanded", "false");
+  await expect(bench).toContainText("best 70 kg × 8");
+});
+
 test("plate math, warmups, swapping and shared superset rest", async ({ page, context }) => {
   await fakeBackend(context);
   await page.goto("/train");
