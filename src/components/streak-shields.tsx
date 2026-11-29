@@ -109,7 +109,7 @@ export function StreakShields({
         )}
         {error && (
           <p role="alert" className="mt-2 text-xs">
-            {l("Go online to check your shields.", "اتصل بالإنترنت للتحقق من دروعك.")}
+            {l("Couldn't load your shields.", "تعذر تحميل دروعك.")}
           </p>
         )}
       </div>

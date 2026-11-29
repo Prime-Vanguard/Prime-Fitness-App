@@ -71,9 +71,18 @@ export function RestTimer({
     [saving, setSaving] = useState(false),
     [preferenceError, setPreferenceError] = useState("");
   const remaining = Math.max(0, Math.ceil((end - now) / 1000));
-  // The ring measures against the length this rest started with; ±15 keeps that total.
-  const [rest, setRest] = useState({ end, total: remaining });
-  if (rest.end !== end) setRest({ end, total: rest.end > now ? rest.total : remaining });
+  // The ring measures against the length this rest started with. Only ±15 keeps that total
+  // (it records the end it expects, which may arrive a render later); any other new end, such
+  // as the next logged set, restarts it.
+  const [rest, setRest] = useState<{ end: number; total: number; next?: number }>({
+    end,
+    total: remaining,
+  });
+  if (rest.end !== end) setRest({ end, total: end === rest.next ? rest.total : remaining });
+  const adjust = (next: number) => {
+    setRest({ ...rest, next });
+    onChange(next);
+  };
   useEffect(() => {
     if (end && now >= end && done.current !== end) {
       done.current = end;
@@ -181,7 +190,7 @@ export function RestTimer({
                   size="icon"
                   className="border-transparent bg-background text-muted-foreground"
                   aria-label={locale === "ar" ? "تقليل الراحة 15 ثانية" : "Shorten rest 15 seconds"}
-                  onClick={() => onChange(Math.max(now, end - 15000))}
+                  onClick={() => adjust(Math.max(now, end - 15000))}
                 >
                   <bdi dir="ltr">−15</bdi>
                 </Button>
@@ -190,7 +199,7 @@ export function RestTimer({
                   size="icon"
                   className="border-transparent bg-background text-muted-foreground"
                   aria-label={locale === "ar" ? "زيادة الراحة 15 ثانية" : "Extend rest 15 seconds"}
-                  onClick={() => onChange(end + 15000)}
+                  onClick={() => adjust(end + 15000)}
                 >
                   <bdi dir="ltr">+15</bdi>
                 </Button>

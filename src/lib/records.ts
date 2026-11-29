@@ -84,7 +84,7 @@ export function bestWorkingSet<T extends BestCandidate>(rows: T[]): T | undefine
   const score = (row: T): [number, number] =>
     row.duration_seconds != null
       ? [0, row.duration_seconds]
-      : row.weight_kg
+      : Number(row.weight_kg) > 0
         ? [1, e1rm(Number(row.weight_kg), row.reps ?? 0)]
         : [0, row.reps ?? 0];
   const beats = (b: T, a: T) => {

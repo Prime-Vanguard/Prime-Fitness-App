@@ -15,6 +15,13 @@ test("a loaded set beats more bodyweight reps", () => {
     { id: "loaded", weight_kg: 5, reps: 5 },
   ];
   expect(bestWorkingSet(rows)?.id).toBe("loaded");
+  // Numeric columns can arrive as strings; a zero load is still bodyweight.
+  expect(
+    bestWorkingSet([
+      { id: "zero", weight_kg: "0.00", reps: 5 },
+      { id: "bodyweight", weight_kg: null, reps: 15 },
+    ])?.id,
+  ).toBe("bodyweight");
 });
 
 test("loaded sets compare by e1RM and warm-ups never count", () => {

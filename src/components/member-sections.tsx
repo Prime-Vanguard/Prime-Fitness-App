@@ -55,7 +55,6 @@ export function MemberSections<T extends string>({
           disabled={disabled}
           variant="ghost"
           aria-pressed={value === id}
-          aria-description={badges?.[id]?.count ? badges[id]!.description : undefined}
           onClick={() => onSelect(id)}
         >
           {title}
@@ -68,6 +67,8 @@ export function MemberSections<T extends string>({
               {badges[id]!.count > 99 ? "99+" : badges[id]!.count}
             </span>
           )}
+          {/* Spoken in the name itself: aria-description is not read by every screen reader. */}
+          {!!badges?.[id]?.count && <span className="sr-only">, {badges[id]!.description}</span>}
         </Button>
       ))}
     </nav>

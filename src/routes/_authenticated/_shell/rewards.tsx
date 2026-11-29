@@ -124,7 +124,11 @@ function Page() {
   }, [onFeed, markSeen]);
   const reactionBadge = {
     count: onFeed ? 0 : reactions.unseen,
-    description: l(`${reactions.unseen} new reactions`, `${reactions.unseen} تفاعل جديد`),
+    description: l(
+      `${reactions.unseen} new ${reactions.unseen === 1 ? "reaction" : "reactions"}`,
+      // Arabic counted noun: 1 مفرد، 2 مثنى، 3–10 جمع، 11+ تمييز مفرد.
+      `${reactions.unseen} ${reactions.unseen === 1 ? "تفاعل جديد" : reactions.unseen === 2 ? "تفاعلان جديدان" : reactions.unseen <= 10 ? "تفاعلات جديدة" : "تفاعلاً جديداً"}`,
+    ),
   };
   useEffect(() => {
     let alive = true;

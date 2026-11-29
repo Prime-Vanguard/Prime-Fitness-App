@@ -108,6 +108,7 @@ function Today() {
   const {
     data,
     error: todayError,
+    fetchStatus: todayFetch,
     refetch: retryToday,
   } = useQuery({
     queryKey: ["today", user.id, today, !!features?.offline],
@@ -276,6 +277,9 @@ function Today() {
     if (celebrationLevel() !== "off") setPlayCampaign(true);
   }, [campaign?.awarded, campaign?.week, onStage, user.id, !!data]); // eslint-disable-line react-hooks/exhaustive-deps
   const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  // Missing Today data is loading, failed or offline; only the last one should say "go online".
+  const todayMissing = (...[loading, failed, offline]: [string, string][]) =>
+    l(...(todayError ? failed! : todayFetch === "fetching" ? loading! : offline!));
   const allDone = quests.every((q) => q.progress >= q.goal);
   const questShort = {
     q_workouts: l("Workouts", "تمارين"),
@@ -442,9 +446,11 @@ function Today() {
           </p>
           {!data ? (
             <p role="status" className="mt-3 text-sm text-muted-foreground">
-              {locale === "ar"
-                ? "اتصل بالإنترنت لتحميل مهام اليوم."
-                : "Go online to load today's quests."}
+              {todayMissing(
+                ["Loading quests…", "جارٍ تحميل المهام…"],
+                ["Couldn't load today's quests.", "تعذر تحميل مهام اليوم."],
+                ["Go online to load today's quests.", "اتصل بالإنترنت لتحميل مهام اليوم."],
+              )}
             </p>
           ) : (
             <div ref={questList} className="relative mt-3">
@@ -558,9 +564,14 @@ function Today() {
               </>
             ) : (
               <p role="status" className="text-sm text-muted-foreground">
-                {locale === "ar"
-                  ? "اتصل بالإنترنت لعرض إجماليات اليوم كاملة."
-                  : "Go online to see today's full totals."}
+                {todayMissing(
+                  ["Loading today's totals…", "جارٍ تحميل إجماليات اليوم…"],
+                  ["Couldn't load today's totals.", "تعذر تحميل إجماليات اليوم."],
+                  [
+                    "Go online to see today's full totals.",
+                    "اتصل بالإنترنت لعرض إجماليات اليوم كاملة.",
+                  ],
+                )}
               </p>
             )}
             {features?.offline && (

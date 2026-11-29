@@ -31,7 +31,10 @@ export function reactionsOnMine(
 export function useFeedReactions(userId: string) {
   const online = useOnline();
   const { data: features } = useTrainingFeatures(userId);
-  const [seen, setSeen] = useState(() => readSeen(userId));
+  // Keyed by member so a sign-in switch on the same screen never reuses another count.
+  const [stored, setStored] = useState(() => ({ userId, value: readSeen(userId) }));
+  const seen = stored.userId === userId ? stored.value : readSeen(userId);
+  if (stored.userId !== userId) setStored({ userId, value: seen });
   const { data: total } = useQuery({
     queryKey: ["workout-feed-reactions", userId],
     enabled: online && !!features?.social,
@@ -51,7 +54,7 @@ export function useFeedReactions(userId: string) {
     } catch {
       // Private mode: the badge simply clears for this visit only.
     }
-    setSeen(total);
+    setStored({ userId, value: total });
   }, [total, userId]);
   return { unseen: total == null ? 0 : Math.max(0, total - seen), markSeen };
 }

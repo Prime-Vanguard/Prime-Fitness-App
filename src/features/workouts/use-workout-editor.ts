@@ -227,9 +227,10 @@ export function useWorkoutEditor({
   async function logSet(restSeconds: number) {
     primeAudio();
     await run(async () => {
-      // Empty fields take last time's values, which the inputs show as ghosts.
+      // An untouched set repeats last time's ghost values; once either field is typed,
+      // a blank weight means bodyweight rather than last time's load.
       const parsed = parseSetDraft(
-        { ...draft, weight: draft.weight || ghost.weight, reps: draft.reps || ghost.reps },
+        draft.weight || draft.reps ? draft : { ...draft, ...ghost },
         timed,
         units,
       );
