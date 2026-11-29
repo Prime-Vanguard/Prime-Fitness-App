@@ -54,7 +54,7 @@ export function AdvancedSetFields({
           <div key={field.key} className="min-w-0 rounded-xl bg-background p-3">
             <label
               htmlFor={id + field.key}
-              className="block text-center text-xs uppercase tracking-wide text-muted-foreground"
+              className="block text-center text-xs text-muted-foreground"
             >
               {field.label} · {field.unit}
             </label>

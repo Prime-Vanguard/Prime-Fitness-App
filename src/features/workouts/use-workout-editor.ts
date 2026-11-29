@@ -217,10 +217,22 @@ export function useWorkoutEditor({
   }, [draftKey, activePlan?.reps, timed, previous.data, previous.isPending, online, units]);
 
   // Save the set through the workout store before giving completion feedback.
+  const ghost = {
+    reps: String(previous.data?.duration_seconds ?? previous.data?.reps ?? ""),
+    weight:
+      previous.data?.weight_kg == null
+        ? ""
+        : String(formatMeasure(displayWeight(previous.data.weight_kg, units))),
+  };
   async function logSet(restSeconds: number) {
     primeAudio();
     await run(async () => {
-      const parsed = parseSetDraft(draft, timed, units);
+      // Empty fields take last time's values, which the inputs show as ghosts.
+      const parsed = parseSetDraft(
+        { ...draft, weight: draft.weight || ghost.weight, reps: draft.reps || ghost.reps },
+        timed,
+        units,
+      );
       const saved = await change((current) => {
         const next = appendSet(current, {
           exercise_id: exerciseId,
@@ -284,14 +296,7 @@ export function useWorkoutEditor({
   };
   function copyPrevious() {
     if (!previous.data) return;
-    updateDraft({
-      reps: String(previous.data!.duration_seconds ?? previous.data!.reps ?? ""),
-      weight:
-        previous.data!.weight_kg == null
-          ? ""
-          : String(formatMeasure(displayWeight(previous.data!.weight_kg, units))),
-      rpe: "",
-    });
+    updateDraft({ ...ghost, rpe: "" });
   }
   function copyLeft() {
     const left = [...w.sets.filter((s) => s.sync !== "deleted")]
@@ -346,6 +351,7 @@ export function useWorkoutEditor({
     logging,
     logSet,
     copyPrevious,
+    ghost,
     copyLeft,
     loadWarmup,
   };

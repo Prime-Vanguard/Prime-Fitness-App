@@ -71,6 +71,9 @@ export function RestTimer({
     [saving, setSaving] = useState(false),
     [preferenceError, setPreferenceError] = useState("");
   const remaining = Math.max(0, Math.ceil((end - now) / 1000));
+  // The ring measures against the length this rest started with; ±15 keeps that total.
+  const [rest, setRest] = useState({ end, total: remaining });
+  if (rest.end !== end) setRest({ end, total: rest.end > now ? rest.total : remaining });
   useEffect(() => {
     if (end && now >= end && done.current !== end) {
       done.current = end;
@@ -134,16 +137,43 @@ export function RestTimer({
           </Button>
           {remaining > 0 ? (
             <>
-              <div className="me-auto" data-rest-final={remaining <= 10 || undefined}>
-                <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">
-                  {locale === "ar" ? "فترة الراحة" : "Rest interval"}
+              <div
+                className="me-auto flex items-center gap-3"
+                data-rest-final={remaining <= 10 || undefined}
+              >
+                {/* The ring empties as rest runs down; extended rest starts it full again. */}
+                <svg aria-hidden viewBox="0 0 36 36" className="size-11 shrink-0 -rotate-90">
+                  <circle
+                    cx="18"
+                    cy="18"
+                    r="15.5"
+                    fill="none"
+                    strokeWidth="3"
+                    className="stroke-raised"
+                  />
+                  <circle
+                    cx="18"
+                    cy="18"
+                    r="15.5"
+                    fill="none"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    pathLength={100}
+                    strokeDasharray={`${Math.min(100, (remaining / Math.max(rest.total, remaining, 1)) * 100)} 100`}
+                    className="stroke-gold transition-[stroke-dasharray] duration-1000 ease-linear motion-reduce:transition-none"
+                  />
+                </svg>
+                <span>
+                  <span className="block text-xs text-muted-foreground">
+                    {locale === "ar" ? "راحة" : "Rest"}
+                  </span>
+                  <strong
+                    dir="ltr"
+                    className={`font-display text-3xl font-bold leading-8 tabular-nums transition-colors ${remaining <= 10 ? "text-gold" : "text-foreground"}`}
+                  >
+                    {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}
+                  </strong>
                 </span>
-                <strong
-                  dir="ltr"
-                  className={`font-heading text-xl font-extrabold leading-6 tabular-nums transition-colors ${remaining <= 10 ? "text-gold" : "text-foreground"}`}
-                >
-                  {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}
-                </strong>
               </div>
               <div className="flex gap-1">
                 <Button
@@ -153,7 +183,7 @@ export function RestTimer({
                   aria-label={locale === "ar" ? "تقليل الراحة 15 ثانية" : "Shorten rest 15 seconds"}
                   onClick={() => onChange(Math.max(now, end - 15000))}
                 >
-                  −15
+                  <bdi dir="ltr">−15</bdi>
                 </Button>
                 <Button
                   variant="outline"
@@ -162,7 +192,7 @@ export function RestTimer({
                   aria-label={locale === "ar" ? "زيادة الراحة 15 ثانية" : "Extend rest 15 seconds"}
                   onClick={() => onChange(end + 15000)}
                 >
-                  +15
+                  <bdi dir="ltr">+15</bdi>
                 </Button>
                 <Button variant="ghost" className="bg-raised px-2" onClick={() => onChange(0)}>
                   {t("skip")}

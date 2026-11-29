@@ -106,6 +106,28 @@ export function WorkoutExerciseCard({
       bestId = row.id;
     }
   }
+  // The session's best working set, shown on the collapsed card.
+  // Timed sets rank by duration; otherwise any loaded set beats bodyweight reps, then by e1RM.
+  const score = (row: WorkoutSet): [number, number] =>
+    row.duration_seconds != null
+      ? [0, row.duration_seconds]
+      : row.weight_kg
+        ? [1, e1rm(Number(row.weight_kg), row.reps ?? 0)]
+        : [0, row.reps ?? 0];
+  const beats = (b: WorkoutSet, a: WorkoutSet) => {
+    const [x, y] = [score(b), score(a)];
+    return x[0] !== y[0] ? x[0] > y[0] : x[1] > y[1];
+  };
+  const best = rows
+    .filter((row) => (row.set_role ?? "working") === "working")
+    .reduce<WorkoutSet | undefined>((a, b) => (!a || beats(b, a) ? b : a), undefined);
+  const bestText =
+    best &&
+    (best.duration_seconds != null
+      ? formatDuration(best.duration_seconds)
+      : best.weight_kg
+        ? `${formatMeasure(displayWeight(Number(best.weight_kg), units))} ${weightUnit(units)} × ${best.reps ?? 0}`
+        : `${best.reps ?? 0} ${t("reps")}`);
   const [tab, setTab] = useState<"log" | "about" | "history">("log");
   const feedbackRef = useRecordFeedback(
     slot.key,
@@ -150,7 +172,7 @@ export function WorkoutExerciseCard({
             >
               <span className="min-w-0">
                 <span
-                  className={`block font-heading font-bold ${active ? "text-xl leading-7" : "text-base leading-6"}`}
+                  className={`block font-display font-bold ${active ? "text-2xl leading-7" : "text-lg leading-6"}`}
                 >
                   {name}
                 </span>
@@ -165,6 +187,13 @@ export function WorkoutExerciseCard({
                   {count}
                   {slot.sets ? ` / ${slot.sets}` : ""}{" "}
                   {(slot.sets || count) === 1 ? l("set", "مجموعة") : t("sets")}
+                  {bestText && (
+                    <>
+                      {" · "}
+                      {l("best", "الأفضل")}{" "}
+                      <bdi className="font-semibold text-foreground">{bestText}</bdi>
+                    </>
+                  )}
                 </span>
               </span>
               {!active && (

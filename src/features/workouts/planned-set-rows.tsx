@@ -70,7 +70,7 @@ export function PlannedSetRows({
       {!!rows?.length && (
         <div
           aria-hidden
-          className="grid grid-cols-[24px_40px_minmax(0,1fr)_minmax(0,1fr)_44px] items-center gap-2 px-2 text-center text-[10px] uppercase text-muted-foreground"
+          className="grid grid-cols-[24px_40px_minmax(0,1fr)_minmax(0,1fr)_48px] items-center gap-2 px-2 text-center text-xs text-muted-foreground"
         >
           <span>{locale === "ar" ? "مجموعة" : "Set"}</span>
           <span>{locale === "ar" ? "السابق" : "Prev"}</span>
@@ -221,7 +221,7 @@ function PlannedRowInputs({
         }}
       >
         <legend className="sr-only">{label}</legend>
-        <div className="grid grid-cols-[24px_40px_minmax(0,1fr)_minmax(0,1fr)_44px] items-center gap-2">
+        <div className="grid grid-cols-[24px_40px_minmax(0,1fr)_minmax(0,1fr)_48px] items-center gap-2">
           <span
             aria-hidden
             className={`text-center text-sm font-bold ${current ? "text-gold" : "text-muted-foreground"}`}
@@ -274,7 +274,7 @@ function PlannedRowInputs({
             <label className="min-w-0" key={key}>
               <span className="sr-only">{text}</span>
               <Input
-                className="h-11 border-transparent bg-background px-1 text-center text-base font-semibold tabular-nums"
+                className="h-12 border-transparent bg-background px-1 text-center text-base font-semibold tabular-nums"
                 disabled={disabled || completing}
                 inputMode={key === "reps" ? "numeric" : "decimal"}
                 value={draft[key]}
@@ -292,7 +292,7 @@ function PlannedRowInputs({
           <Button
             type="submit"
             variant="outline"
-            className={`h-11 w-11 border-transparent bg-background px-0 ${current ? "text-gold" : "text-muted-foreground"}`}
+            className={`h-12 w-12 border-transparent bg-background px-0 ${current ? "text-gold" : "text-muted-foreground"}`}
             aria-label={locale === "ar" ? "إكمال هذه المجموعة" : "Complete this set"}
             disabled={disabled || completing || !!holdStartedAt || otherHold}
           >
