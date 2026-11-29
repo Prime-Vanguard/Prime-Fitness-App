@@ -306,7 +306,20 @@ function Page() {
   return (
     <>
       <PageHeader title={t("rewards")} />
-      <RewardSummary data={g} compact={section !== "journey"} />
+      <RewardSummary
+        data={g}
+        compact={section !== "journey"}
+        action={
+          g && (
+            <ShareAchievement
+              name={me?.profile?.display_name || t("member")}
+              title={`${t("level")} ${g.level}`}
+              detail={locale === "ar" ? g.rank.ar : g.rank.key}
+              rank={g.rank.key}
+            />
+          )
+        }
+      />
       <Sheet
         open={!!purchase}
         onOpenChange={(open) => {
@@ -467,16 +480,6 @@ function Page() {
                 <XpGuide />
               </div>
             </details>
-            {g && (
-              <div className="mt-3">
-                <ShareAchievement
-                  name={me?.profile?.display_name || t("member")}
-                  title={`${t("level")} ${g.level}`}
-                  detail={locale === "ar" ? g.rank.ar : g.rank.key}
-                  rank={g.rank.key}
-                />
-              </div>
-            )}
           </>
         )}
         {section === "community" && (

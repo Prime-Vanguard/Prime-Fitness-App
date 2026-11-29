@@ -256,7 +256,7 @@ export function MealCopyReview({
               <li key={i} className="rounded-lg bg-background p-3 text-sm">
                 {pending ? (
                   <span>
-                    {row.name} · {row.calories} kcal
+                    {row.name} · {row.calories} {t("kcal")}
                   </span>
                 ) : (
                   <label className="flex min-h-11 items-center gap-3">
@@ -273,7 +273,7 @@ export function MealCopyReview({
                         })
                       }
                     />
-                    {row.name} · {row.calories} kcal
+                    {row.name} · {row.calories} {t("kcal")}
                   </label>
                 )}
               </li>
@@ -293,7 +293,7 @@ export function MealCopyReview({
           )}
           {total != null && (
             <p className="text-sm tabular-nums">
-              {l("Total to copy", "إجمالي النسخ")}: {total} kcal
+              {l("Total to copy", "إجمالي النسخ")}: {total} {t("kcal")}
             </p>
           )}
           {pending && (

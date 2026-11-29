@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ForgeBand } from "@/components/forge-band";
 import { numberLocale } from "@/lib/number-locale";
 import { RollingNumber } from "@/components/rolling-number";
 import { celebrationLevel } from "@/lib/celebrate";
@@ -10,8 +11,11 @@ import type { RANKS } from "@/lib/levels";
 export function RewardSummary({
   data,
   compact = false,
+  action,
 }: {
   compact?: boolean;
+  /** Shown at the foot of the full card, e.g. Share achievement. */
+  action?: ReactNode;
   data:
     | {
         level: number;
@@ -67,7 +71,7 @@ export function RewardSummary({
       </section>
     );
   return (
-    <section className="mt-4 rounded-xl bg-card p-4 sm:p-5" data-stitch-reward-summary>
+    <ForgeBand className="mt-4" data-stitch-reward-summary>
       <div className="flex items-center gap-4">
         <div className="relative shrink-0">
           <div key={gain.key} className={gain.key ? "crest-pulse rounded-full" : undefined}>
@@ -88,7 +92,7 @@ export function RewardSummary({
           <p className="text-sm text-muted-foreground">
             {l("Your Vanguard rank", "رتبتك في فانغارد")}
           </p>
-          <h2 className="mt-1 font-heading text-lg font-bold">
+          <h2 className="mt-1 font-display text-2xl font-bold leading-7">
             {data ? (locale === "ar" ? data.rank.ar : data.rank.key) : "—"} · {t("level")}{" "}
             {data?.level ?? "—"}
           </h2>
@@ -128,12 +132,12 @@ export function RewardSummary({
           </div>
         </div>
       </div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-background p-3">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 surface-inset p-3">
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Wallet aria-hidden className="size-4" />
           {t("pvWallet")}
         </p>
-        <p className="font-heading text-xl font-bold tabular-nums text-gold">
+        <p className="font-display text-2xl font-bold tabular-nums text-gold">
           <bdi>{data ? <RollingNumber value={data.pv} format={n} /> : "—"} PV</bdi>
         </p>
       </div>
@@ -143,6 +147,7 @@ export function RewardSummary({
       {data?.provisional && (
         <p className="mt-2 text-xs text-muted-foreground">{t("provisional")}</p>
       )}
-    </section>
+      {action && <div className="mt-4">{action}</div>}
+    </ForgeBand>
   );
 }

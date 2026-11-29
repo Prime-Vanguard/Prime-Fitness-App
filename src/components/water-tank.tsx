@@ -20,7 +20,7 @@ export function WaterTank({
           <h2 className="font-heading text-base font-bold">{t("water")}</h2>
           <p className="text-sm font-semibold tabular-nums">
             <bdi>
-              {value} {target ? `/ ${target}` : ""} ml
+              {value} {target ? `/ ${target}` : ""} {t("ml")}
             </bdi>
           </p>
         </div>
@@ -62,7 +62,7 @@ export function WaterTank({
       <p className="mt-2 text-xs text-muted-foreground">{t("water")}</p>
       <p className="text-sm font-semibold tabular-nums">
         {value}
-        {target ? ` / ${target}` : ""} ml
+        {target ? ` / ${target}` : ""} {t("ml")}
       </p>
       {!target && (
         <span className="text-[10px] text-muted-foreground">
