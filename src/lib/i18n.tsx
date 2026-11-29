@@ -1,8 +1,8 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext } from "react";
 
 export type Locale = "ar" | "en";
 
-const dict = {
+export const dict = {
   en: {
     today: "Today",
     train: "Train",
@@ -489,7 +489,7 @@ const dict = {
 
 export type TKey = keyof (typeof dict)["en"];
 
-const Ctx = createContext<{
+export const I18nContext = createContext<{
   locale: Locale;
   setLocale: (l: Locale) => void;
   t: (k: TKey) => string;
@@ -499,23 +499,4 @@ const Ctx = createContext<{
   t: (k) => dict.ar[k],
 });
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("ar");
-  useEffect(() => {
-    const saved = localStorage.getItem("pf-locale");
-    if (saved === "en" || saved === "ar") setLocaleState(saved);
-  }, []);
-  useEffect(() => {
-    document.documentElement.lang = locale;
-    document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
-  }, [locale]);
-  const setLocale = (l: Locale) => {
-    localStorage.setItem("pf-locale", l);
-    setLocaleState(l);
-  };
-  return (
-    <Ctx.Provider value={{ locale, setLocale, t: (k) => dict[locale][k] }}>{children}</Ctx.Provider>
-  );
-}
-
-export const useI18n = () => useContext(Ctx);
+export const useI18n = () => useContext(I18nContext);
