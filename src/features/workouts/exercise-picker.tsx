@@ -128,8 +128,8 @@ export function ExerciseDiscovery({
     if (!exercise || exercise.active === false || exercise.guidance?.catalogue_kind === "cardio") {
       setError(
         l(
-          "This exercise is unavailable for strength logging.",
-          "هذا التمرين غير متاح لتسجيل القوة.",
+          "This exercise can't be logged as strength sets. Pick another.",
+          "لا يمكن تسجيل هذا التمرين كمجموعات قوة. اختر تمريناً آخر.",
         ),
       );
       return;
@@ -377,8 +377,8 @@ export function ExerciseDiscovery({
         {context.preferences.error && (
           <p role="alert" className="text-xs text-destructive">
             {l(
-              "Device favorites are unavailable. Retry without losing your selection.",
-              "المفضلة على الجهاز غير متاحة. أعد المحاولة دون فقدان اختيارك.",
+              "Couldn't load your favorites. Retry; your selection stays.",
+              "تعذر تحميل المفضلة. أعد المحاولة؛ اختيارك محفوظ.",
             )}
             <Button variant="ghost" size="sm" onClick={() => void context.preferences.refetch()}>
               {l("Retry favorites", "إعادة تحميل المفضلة")}

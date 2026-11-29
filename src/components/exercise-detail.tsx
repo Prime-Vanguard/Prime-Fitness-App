@@ -244,7 +244,7 @@ export function ExerciseDetail({
           </h4>
           {error ? (
             <div className="my-3 space-y-2">
-              <p role="alert">{l("Alternatives unavailable", "البدائل غير متاحة")}</p>
+              <p role="alert">{l("Couldn't load alternatives", "تعذر تحميل البدائل")}</p>
               <Button variant="outline" onClick={() => void refetch()}>
                 {l("Retry alternatives", "إعادة تحميل البدائل")}
               </Button>
@@ -253,8 +253,8 @@ export function ExerciseDetail({
             <p role="status" className="my-3 text-sm text-muted-foreground">
               {fetchStatus === "paused"
                 ? l(
-                    "Alternatives are not available offline yet. Written guidance remains available.",
-                    "البدائل غير متاحة دون اتصال حالياً. يمكنك قراءة التعليمات المكتوبة.",
+                    "Go online to see alternatives. The written guide works offline.",
+                    "اتصل بالإنترنت لعرض البدائل. التعليمات المكتوبة تعمل دون اتصال.",
                   )
                 : l("Loading alternatives…", "جارٍ تحميل البدائل…")}
             </p>

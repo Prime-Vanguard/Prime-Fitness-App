@@ -23,7 +23,7 @@ export function RouteFallback({ retry }: { retry?: () => void }) {
       <section className="w-full max-w-md space-y-6 rounded-xl bg-card p-6 sm:p-8">
         <BrandLockup />
         <p className="text-xs font-semibold uppercase tracking-wider text-gold">
-          {retry ? (ar ? "تعذر تحميل الصفحة" : "Page unavailable") : "404"}
+          {retry ? (ar ? "تعذر تحميل الصفحة" : "Couldn't load this page") : "404"}
         </p>
         <h1 className="font-heading text-2xl font-bold">
           {retry

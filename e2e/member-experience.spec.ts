@@ -5698,7 +5698,9 @@ test("Phase 4 unavailable reward and Pod reads never claim maximum rank or empty
     fail ? route.fulfill({ status: 403, json: { message: "Pods unavailable" } }) : route.fallback(),
   );
   await page.goto("/rewards?section=community");
-  await expect(page.locator("[data-stitch-reward-summary]")).toContainText("Progress unavailable");
+  await expect(page.locator("[data-stitch-reward-summary]")).toContainText(
+    "Couldn't load your progress",
+  );
   await expect(page.locator("[data-stitch-reward-summary]")).not.toContainText("Max level");
   await expect(page.getByRole("button", { name: "Retry Pod activity", exact: true })).toBeVisible({
     timeout: 15000,
@@ -6282,7 +6284,7 @@ test("history filters use Cairo dates and URL state survives refresh, Back and l
     page.getByText("Linked workout outside this page's results", { exact: true }),
   ).toBeVisible();
   await page.goto(`/train?section=history&session=${crypto.randomUUID()}`);
-  await expect(page.getByRole("alert")).toContainText("unavailable for your account");
+  await expect(page.getByRole("alert")).toContainText("can't open this workout");
 });
 
 for (const locale of ["en", "ar"] as const) {
@@ -10972,8 +10974,8 @@ for (const locale of ["en", "ar"] as const) {
     await expect(
       page.getByText(
         ar
-          ? "تنبيهات الدفع في الخلفية والتذكيرات المجدولة غير متاحة بعد."
-          : "Background push alerts and scheduled reminders are not available yet.",
+          ? "تنبيهات الدفع والتذكيرات المجدولة قادمة لاحقاً."
+          : "Push alerts and scheduled reminders are coming later.",
         { exact: true },
       ),
     ).toBeVisible();

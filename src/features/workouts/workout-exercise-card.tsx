@@ -392,7 +392,7 @@ export function WorkoutExerciseCard({
               </h3>
               {history ?? (
                 <p className="text-sm text-muted-foreground">
-                  {l("Previous performance is unavailable.", "الأداء السابق غير متاح.")}
+                  {l("Couldn't show last time's sets.", "تعذر عرض مجموعات المرة السابقة.")}
                 </p>
               )}
             </TabsContent>

@@ -41,7 +41,7 @@ describe("atomic workout picker selection", () => {
       { id: "bench", slot: "one" },
       { id: "archived", slot: "two" },
     ];
-    expect(() => selectExercises(previous, choices)).toThrow("unavailable");
+    expect(() => selectExercises(previous, choices)).toThrow("can't be logged");
     expect(previous.plan).toEqual([]);
     expect(() => selectExercises({ ...previous, phase: "finishing" }, choices)).toThrow(
       "no longer editable",

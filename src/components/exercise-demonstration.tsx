@@ -29,8 +29,8 @@ export function ExerciseDemonstration({
     return (
       <p className="my-4 text-sm text-muted-foreground">
         {l(
-          "Demonstration unavailable. Follow the written guidance or ask your coach.",
-          "الشرح المرئي غير متاح. اتبع التعليمات المكتوبة أو اسأل مدربك.",
+          "No demo for this exercise yet. Follow the written guide or ask your coach.",
+          "لا يوجد شرح مرئي لهذا التمرين بعد. اتبع التعليمات المكتوبة أو اسأل مدربك.",
         )}
       </p>
     );

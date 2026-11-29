@@ -45,8 +45,8 @@ export function TrainingSuggestion({
     return (
       <p role="alert" className="mt-3 text-xs">
         {l(
-          "Training suggestion unavailable; follow your coach's prescription.",
-          "اقتراح التدرج غير متاح؛ اتبع تعليمات مدربك.",
+          "Couldn't load a suggestion. Follow your coach's plan.",
+          "تعذر تحميل الاقتراح. اتبع خطة مدربك.",
         )}
       </p>
     );

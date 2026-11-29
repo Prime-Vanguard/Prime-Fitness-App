@@ -97,8 +97,8 @@ export function FoodScanner({
         throw new Error(
           status === 403
             ? l(
-                "Barcode scanning is not available for your account. Enter the label manually.",
-                "البحث بالباركود غير متاح لحسابك. أدخل القيم يدوياً.",
+                "Barcode scanning isn't on for your account. Enter the label by hand.",
+                "المسح بالباركود غير مفعّل لحسابك. أدخل القيم يدوياً.",
               )
             : status === 429
               ? l(
@@ -106,8 +106,8 @@ export function FoodScanner({
                   "وصلت إلى حد المسح في الساعة. حاول لاحقاً أو أدخل القيم يدوياً.",
                 )
               : l(
-                  "Lookup unavailable. Check the connection or enter the label manually.",
-                  "البحث غير متاح. تحقق من الاتصال أو أدخل القيم يدوياً.",
+                  "Couldn't look up this barcode. Check your connection or enter the label by hand.",
+                  "تعذر البحث عن هذا الباركود. تحقق من الاتصال أو أدخل القيم يدوياً.",
                 ),
         );
       }
@@ -209,8 +209,8 @@ export function FoodScanner({
     } catch {
       setError(
         l(
-          "Camera access unavailable. Allow camera access, upload a barcode photo, or type the number.",
-          "الكاميرا غير متاحة. اسمح بالوصول أو ارفع صورة الباركود أو أدخل الرقم.",
+          "Can't use the camera. Allow camera access, upload a barcode photo, or type the number.",
+          "تعذر استخدام الكاميرا. اسمح بالوصول أو ارفع صورة الباركود أو أدخل الرقم.",
         ),
       );
     }
@@ -260,8 +260,8 @@ export function FoodScanner({
       {offlineCacheUnavailable && (
         <p role="status" className="mb-2 text-sm">
           {l(
-            "Scanning is available online, but its availability could not be saved on this device. Offline access may be unavailable.",
-            "المسح متاح عند الاتصال، لكن تعذر حفظ إتاحته على الجهاز. قد لا يتاح دون اتصال.",
+            "Scanning works online. This phone couldn't save it for offline use.",
+            "المسح يعمل عند الاتصال. تعذر حفظه على هذا الهاتف للاستخدام دون اتصال.",
           )}
         </p>
       )}

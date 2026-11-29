@@ -120,7 +120,7 @@ export function VanguardRoadmap({ level, xp }: { level: number; xp: number }) {
               <Lock key={shake} size={12} className={`me-1 inline ${shake ? "lock-shake" : ""}`} />
             )}
             {!target ? (
-              l("XP threshold unavailable", "حد نقاط الخبرة غير متاح")
+              l("Couldn't load this level's XP", "تعذر تحميل نقاط هذا المستوى")
             ) : selected <= level ? (
               <>
                 <bdi>{fmt(target.xp_required)} XP</bdi> · {l("Reached", "تم الوصول")}

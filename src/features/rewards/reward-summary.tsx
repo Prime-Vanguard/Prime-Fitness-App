@@ -65,7 +65,7 @@ export function RewardSummary({
         </p>
         {!data && (
           <p className="w-full text-xs text-muted-foreground">
-            {l("Progress unavailable", "التقدم غير متاح")}
+            {l("Couldn't load your progress", "تعذر تحميل تقدمك")}
           </p>
         )}
       </section>
@@ -124,7 +124,7 @@ export function RewardSummary({
             </bdi>
             <span>
               {!data
-                ? l("Progress unavailable", "التقدم غير متاح")
+                ? l("Couldn't load your progress", "تعذر تحميل تقدمك")
                 : data.next == null
                   ? t("maxLevel")
                   : `${(data.next - data.xp).toLocaleString(numberLocale(locale))} ${t("toNext")}`}
