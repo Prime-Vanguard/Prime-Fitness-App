@@ -29,7 +29,7 @@ export function XpGuide() {
       {!data ? (
         <p className="mt-2 text-sm text-muted-foreground" role="status">
           {isError
-            ? l("Go online to see how you earn XP.", "اتصل بالإنترنت لمعرفة طرق كسب نقاط الخبرة.")
+            ? l("Couldn't load how you earn XP.", "تعذر تحميل طرق كسب نقاط الخبرة.")
             : l("Loading XP rules…", "جارٍ تحميل قواعد الخبرة…")}
         </p>
       ) : (

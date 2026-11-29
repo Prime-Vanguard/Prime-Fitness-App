@@ -3870,14 +3870,14 @@ test("reactions on your posts badge Community and Feed until you open Feed", asy
     }),
   );
   await page.goto("/rewards");
-  const community = page.getByRole("button", { name: "Community", exact: true });
+  const community = page.getByRole("button", { name: /^Community/ });
   await expect(community.locator("[data-section-badge]")).toHaveText("3");
-  await expect(community).toHaveAttribute("aria-description", "3 new reactions");
+  await expect(community).toHaveAccessibleName(/^Community.*3 new reactions$/);
   await community.click();
   await expect(
-    page.getByRole("button", { name: "Feed", exact: true }).locator("[data-section-badge]"),
+    page.getByRole("button", { name: /^Feed/ }).locator("[data-section-badge]"),
   ).toHaveText("3");
-  await page.getByRole("button", { name: "Feed", exact: true }).click();
+  await page.getByRole("button", { name: /^Feed/ }).click();
   await expect(page.locator("[data-section-badge]")).toHaveCount(0);
   await page.goto("/rewards");
   await expect(page.getByRole("button", { name: "Community", exact: true })).toBeVisible();
@@ -4862,15 +4862,19 @@ test("the session header totals sets, inputs ghost last time and finished exerci
   await page.getByRole("button", { name: "Start workout", exact: true }).click();
   await expect(page.getByLabel("kg", { exact: true })).toHaveAttribute("placeholder", "70");
   await expect(page.getByLabel("Reps", { exact: true })).toHaveAttribute("placeholder", "8");
-  // An empty weight logs the ghosted 70 kg, not a bodyweight set.
-  for (const kg of ["", "62.5"]) {
-    await page.getByLabel("kg", { exact: true }).fill(kg);
-    await page.getByLabel("Reps", { exact: true }).fill("8");
+  // An untouched set repeats the ghosted 70 × 8; typed reps with a blank weight is bodyweight.
+  for (const [kg, reps] of [
+    ["", ""],
+    ["62.5", "8"],
+    ["", "10"],
+  ]) {
+    await page.getByLabel("kg", { exact: true }).fill(kg!);
+    await page.getByLabel("Reps", { exact: true }).fill(reps!);
     await page.getByRole("button", { name: "Log set", exact: true }).click();
   }
   const header = page.locator("[data-workout-session] header");
   await expect(header).toContainText("1060 kg");
-  await expect(header).toContainText("2 sets");
+  await expect(header).toContainText("3 sets");
   await page.getByRole("button", { name: "Add exercise", exact: true }).click();
   await chooseFromLibrary(page, "Barbell Row");
   const bench = page.getByRole("button", { name: /^Bench Press/ }).first();
