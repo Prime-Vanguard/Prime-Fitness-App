@@ -19,7 +19,7 @@ import appCss from "../styles.css?url";
 import { PwaRegistration } from "@/components/pwa-registration";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
-import { I18nProvider } from "@/lib/i18n";
+import { I18nProvider } from "@/lib/i18n-provider";
 
 // Root fallbacks remain localized even when the normal provider tree cannot mount.
 function NotFoundComponent() {
