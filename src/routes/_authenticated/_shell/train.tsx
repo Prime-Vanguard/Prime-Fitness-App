@@ -43,8 +43,7 @@ function Train() {
   const { user } = Route.useRouteContext();
   const controller = useWorkout(user.id);
   const units = useUnits(user.id);
-  const { t, locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { t, locale, l } = useI18n();
   const { workout: w, ready, error } = controller;
   const { data: features } = useTrainingFeatures(user.id);
   const queryClient = useQueryClient();

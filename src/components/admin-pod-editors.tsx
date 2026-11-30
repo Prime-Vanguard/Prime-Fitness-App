@@ -99,9 +99,8 @@ export function PodCreator({
   onDirty,
   onSaved,
 }: Common & { onSaved: (pod: Pod) => void }) {
-  const { t, locale } = useI18n();
+  const { t, locale, l } = useI18n();
   const { title, content } = useDrawerHeading(open, locale);
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
   const [draft, setDraft] = useState(() => ({ id: crypto.randomUUID(), name: "", leader_id: "" }));
   const [review, setReview] = useState<AdminReview | null>(null);
   const [error, setError] = useState("");
@@ -245,9 +244,8 @@ export function PodRoster({
   onRefresh: () => void;
   reloadPod: () => Promise<Pod>;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, l } = useI18n();
   const { title, content } = useDrawerHeading(open, locale);
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
   const [baseline, setBaseline] = useState(pod);
   const [leader, setLeader] = useState(pod.leader_id ?? "");
   const [member, setMember] = useState("");

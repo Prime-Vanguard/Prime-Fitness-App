@@ -40,8 +40,7 @@ export function TrainingSchedule({
   ) => Promise<void>;
 }) {
   const { data: features } = useTrainingFeatures(userId);
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const today = useActivityDay();
   const qc = useQueryClient();
   const [error, setError] = useState("");

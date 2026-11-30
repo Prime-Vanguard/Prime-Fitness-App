@@ -50,9 +50,8 @@ export function WorkoutShareCard({
   /** Set for imports with no times: the card shows this day and no duration. */
   activityDate?: string | null;
 }) {
-  const { locale } = useI18n();
+  const { locale, l } = useI18n();
   const ar = locale === "ar";
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
   const gamification = useGamification(memberId).data;
   const g = showRank ? gamification : undefined;
   const [format, setFormat] = useState<ShareFormat>("story");

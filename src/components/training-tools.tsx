@@ -26,8 +26,7 @@ export function TrainingTools({
   onWarmup: (weight: number, reps: number) => void;
   onWorkingWeight?: (weight: number) => void;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const wu = weightUnit(units);
   const [bar, setBar] = useState(units === "imperial" ? 45 : 20);
   const [text, setText] = useState(String(formatMeasure(displayWeight(weight, units))));

@@ -18,8 +18,7 @@ export function DeviceSettings({
   memberId: string;
   showStaffDownloads: boolean;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const [sound, setSound] = useState(false);
   const [vibration, setVibration] = useState(true);
   const [supported, setSupported] = useState(false);

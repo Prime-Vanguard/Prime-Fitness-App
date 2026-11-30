@@ -50,8 +50,7 @@ export function ExerciseDiscovery({
   disabled?: boolean;
   fill?: boolean;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const context = useExercisePickerContext(member);
   const favorites = context.preferences.data?.favorites ?? EMPTY_IDS;
   const added = context.preferences.data?.added ?? EMPTY_IDS;

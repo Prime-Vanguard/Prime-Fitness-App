@@ -1,7 +1,7 @@
 import { it, expect, vi, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-vi.mock("@/lib/i18n", () => ({ useI18n: () => ({ locale: "en" }) }));
+vi.mock("@/lib/i18n", () => ({ useI18n: () => ({ locale: "en", l: (en: string) => en }) }));
 vi.mock("@/lib/member-store", () => ({
   changeMemberState: vi.fn(),
   resolveMemberConflict: vi.fn(),

@@ -15,9 +15,8 @@ import { MuscleBodyDiagram } from "./muscle-body-diagram";
 import { Button } from "./ui/button";
 
 export function MuscleHeatmap({ userId }: { userId: string }) {
-  const { locale } = useI18n();
+  const { locale, l } = useI18n();
   const units = useUnits(userId);
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
   const [selected, setSelected] = useState<Muscle>("chest");
   const today = useActivityDay();
   const monday = weekStart(today);

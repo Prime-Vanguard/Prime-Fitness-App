@@ -11,8 +11,7 @@ import { weekStart } from "@/lib/streaks";
 import { useActivityDay } from "@/hooks/use-activity-day";
 
 export function PodCommunity({ userId, active = true }: { userId: string; active?: boolean }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const [pod, setPod] = useState("");
   const [saving, setSaving] = useState(false);
   const { data: me } = useMe(userId);

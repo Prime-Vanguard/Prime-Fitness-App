@@ -16,8 +16,7 @@ export function ModeRecords({
   memberName: string;
   units?: Units;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const records = new Map<
     string,
     {

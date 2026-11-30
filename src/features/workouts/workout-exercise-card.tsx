@@ -69,8 +69,7 @@ export function WorkoutExerciseCard({
   actions?: ReactNode;
   onOptions?: () => void;
 }) {
-  const { locale, t } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, t, l } = useI18n();
   const count = workingCount(rows),
     wu = weightUnit(units);
   // Rows already logged when the card opened do not stamp again.

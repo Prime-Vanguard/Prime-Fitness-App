@@ -13,8 +13,7 @@ export function TrainingImport({ userId }: { userId: string }) {
 }
 function TrainingImportAccount({ userId }: { userId: string }) {
   const { data: features } = useTrainingFeatures(userId);
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const wizard = useImportWorkflow(userId, features?.imports === true);
   const steps = useRef<HTMLElement>(null);
   const failure = useRef<HTMLParagraphElement>(null);

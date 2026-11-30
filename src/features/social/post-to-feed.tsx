@@ -20,8 +20,7 @@ import { useOnline } from "@/hooks/use-online";
 /** Shares a finished workout to the feed; the server builds the post from saved sets. */
 export function PostToFeed({ userId, sessionId }: { userId: string; sessionId: string }) {
   const { data: features } = useTrainingFeatures(userId);
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const qc = useQueryClient();
   const online = useOnline();
   const [audience, setAudience] = useState<Audience>("friends");

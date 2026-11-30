@@ -34,8 +34,7 @@ export function WorkoutHistoryDetail({
   guidanceEnabled: boolean;
   units: Units;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const [detail, setDetail] = useState<ExerciseGuidance | null>(null);
   const { data, isPending, error, refetch } = useQuery({
     queryKey: ["workout-history-detail", memberId, sessionId],

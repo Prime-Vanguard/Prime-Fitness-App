@@ -18,8 +18,7 @@ export function ExerciseReferencePicker({
   exerciseName: string;
   onChoose: (row: ExerciseReference) => void;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const [open, setOpen] = useState(false),
     [query, setQuery] = useState(exerciseName),
     [selected, setSelected] = useState<ExerciseReference | null>(null);

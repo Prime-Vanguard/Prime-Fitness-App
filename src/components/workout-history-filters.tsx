@@ -11,8 +11,7 @@ export function WorkoutHistoryFilters({
   search: TrainSearch;
   onApply: (filters: Pick<TrainSearch, "q" | "from" | "to">) => void;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const [q, setQ] = useState(search.q ?? ""),
     [from, setFrom] = useState(search.from ?? ""),
     [to, setTo] = useState(search.to ?? "");

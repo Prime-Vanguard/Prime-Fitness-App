@@ -20,8 +20,7 @@ export function AvatarCropDialog({
   onCancel: () => void;
   onConfirm: (file: File) => Promise<void>;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const [image, setImage] = useState<{ bitmap: ImageBitmap; url: string } | null>(null);
   const [zoom, setZoom] = useState(1),
     [x, setX] = useState(50),

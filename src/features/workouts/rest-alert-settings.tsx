@@ -8,8 +8,7 @@ import {
 import { primeAudio, restSound } from "@/lib/device-feedback";
 import { Button } from "@/components/ui/button";
 export function RestAlertSettings() {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const [value, setValue] = useState(readRestPreferences);
   const [error, setError] = useState("");
   function update(patch: Partial<RestPreferences>) {

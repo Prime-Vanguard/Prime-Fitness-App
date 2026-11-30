@@ -17,8 +17,7 @@ export function TrainingSuggestion({
   exerciseId: string;
   onUse: (weight: number | null, reps: number | null, seconds: number | null) => void;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const { data, error } = useQuery({
     queryKey: ["training-suggestion", userId, slot, exerciseId],
     retry: 0,

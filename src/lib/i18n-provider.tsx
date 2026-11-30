@@ -25,7 +25,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     setLocaleState(l);
   };
   return (
-    <I18nContext.Provider value={{ locale, setLocale, t: (k) => dict[locale][k] }}>
+    <I18nContext.Provider
+      value={{
+        locale,
+        setLocale,
+        t: (k) => dict[locale][k],
+        l: (en, ar) => (locale === "ar" ? ar : en),
+      }}
+    >
       {children}
     </I18nContext.Provider>
   );

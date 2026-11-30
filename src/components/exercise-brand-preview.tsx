@@ -24,8 +24,7 @@ const mediaSchema = z
   .strict();
 /** Internal visual review only. Does not approve, persist, or relabel source-media rights. */
 export function ExerciseBrandPreview({ sourceId, name }: { sourceId: string; name: string }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const filterId = useId();
   const [opened, setOpened] = useState(false),
     [animated, setAnimated] = useState(false),

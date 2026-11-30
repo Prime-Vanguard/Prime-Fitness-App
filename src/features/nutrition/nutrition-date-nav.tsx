@@ -17,8 +17,7 @@ export function NutritionDateNav({
   onSelect: (day: string) => void;
   days?: Record<string, { logged: boolean; pending: boolean; cached: boolean }>;
 }) {
-  const { locale, t } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, t, l } = useI18n();
   const format = (date: string, weekday: "short" | "long") =>
     new Date(`${date}T12:00:00Z`).toLocaleDateString(
       locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB",

@@ -1,7 +1,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
-vi.mock("@/lib/i18n", () => ({ useI18n: () => ({ locale: "en" }) }));
+vi.mock("@/lib/i18n", () => ({ useI18n: () => ({ locale: "en", l: (en: string) => en }) }));
 import { PrivatePhoto } from "./private-photo";
 it("renews a failed signed URL once and offers manual retry without a renewal loop", () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);

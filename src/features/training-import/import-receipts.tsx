@@ -15,8 +15,7 @@ export function ImportReceipts({
   busy: boolean;
   onReport: (message: string) => void;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const qc = useQueryClient();
   const [batchPage, setBatchPage] = useState(0);
   const [undoReview, setUndoReview] = useState<AdminReview | null>(null);
@@ -122,8 +121,7 @@ export function ImportReceipts({
 }
 function ImportOutcome({ userId, batchId }: { userId: string; batchId: string }) {
   const [open, setOpen] = useState(false);
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const { data, error, refetch, isPending } = useQuery({
     queryKey: ["import-outcome", userId, batchId],
     enabled: open,

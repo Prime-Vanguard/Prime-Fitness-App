@@ -25,8 +25,7 @@ export function FoodScanner({
   onReviewed: (food: FoodPick) => void;
   compact?: boolean;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const {
     data: features,
     isPending: featuresPending,

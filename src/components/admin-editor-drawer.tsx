@@ -77,8 +77,7 @@ export function AdminEditorDrawer({
   );
 }
 export function AdminDraftWarning({ dirty }: { dirty: boolean }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const blocker = useBlocker({
     shouldBlockFn: ({ current, next }) => dirty && current.pathname !== next.pathname,
     withResolver: true,

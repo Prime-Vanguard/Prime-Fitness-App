@@ -19,8 +19,7 @@ export function StreakShields({
   /** Server activity days (synced food, finished in-app workouts, shields); undefined while loading. */
   activeDays: string[] | undefined;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const yesterday = addDays(today, -1);
   // Keep the choice relative so the date follows `today` past midnight.
   const [choice, setChoice] = useState<"today" | "yesterday">("today");

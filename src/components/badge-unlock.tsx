@@ -25,8 +25,7 @@ export function BadgeUnlock({
   title: string;
   onDone: () => void;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const rarity = badgeArt(code).rarity;
   const [leaving, setLeaving] = useState(false);
   // After 5s the medal flies into the Rewards tab, which keeps a dot until opened.

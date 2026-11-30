@@ -203,8 +203,7 @@ function TargetEditor({
   enabled: boolean;
   onDirty: (id: string, dirty: boolean) => void;
 }) {
-  const { t, locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { t, locale, l } = useI18n();
   const qc = useQueryClient();
   const [draft, setDraft] = useState<{
     baseline: TargetRow | null;

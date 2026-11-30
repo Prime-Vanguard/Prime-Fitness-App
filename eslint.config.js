@@ -48,14 +48,7 @@ export default tseslint.config(
         {
           allowConstantExport: true,
           // shadcn/ui files export their variant helpers and hooks beside the component.
-          allowExportNames: [
-            "badgeVariants",
-            "buttonVariants",
-            "toggleVariants",
-            "navigationMenuTriggerStyle",
-            "useFormField",
-            "useSidebar",
-          ],
+          allowExportNames: ["buttonVariants", "toggleVariants"],
         },
       ],
       "@typescript-eslint/no-unused-vars": "off",

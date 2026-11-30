@@ -26,8 +26,7 @@ export function HiitTimer({
   timer: IntervalTimer | null;
   summary?: ReactNode;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const [form, setForm] = useState({ work: "30", rest: "30", rounds: "8", prepare: "10" });
   const [now, setNow] = useState(Date.now()),
     [busy, setBusy] = useState(false),

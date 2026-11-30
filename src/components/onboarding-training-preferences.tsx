@@ -17,8 +17,7 @@ export function OnboardingTrainingPreferences({
   preferences: TrainingPreferences;
   onPreferences: (value: TrainingPreferences) => void;
 }) {
-  const { t, locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { t, locale, l } = useI18n();
   const label = (key: keyof typeof trainingPreferenceLabels) =>
     trainingPreferenceLabels[key][locale === "ar" ? 1 : 0];
   return (

@@ -44,8 +44,7 @@ function Page() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: me } = useMe(user.id);
-  const { t, locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { t, locale, l } = useI18n();
   const allowed = !!me?.isAdmin && !!me.profile?.access_active;
   const qc = useQueryClient();
   const key = ["admin-pods", user.id];

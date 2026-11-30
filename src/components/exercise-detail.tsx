@@ -26,8 +26,7 @@ export function ExerciseDetail({
   choosing?: boolean;
   selectionError?: string;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const [downloadError, setDownloadError] = useState("");
   async function download() {
     if (!e.media) return;

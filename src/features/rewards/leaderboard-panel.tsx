@@ -13,8 +13,7 @@ import { weekStart } from "@/lib/streaks";
 
 /** Weekly leaderboard with the opt-in switch and places moved since the last visit. */
 export function LeaderboardPanel({ userId, active }: { userId: string; active: boolean }) {
-  const { t, locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { t, locale, l } = useI18n();
   const qc = useQueryClient();
   const { data: me } = useMe(userId);
   const today = useActivityDay();

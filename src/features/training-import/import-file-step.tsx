@@ -17,8 +17,7 @@ export function ImportFileStep({
   configure: (patch: Partial<ImportOptions>) => void;
   parse: (file: File) => Promise<void>;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   return (
     <>
       <div className="grid gap-3 sm:grid-cols-2">
