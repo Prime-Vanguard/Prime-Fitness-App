@@ -3,17 +3,14 @@ import { useGamification } from "@/hooks/use-gamification";
 import { useWorkoutEditor } from "@/features/workouts/use-workout-editor";
 import { RenameWorkoutSheet } from "./rename-workout-sheet";
 import { muscleLabel } from "@/lib/muscle-volume";
-import { formatDuration } from "@/lib/duration";
-import { WorkoutExerciseOptions } from "@/features/workouts/workout-exercise-options";
-import { WorkoutExerciseCard } from "@/features/workouts/workout-exercise-card";
 import { useWorkoutActions } from "@/features/workouts/use-workout-actions";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { selectExercises } from "@/features/workouts/select-exercises";
 import { Link } from "@tanstack/react-router";
-import { Check, ChevronDown, ChevronLeft, Download, Pencil, Plus } from "lucide-react";
+import { ChevronDown, ChevronLeft, Download, Pencil, Plus } from "lucide-react";
 import type { WorkoutSessionController } from "@/features/workouts/types";
-import { DraftFields, SetEditor } from "@/features/workouts/workout-set-editor";
-import { SessionTime, HoldTimer, RestTimer } from "@/features/workouts/workout-timers";
+import { SetEditor } from "@/features/workouts/workout-set-editor";
+import { SessionTime, RestTimer } from "@/features/workouts/workout-timers";
 import { WorkoutReview } from "@/features/workouts/workout-review";
 import { useWorkoutWakeLock } from "@/features/workouts/use-workout-wake-lock";
 import { useUnits } from "@/hooks/use-units";
@@ -26,51 +23,33 @@ import {
   workingCount,
   workoutSlots,
   slotReference,
-  slotDraftKey,
-  supersetPair,
-  supersetChoices,
-  pairSuperset,
 } from "@/lib/workout-editor";
 import { displayWeight, weightUnit, formatMeasure } from "@/lib/units";
-import { trainingLabel } from "@/lib/training-labels";
 import { setMetrics, type PerformanceSet } from "@/lib/training-model";
 import type { ExerciseGuidance } from "@/lib/exercise-guidance";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
-import { Sheet, SheetContent, SheetTitle, SheetDescription } from "./ui/sheet";
-import { ExerciseDiscovery, ExerciseDetail } from "./exercise-discovery";
-import { TrainingSuggestion } from "./training-suggestion";
-import { PlannedSetRows } from "@/features/workouts/planned-set-rows";
+import { ExerciseDetail } from "./exercise-discovery";
 import { useSlotRest } from "@/hooks/use-workout-references";
 import { BrandLockup } from "./brand-lockup";
 import { NotificationBell } from "./notification-bell";
 import { WorkoutSyncStatus } from "@/features/workouts/workout-sync-status";
 import { ExerciseOverviewSheet } from "@/features/workouts/exercise-overview-sheet";
+import { ExerciseLibrarySheet } from "@/features/workouts/exercise-library-sheet";
+import { WorkoutExerciseList } from "@/features/workouts/workout-exercise-list";
 
 type Controller = WorkoutSessionController;
 
 export function WorkoutSession({ controller }: { controller: Controller }) {
-  const { workout: w, change, retry, online } = controller;
+  const { workout: w, change, online } = controller;
   const { locale, t, l } = useI18n();
   const units = useUnits(w.userId),
     wu = weightUnit(units);
   const { data: features } = useTrainingFeatures(w.userId);
-  const { busy, error, setError, run, remove, completePlannedSet } = useWorkoutActions(controller);
+  const actions = useWorkoutActions(controller);
+  const { busy, error, setError, run } = actions;
   const editor = useWorkoutEditor({ controller, units, onError: setError, run });
-  const {
-    selection,
-    exerciseId,
-    activePlan,
-    selected,
-    timed,
-    previous,
-    draft,
-    plannedInitial,
-    updateDraft,
-    pick,
-    logging,
-  } = editor;
-  const { role, side } = logging;
+  const { selection, exerciseId, activePlan, pick } = editor;
   const [library, setLibrary] = useState<"add" | "swap" | null>(null);
   const pickerSlots = useRef(new Map<string, string>());
   function openLibrary(mode: "add" | "swap") {
@@ -101,10 +80,6 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
     }, true);
   }
   const [detail, setDetail] = useState<{ exercise: ExerciseGuidance; play: boolean } | null>(null);
-  const [tools, setTools] = useState(false);
-  const [advanced, setAdvanced] = useState(false);
-  const advancedEntry = useRef<HTMLDivElement>(null);
-  const focusAdvancedEntry = useRef(false);
   const [review, setReview] = useState(false),
     [discard, setDiscard] = useState(false),
     [overview, setOverview] = useState(false),
@@ -144,18 +119,9 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
       0,
       slots.findIndex((slot) => slot.id === exerciseId && slot.key === selection),
     ) + 1;
-  const prior = previous.data;
-  const lastSet =
-    prior &&
-    `${prior.duration_seconds != null ? formatDuration(prior.duration_seconds) : prior.reps} × ${
-      prior.weight_kg == null ? "—" : formatMeasure(displayWeight(prior.weight_kg, units))
-    } ${wu}`;
   // Live session totals for the header; same volume rules as the debrief.
   const volumeKg = sets.reduce((sum, set) => sum + setMetrics(set as PerformanceSet).kg, 0);
   const workingSets = workingCount(sets);
-  const currentRows = sets.filter(
-    (s) => s.exercise_id === exerciseId && (s.slot_key ?? "") === selection,
-  );
 
   useWorkoutWakeLock();
   // Big celebrations wait until the workout view closes.
@@ -166,17 +132,6 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
   useEffect(() => {
     if (startXp != null) rememberStartXp(sessionId, startXp);
   }, [sessionId, startXp]);
-
-  const group = supersetPair(w),
-    reference = slotReference(exerciseId, selection);
-  const groupIndex = group.indexOf(reference);
-  const partnerOptions = useMemo(
-    () =>
-      tools
-        ? supersetChoices({ plan: w.plan, sets: w.sets, exercises: w.exercises }, reference, locale)
-        : [],
-    [tools, w.plan, w.sets, w.exercises, reference, locale],
-  );
 
   function exportWorkout() {
     const url = URL.createObjectURL(
@@ -342,376 +297,21 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
           )}
         </p>
       )}
-      <div className="space-y-3">
-        {slots
-          .filter((p) => p.id)
-          .map((slot, index) => {
-            const rows = sets.filter(
-              (s) => s.exercise_id === slot.id && (s.slot_key ?? "") === slot.key,
-            );
-            const active = slot.key === selection && slot.id === exerciseId;
-            const count = workingCount(rows);
-            const catalogue = w.exercises.find((e) => e.id === slot.id);
-            const cardExercise = (
-              slot.exercise ? { ...catalogue, ...slot.exercise } : catalogue
-            ) as ExerciseGuidance | undefined;
-            const firstPlanned = activePlan?.sets
-              ? w.editor?.plannedRows?.[slotDraftKey(slot.id, slot.key)]?.[0]
-              : undefined;
-            return (
-              <WorkoutExerciseCard
-                key={`${slot.key}:${slot.id}`}
-                slot={slot}
-                cardExercise={cardExercise}
-                name={name(slot.id, slot.key)}
-                rows={rows}
-                active={active}
-                locked={locked}
-                busy={busy}
-                units={units}
-                guidance={features?.guidance === true}
-                supersetPosition={group.indexOf(slotReference(slot.id, slot.key))}
-                onSelect={() => pick(slot.id, slot.key)}
-                onOptions={() => setTools(true)}
-                onOpenMedia={() => {
-                  if (cardExercise) setDetail({ exercise: cardExercise, play: true });
-                }}
-                onEdit={setEditing}
-                onDelete={remove}
-                actions={
-                  active && !locked ? (
-                    <>
-                      {" "}
-                      {features?.progression && selection && (
-                        <TrainingSuggestion
-                          userId={w.userId}
-                          slot={selection}
-                          exerciseId={exerciseId}
-                          onUse={(kg, reps, seconds) =>
-                            updateDraft({
-                              weight: kg == null ? "" : String(displayWeight(kg, units)),
-                              reps: String(seconds ?? reps ?? ""),
-                              rpe: "",
-                            })
-                          }
-                        />
-                      )}
-                      <Sheet
-                        open={tools}
-                        onOpenChange={(open) => {
-                          if (!busy) setTools(open);
-                        }}
-                      >
-                        <SheetContent
-                          side="bottom"
-                          className="max-h-[85dvh] overflow-y-auto rounded-t-2xl p-5"
-                          onCloseAutoFocus={(event) => {
-                            if (!focusAdvancedEntry.current) return;
-                            event.preventDefault();
-                            focusAdvancedEntry.current = false;
-                            advancedEntry.current?.scrollIntoView({ block: "center" });
-                            advancedEntry.current
-                              ?.querySelector("input")
-                              ?.focus({ preventScroll: true });
-                          }}
-                        >
-                          <div className="mx-auto max-w-lg space-y-4">
-                            <SheetTitle>{l("Exercise options", "خيارات التمرين")}</SheetTitle>
-                            <SheetDescription>{name(exerciseId, selection)}</SheetDescription>
-                            {tools && (
-                              <WorkoutExerciseOptions
-                                actions={
-                                  <>
-                                    {" "}
-                                    <Button
-                                      variant="outline"
-                                      disabled={busy}
-                                      onClick={() => void retry()}
-                                    >
-                                      {l("Retry sync", "إعادة المزامنة")}
-                                    </Button>
-                                    {features?.guidance && (
-                                      <Button
-                                        variant="outline"
-                                        disabled={busy}
-                                        onClick={() => {
-                                          setTools(false);
-                                          if (selected)
-                                            setDetail({
-                                              exercise: selected as ExerciseGuidance,
-                                              play: false,
-                                            });
-                                        }}
-                                      >
-                                        {l("Instructions", "طريقة الأداء")}
-                                      </Button>
-                                    )}
-                                    <Button
-                                      variant="outline"
-                                      disabled={busy}
-                                      onClick={() => {
-                                        setTools(false);
-                                        openLibrary("swap");
-                                      }}
-                                    >
-                                      {l("Swap exercise", "استبدال التمرين")}
-                                    </Button>
-                                  </>
-                                }
-                                onClose={() => setTools(false)}
-                                timed={timed}
-                                disabled={busy}
-                                error={error || w.error || ""}
-                                rest={{
-                                  seconds: restSeconds,
-                                  ready: restPreference.ready,
-                                  error: restPreference.error,
-                                  onSave: (seconds) =>
-                                    run(() => restPreference.save(seconds), true),
-                                }}
-                                onEditSet={async (seconds) => {
-                                  await run(async () => {
-                                    await editor.persistDraft();
-                                    if (
-                                      seconds != null &&
-                                      (seconds !== restSeconds || restPreference.error)
-                                    )
-                                      await restPreference.save(seconds);
-                                    focusAdvancedEntry.current = true;
-                                    setAdvanced(true);
-                                    setTools(false);
-                                  }, true);
-                                }}
-                                onDraft={updateDraft}
-                                equipment={selected?.equipment}
-                                units={units}
-                                draft={draft}
-                                onWarmup={editor.loadWarmup}
-                                logging={{
-                                  ...logging,
-                                  enabled: features?.logging === true,
-                                  rows: currentRows,
-                                }}
-                                superset={{
-                                  value:
-                                    groupIndex >= 0 ? (group[groupIndex === 0 ? 1 : 0] ?? "") : "",
-                                  options: partnerOptions,
-                                  onChange: (ref) => {
-                                    void run(() => change((c) => pairSuperset(c, reference, ref)));
-                                  },
-                                }}
-                              />
-                            )}
-                          </div>
-                        </SheetContent>
-                      </Sheet>
-                    </>
-                  ) : undefined
-                }
-                primaryAction={
-                  active && !locked && firstPlanned ? (
-                    <Button
-                      type="submit"
-                      form={`planned-${firstPlanned.id}`}
-                      className="h-12 w-full"
-                      disabled={busy || !restPreference.ready || !!w.holdStartedAt}
-                    >
-                      <Check aria-hidden className="size-4" />
-                      {l(`Log set ${firstPlanned.number}`, `تسجيل المجموعة ${firstPlanned.number}`)}
-                    </Button>
-                  ) : undefined
-                }
-                history={
-                  active ? (
-                    previous.data ? (
-                      <p className="rounded-xl bg-row p-4 text-sm">
-                        <bdi dir="ltr">{lastSet}</bdi>
-                        <span className="mt-2 block text-xs text-muted-foreground">
-                          {new Date(previous.data.created_at).toLocaleDateString(
-                            locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
-                          )}
-                          {previous.data.workout_sessions?.origin === "import"
-                            ? l(" · Imported", " · مستورد")
-                            : ""}
-                          {previous.data.cached
-                            ? l(" · Cached on device", " · نسخة على الجهاز")
-                            : ""}
-                        </span>
-                      </p>
-                    ) : (
-                      <p role="status" className="text-sm text-muted-foreground">
-                        {previous.isPending
-                          ? l("Loading previous performance…", "جارٍ تحميل الأداء السابق…")
-                          : l(
-                              "No earlier sets for this exercise yet. Log your first one.",
-                              "لسه مفيش مجموعات سابقة للتمرين ده. سجّل أول واحدة.",
-                            )}
-                      </p>
-                    )
-                  ) : undefined
-                }
-              >
-                {active && !locked && (
-                  <>
-                    {!!activePlan?.sets && (
-                      <>
-                        {previous.data && (
-                          <p className="text-xs text-muted-foreground">
-                            {l("Last completed set", "آخر مجموعة مكتملة")}: {lastSet} ·{" "}
-                            {new Date(previous.data.created_at).toLocaleDateString(
-                              locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
-                            )}
-                            {previous.data.cached
-                              ? l(" · Cached on device", " · نسخة على الجهاز")
-                              : ""}
-                            {previous.data.workout_sessions.origin === "import"
-                              ? l(" · Imported", " · مستورد")
-                              : ""}
-                          </p>
-                        )}
-                        {!online && !previous.isPending && !previous.data && (
-                          <p className="text-xs text-muted-foreground">
-                            {l(
-                              "Go online to see last time's numbers for this slot.",
-                              "اتصل بالإنترنت لعرض أرقام المرة السابقة لهذه الخانة.",
-                            )}
-                          </p>
-                        )}
-                        <PlannedSetRows
-                          controller={controller}
-                          exercise={exerciseId}
-                          slot={selection}
-                          units={units}
-                          timed={timed}
-                          initial={plannedInitial}
-                          previous={previous.data?.sets}
-                          ready={!previous.isPending || !online}
-                          disabled={busy || !restPreference.ready}
-                          onComplete={(id, value) =>
-                            completePlannedSet({
-                              id,
-                              value,
-                              exerciseId,
-                              selection,
-                              units,
-                              restSeconds,
-                              onNext: pick,
-                            })
-                          }
-                        />
-                        <Button
-                          variant="ghost"
-                          aria-expanded={advanced}
-                          onClick={() => setAdvanced(!advanced)}
-                        >
-                          {l("Additional / advanced set", "مجموعة إضافية / متقدمة")}
-                        </Button>
-                      </>
-                    )}
-                    {(!activePlan?.sets || advanced) && (
-                      <div
-                        ref={advancedEntry}
-                        data-advanced-set-entry
-                        className="rounded-xl bg-background/50 p-3"
-                      >
-                        <p className="mb-3 text-sm font-semibold">
-                          {l("Next set", "المجموعة التالية")} {Math.floor(count) + 1}
-                          {role !== "working" ? ` · ${trainingLabel(role, locale)}` : ""}
-                          {side !== "bilateral" ? ` · ${trainingLabel(side, locale)}` : ""}
-                        </p>
-                        <DraftFields
-                          draft={draft}
-                          onChange={updateDraft}
-                          timed={timed}
-                          units={units}
-                          ghost={editor.ghost}
-                        />
-                        {previous.data && (
-                          <button
-                            className="mt-3 min-h-11 text-start text-xs text-gold"
-                            onClick={editor.copyPrevious}
-                          >
-                            {l("Use previous", "استخدام السابق")}: {lastSet} ·{" "}
-                            {new Date(previous.data.created_at).toLocaleDateString(
-                              locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
-                            )}
-                            {previous.data.workout_sessions?.origin === "import"
-                              ? l(" · Imported", " · مستورد")
-                              : ""}
-                            {previous.data.cached
-                              ? l(" · Cached on device", " · نسخة على الجهاز")
-                              : ""}
-                            {selection && previous.data.match === "exercise"
-                              ? l(" · Other compatible session", " · جلسة أخرى متوافقة")
-                              : ""}
-                          </button>
-                        )}
-                        {previous.isError && (
-                          <p className="mt-2 text-xs text-muted-foreground">
-                            {l(
-                              "Couldn't load last time's numbers. You can still log a set.",
-                              "تعذر تحميل أرقام المرة السابقة. يمكنك تسجيل المجموعة.",
-                            )}
-                          </p>
-                        )}
-                        {!online && !previous.isPending && !previous.data && (
-                          <p className="mt-2 text-xs text-muted-foreground">
-                            {l(
-                              "Go online to see last time's numbers for this exercise.",
-                              "اتصل بالإنترنت لعرض أرقام المرة السابقة لهذا التمرين.",
-                            )}
-                          </p>
-                        )}
-                        {timed && !w.editor?.holdRow && (
-                          <HoldTimer
-                            started={w.holdStartedAt ?? null}
-                            onToggle={() =>
-                              void run(async () => {
-                                const started = w.holdStartedAt;
-                                await change((c) => ({
-                                  ...c,
-                                  holdStartedAt: started ? null : Date.now(),
-                                }));
-                                if (started)
-                                  updateDraft({
-                                    reps: String(
-                                      Math.max(1, Math.floor((Date.now() - started) / 1000)),
-                                    ),
-                                  });
-                              })
-                            }
-                          />
-                        )}
-                        {side === "right" && (
-                          <Button variant="ghost" onClick={editor.copyLeft}>
-                            {l("Same as left", "مثل الجانب الأيسر")}
-                          </Button>
-                        )}
-                        <Button
-                          className="mt-3 w-full"
-                          disabled={busy || !restPreference.ready}
-                          onClick={() => void editor.logSet(restSeconds)}
-                        >
-                          <Check />
-                          {t("logSet")}
-                        </Button>
-                      </div>
-                    )}
-                    {!activePlan?.sets && slot.sets > count + 1 && (
-                      <p className="text-xs text-muted-foreground">
-                        {Math.ceil(slot.sets - count - 1)}{" "}
-                        {l(
-                          "further planned sets · not yet completed",
-                          "مجموعات مخططة أخرى · غير مكتملة",
-                        )}
-                      </p>
-                    )}
-                  </>
-                )}
-              </WorkoutExerciseCard>
-            );
-          })}
-      </div>
+      <WorkoutExerciseList
+        controller={controller}
+        editor={editor}
+        actions={actions}
+        units={units}
+        features={features}
+        restPreference={restPreference}
+        slots={slots}
+        sets={sets}
+        locked={locked}
+        name={name}
+        onDetail={setDetail}
+        onSwap={() => openLibrary("swap")}
+        onEdit={setEditing}
+      />
       {!locked && (
         <Button variant="outline" className="mt-4 w-full" onClick={() => openLibrary("add")}>
           <Plus />
@@ -778,45 +378,17 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
         name={name}
         onPick={pick}
       />
-      <Sheet
-        open={!!library}
-        onOpenChange={(o) => {
-          if (!o && !busy) setLibrary(null);
+      <ExerciseLibrarySheet
+        mode={library}
+        onClose={() => {
+          if (!busy) setLibrary(null);
         }}
-      >
-        <SheetContent
-          side="bottom"
-          className="h-[90dvh] max-h-[90dvh] overflow-hidden rounded-t-2xl p-4"
-        >
-          <div className="mx-auto flex h-full min-h-0 max-w-2xl flex-col">
-            <SheetTitle className="shrink-0 pe-10 font-heading text-2xl font-bold">
-              {library === "swap"
-                ? l("Swap exercise", "استبدال التمرين")
-                : l("Add exercise", "إضافة تمرين")}
-            </SheetTitle>
-            <SheetDescription>
-              {library === "add"
-                ? l(
-                    "Choose exercises, then review and add your selection.",
-                    "اختر التمارين، ثم راجعها وأضفها إلى جلستك.",
-                  )
-                : l(
-                    "Choose a replacement. Previously logged sets stay unchanged.",
-                    "اختر تمريناً بديلاً. تبقى المجموعات السابقة دون تغيير.",
-                  )}
-            </SheetDescription>
-            <ExerciseDiscovery
-              member={w.userId}
-              fill
-              exercises={w.exercises as ExerciseGuidance[]}
-              preferred={w.plan.map((p) => p.id)}
-              disabled={busy || locked}
-              onChoose={(id) => confirmExercises([id])}
-              onChooseMany={library === "add" ? confirmExercises : undefined}
-            />
-          </div>
-        </SheetContent>
-      </Sheet>
+        member={w.userId}
+        exercises={w.exercises as ExerciseGuidance[]}
+        preferred={w.plan.map((p) => p.id)}
+        disabled={busy || locked}
+        onConfirm={confirmExercises}
+      />
       {detail && (
         <ExerciseDetail
           key={detail.exercise.id}

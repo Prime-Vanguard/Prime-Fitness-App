@@ -33,3 +33,5 @@ export async function loadPvActivity(userId: string) {
     pending: new Set(waiting.data.map((c) => c.task_id)),
   };
 }
+
+export type PvActivity = Awaited<ReturnType<typeof loadPvActivity>>;
