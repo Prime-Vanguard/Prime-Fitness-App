@@ -15,37 +15,27 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { VanguardRoadmap } from "@/components/vanguard-roadmap";
 import { XpGuide } from "@/components/xp-guide";
-import { PodCommunity } from "@/components/pod-community";
 import { useFeedReactions } from "@/features/social/use-feed-reactions";
 import { loadPvActivity } from "@/features/rewards/load-pv-activity";
-import { SocialPanel } from "@/features/social/social-panel";
-import { WorkoutFeed } from "@/features/social/feed";
 import { ShareAchievement } from "@/components/share-achievement";
-import { Gift } from "lucide-react";
 import { useSinceLastVisit } from "@/hooks/use-since-last-visit";
 import { celebrationMoves } from "@/lib/celebrate";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { RewardSummary } from "@/features/rewards/reward-summary";
-import { LeaderboardPanel } from "@/features/rewards/leaderboard-panel";
 import { BadgesPanel } from "@/features/rewards/badges-panel";
-import { useActivityDay } from "@/hooks/use-activity-day";
-import { useI18n, type TKey } from "@/lib/i18n";
-import { numberLocale } from "@/lib/number-locale";
+import { useI18n } from "@/lib/i18n";
 import { useGamification } from "@/hooks/use-gamification";
 import { useMe } from "@/hooks/use-me";
 import { useTrainingFeatures } from "@/hooks/use-training-features";
-import { friendlyDay } from "@/lib/dates";
-import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-} from "@/components/ui/sheet";
+import { RewardRequestSheet, type RewardPurchase } from "@/features/rewards/reward-request-sheet";
+import { RewardShop } from "@/features/rewards/reward-shop";
+import { noRewardFilters } from "@/features/rewards/reward-status";
+import { PvTasksPanel } from "@/features/rewards/pv-tasks-panel";
+import { usePvClaims } from "@/features/rewards/use-pv-claims";
+import { PvActivityHistory } from "@/features/rewards/pv-activity-history";
+import { RewardsCommunity } from "@/features/rewards/rewards-community";
 
 export const Route = createFileRoute("/_authenticated/_shell/rewards")({
   head: () => ({
@@ -77,13 +67,6 @@ export const Route = createFileRoute("/_authenticated/_shell/rewards")({
   }),
 });
 
-const statusCls: Record<string, string> = {
-  pending: "bg-muted text-muted-foreground",
-  approved: "bg-success/15 text-success",
-  rejected: "bg-destructive/15 text-destructive",
-  needs_info: "bg-gold/15 text-gold",
-};
-
 function Page() {
   const { user } = Route.useRouteContext();
   const search = Route.useSearch(),
@@ -91,32 +74,21 @@ function Page() {
     section = search.section ?? "journey";
   const community = search.community ?? "pods";
 
-  const [shopSearch, setShopSearch] = useState("");
-  const [affordable, setAffordable] = useState(false),
-    [available, setAvailable] = useState(false);
-  const { t, locale } = useI18n();
+  const [shopFilters, setShopFilters] = useState(noRewardFilters);
+  const { t, l, locale } = useI18n();
   const qc = useQueryClient();
   const { data: g } = useGamification(user.id);
   const { data: features } = useTrainingFeatures(user.id);
-  const [notes, setNotes] = useState<Record<string, string>>({});
+  const claims = usePvClaims(user.id);
   const [storedIntents, setIntents] = useState<RedemptionIntent[]>([]),
     [intentOwner, setIntentOwner] = useState(""),
     [redemptionError, setRedemptionError] = useState(""),
     [redeeming, setRedeeming] = useState(false);
   const redemptionLock = useRef(false);
-  const claimLock = useRef(false);
-  const [claiming, setClaiming] = useState("");
-  const [claimOpen, setClaimOpen] = useState<string | null>(null);
-  const [purchase, setPurchase] = useState<{
-    rewardId: string;
-    cost: number;
-    title: string;
-    retry: boolean;
-  } | null>(null);
+  const [purchase, setPurchase] = useState<RewardPurchase | null>(null);
   const intentsReady = intentOwner === user.id;
   useEffect(() => setRewardsNew(user.id, false), [user.id]);
   const intents = intentsReady ? storedIntents : [];
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
   const reactions = useFeedReactions(user.id);
   const onFeed = section === "community" && community === "feed";
   const { markSeen } = reactions;
@@ -169,55 +141,11 @@ function Page() {
   });
 
   const { data: me } = useMe(user.id);
-  const today = useActivityDay();
-  const number = (n: number) => n.toLocaleString(numberLocale(locale));
   // Requests whose status changed since the last visit get a stamp (new ones: "Requested").
   const requestStamps = useSinceLastVisit(
     `pf-requests-${user.id}`,
     data?.reds.map((r) => [r.id, r.status]),
   );
-  const xpSource = (source: string) =>
-    ({
-      workout: l("Workout", "تمرين"),
-      nutrition_day: l("Nutrition day", "يوم تغذية"),
-      body_check: l("Body check", "قياس الجسم"),
-      badge: l("Badge bonus", "مكافأة وسام"),
-      quest: l("Weekly quest", "مهمة الأسبوع"),
-      quest_week: l("Weekly campaign", "حملة الأسبوع"),
-      level_curve_transition: l("Previous level protection", "حماية المستوى السابق"),
-    })[source.split(":")[0]!] ?? l("Bonus", "مكافأة");
-
-  async function claim(taskId: string) {
-    if (claimLock.current) return;
-    claimLock.current = true;
-    setClaiming(taskId);
-    let error;
-    try {
-      ({ error } = await supabase
-        .from("pv_claims")
-        .insert({ task_id: taskId, member_id: user.id, note: notes[taskId]?.trim() || null }));
-    } finally {
-      claimLock.current = false;
-      setClaiming("");
-    }
-    if (error?.code === "23505")
-      return void toast.error(
-        locale === "ar"
-          ? "لديك طلب قيد المراجعة لهذه المهمة بالفعل."
-          : "You already have a claim waiting for review for this task.",
-      );
-    if (error)
-      return void toast.error(
-        l(
-          "Claim not sent. Check your connection and try again.",
-          "لم يُرسل الطلب. تحقق من الاتصال وحاول مرة أخرى.",
-        ),
-      );
-    setNotes({ ...notes, [taskId]: "" });
-    setClaimOpen(null);
-    toast.success(t("saved"));
-    qc.invalidateQueries({ queryKey: ["pv", user.id] });
-  }
   function reviewPurchase(rewardId: string) {
     if (redemptionLock.current || !intentsReady) return;
     const reward = data?.rewards.find((r) => r.id === rewardId),
@@ -277,13 +205,6 @@ function Page() {
   }
   const title = (x: { title_en: string; title_ar: string | null } | null) =>
     (x && ((locale === "ar" && x.title_ar) || x.title_en)) || "";
-  const filteredRewards = data?.rewards.filter(
-    (r) =>
-      (!shopSearch.trim() ||
-        title(r).toLocaleLowerCase().includes(shopSearch.trim().toLocaleLowerCase())) &&
-      (!affordable || (!!g && r.cost_pv <= g.pv)) &&
-      (!available || r.stock === null || r.stock > 0),
-  );
 
   return (
     <>
@@ -302,88 +223,18 @@ function Page() {
           )
         }
       />
-      <Sheet
-        open={!!purchase}
+      <RewardRequestSheet
+        purchase={purchase}
+        balance={g?.pv}
+        redeeming={redeeming}
+        intentsReady={intentsReady}
+        error={redemptionError}
         onOpenChange={(open) => {
           if (!open && !redemptionLock.current) setPurchase(null);
         }}
-      >
-        <SheetContent
-          side={locale === "ar" ? "left" : "right"}
-          className="w-full overflow-y-auto sm:max-w-lg"
-          dir={locale === "ar" ? "rtl" : "ltr"}
-        >
-          <SheetHeader>
-            <SheetTitle>{l("Review reward request", "مراجعة طلب المكافأة")}</SheetTitle>
-            <SheetDescription>
-              {l(
-                "Review the reward, PV cost and available balance before confirming.",
-                "راجع المكافأة وتكلفتها بنقاط PV والرصيد المتاح قبل التأكيد.",
-              )}
-            </SheetDescription>
-          </SheetHeader>
-          {purchase && (
-            <div className="mt-6 space-y-4">
-              <Gift className="h-10 w-10 text-gold" aria-hidden="true" />
-              <h2 className="font-display text-xl font-semibold">{purchase.title}</h2>
-              <dl className="space-y-3 rounded-xl border border-gold/40 bg-card p-4">
-                <div className="flex justify-between gap-3">
-                  <dt>{l("Request cost", "تكلفة الطلب")}</dt>
-                  <dd>{purchase.cost} PV</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt>{l("Current balance", "الرصيد الحالي")}</dt>
-                  <dd>{g?.pv ?? "—"} PV</dd>
-                </div>
-                {!purchase.retry && (
-                  <div className="flex justify-between gap-3">
-                    <dt>{l("Estimated remaining balance", "الرصيد المتبقي المتوقع")}</dt>
-                    <dd>{g ? g.pv - purchase.cost : "—"} PV</dd>
-                  </div>
-                )}
-              </dl>
-              {purchase.retry && (
-                <p className="text-sm text-muted-foreground">
-                  {l(
-                    "This checks the same saved request. If it was already accepted, it will not deduct PV again. Your displayed balance may already include that charge.",
-                    "يُستخدم الطلب المحفوظ نفسه. إذا قُبل سابقًا فلن تُخصم النقاط مرة أخرى. قد يعكس الرصيد المعروض الخصم السابق بالفعل.",
-                  )}
-                </p>
-              )}
-              {!purchase.retry && (
-                <p className="text-sm text-muted-foreground">
-                  {l(
-                    "This is a request for fulfilment. Availability and your final balance are checked when you confirm.",
-                    "هذا طلب لتنفيذ المكافأة. يُراجع التوفر والرصيد النهائي عند التأكيد.",
-                  )}
-                </p>
-              )}
-              {redemptionError && (
-                <p role="alert" className="text-sm text-destructive">
-                  {redemptionError}
-                </p>
-              )}
-              <div className="flex flex-wrap gap-3">
-                <Button variant="outline" disabled={redeeming} onClick={() => setPurchase(null)}>
-                  {l("Cancel", "إلغاء")}
-                </Button>
-                <Button
-                  disabled={
-                    redeeming || !intentsReady || (!purchase.retry && (!g || g.pv < purchase.cost))
-                  }
-                  onClick={() => void redeem()}
-                >
-                  {redeeming
-                    ? "…"
-                    : purchase.retry
-                      ? l("Confirm saved request", "تأكيد الطلب المحفوظ")
-                      : l("Confirm reward request", "تأكيد طلب المكافأة")}
-                </Button>
-              </div>
-            </div>
-          )}
-        </SheetContent>
-      </Sheet>
+        onCancel={() => setPurchase(null)}
+        onConfirm={() => void redeem()}
+      />
       {(section === "shop" || section === "activity") && rewardsPending && (
         <p role="status">{l("Loading rewards…", "جارٍ تحميل المكافآت…")}</p>
       )}
@@ -466,329 +317,38 @@ function Page() {
           </>
         )}
         {section === "community" && (
-          <>
-            <MemberSections
-              label={l("Community destinations", "وجهات المجتمع")}
-              value={community}
-              appearance="segmented"
-              items={[
-                ...(features?.social ? [["feed", l("Feed", "الدايرة")] as const] : []),
-                ["pods", l("Pods", "المجموعات")],
-                ...(features?.social
-                  ? [
-                      ["friends", l("Friends", "الأصدقاء")] as const,
-                      ["challenges", l("Challenges", "التحديات")] as const,
-                    ]
-                  : []),
-                ["leaderboard", t("leaderboard")],
-              ]}
-              badges={{ feed: reactionBadge }}
-              onSelect={(community) =>
-                void navigate({
-                  search: {
-                    section: "community",
-                    community: community === "pods" ? undefined : community,
-                  },
-                })
-              }
-            />
-            {community === "feed" && (
-              <div className="mt-4">
-                <WorkoutFeed userId={user.id} />
-              </div>
-            )}
-            <div hidden={community !== "pods"}>
-              <PodCommunity userId={user.id} active={community === "pods"} />
-            </div>
-            <div hidden={community !== "friends" && community !== "challenges"}>
-              <SocialPanel
-                userId={user.id}
-                view={community === "challenges" ? "challenges" : "friends"}
-                active={community === "friends" || community === "challenges"}
-              />
-            </div>
-            {!features?.social &&
-              (community === "feed" || community === "friends" || community === "challenges") && (
-                <p role="status" className="mt-4 text-sm">
-                  {l(
-                    "Social availability could not be confirmed. Choose Pods or reconnect.",
-                    "تعذر تأكيد إتاحة الميزات الاجتماعية. اختر المجموعات أو أعد الاتصال.",
-                  )}
-                </p>
-              )}
-          </>
+          <RewardsCommunity
+            userId={user.id}
+            community={community}
+            social={features?.social}
+            feedBadge={reactionBadge}
+            onSelect={(community) =>
+              void navigate({
+                search: {
+                  section: "community",
+                  community: community === "pods" ? undefined : community,
+                },
+              })
+            }
+          />
         )}
-        {section === "community" && (
-          <LeaderboardPanel userId={user.id} active={community === "leaderboard"} />
-        )}
-        {section === "activity" && (
-          <>
-            <section className="mt-6 rounded-xl border border-border bg-card p-5">
-              <h2 className="font-display text-lg font-bold">{t("tasks")}</h2>
-              {data?.tasks.length === 0 && (
-                <p className="mt-2 text-sm text-muted-foreground">{t("noTasks")}</p>
-              )}
-              <ul className="mt-3 space-y-3">
-                {data?.tasks.map((x) => (
-                  <li key={x.id} className="rounded-lg border border-border p-3">
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="font-medium">{title(x)}</p>
-                      <span className="text-sm font-semibold tabular-nums text-gold">
-                        +{x.points} PV
-                      </span>
-                    </div>
-                    {x.description && (
-                      <p className="mt-1 text-xs text-muted-foreground">{x.description}</p>
-                    )}
-                    {data?.pending.has(x.id) ? (
-                      <p className="mt-3 text-sm text-muted-foreground" role="status">
-                        {l("Claim under review", "الطلب قيد المراجعة")}
-                      </p>
-                    ) : claimOpen === x.id ? (
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <Input
-                          autoFocus
-                          aria-label={t("claimNote")}
-                          placeholder={t("claimNote")}
-                          value={notes[x.id] ?? ""}
-                          maxLength={500}
-                          onChange={(e) => setNotes({ ...notes, [x.id]: e.target.value })}
-                        />
-                        <Button disabled={!!claiming} onClick={() => claim(x.id)}>
-                          {t("claim")}
-                        </Button>
-                        <Button variant="ghost" onClick={() => setClaimOpen(null)}>
-                          {l("Cancel", "إلغاء")}
-                        </Button>
-                      </div>
-                    ) : (
-                      <Button variant="outline" className="mt-3" onClick={() => setClaimOpen(x.id)}>
-                        {l("Claim PV", "اطلب النقاط")}
-                      </Button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </>
-        )}
+        {section === "activity" && <PvTasksPanel claims={claims} data={data} title={title} />}
         {section === "journey" && <BadgesPanel userId={user.id} />}
         {section === "shop" && (
-          <>
-            <section className="mt-6 rounded-xl border border-gold/30 bg-card p-5">
-              <h2 className="flex items-center gap-2 font-display text-lg font-bold">
-                <Gift className="h-5 w-5 text-gold" />
-                {t("shop")}
-              </h2>
-              {data?.rewards.length === 0 && (
-                <p className="mt-2 text-sm text-muted-foreground">{t("noRewards")}</p>
-              )}
-              {!!data?.rewards.length && (
-                <div className="mt-4 space-y-2">
-                  <label className="block text-sm">
-                    {l("Find a reward", "البحث عن مكافأة")}
-                    <Input
-                      className="mt-1"
-                      value={shopSearch}
-                      onChange={(event) => setShopSearch(event.target.value)}
-                    />
-                  </label>
-                  <div className="flex flex-wrap gap-4">
-                    <label className="flex min-h-11 items-center gap-2 text-sm">
-                      <Checkbox
-                        checked={affordable}
-                        disabled={!g}
-                        onCheckedChange={(v) => setAffordable(v === true)}
-                      />
-                      {l("Within my PV balance", "ضمن رصيدي من PV")}
-                    </label>
-                    <label className="flex min-h-11 items-center gap-2 text-sm">
-                      <Checkbox
-                        checked={available}
-                        onCheckedChange={(v) => setAvailable(v === true)}
-                      />
-                      {l("In stock", "متاح")}
-                    </label>
-                  </div>
-                </div>
-              )}
-              <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-                {filteredRewards?.map((r) => {
-                  const out = r.stock !== null && r.stock <= 0;
-                  const short = g ? r.cost_pv - g.pv : 0,
-                    poor = short > 0;
-                  return (
-                    <li
-                      key={r.id}
-                      className="flex min-w-0 flex-col justify-between gap-4 rounded-xl bg-background p-4"
-                    >
-                      <div>
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="font-medium">{title(r)}</p>
-                          <bdi className="font-semibold tabular-nums text-gold">
-                            {number(r.cost_pv)} PV
-                          </bdi>
-                        </div>
-                        {r.description && (
-                          <p className="mt-1 text-xs text-muted-foreground">{r.description}</p>
-                        )}
-                        {r.stock !== null && (
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {r.stock} {t("left")}
-                          </p>
-                        )}
-                      </div>
-                      <Button
-                        variant="secondary"
-                        disabled={
-                          !g ||
-                          redeeming ||
-                          !intentsReady ||
-                          intents.some((i) => i.reward_id === r.id) ||
-                          out ||
-                          poor
-                        }
-                        onClick={() => reviewPurchase(r.id)}
-                      >
-                        {redeeming
-                          ? "…"
-                          : intents.some((i) => i.reward_id === r.id)
-                            ? l("Request unconfirmed", "طلب غير مؤكد")
-                            : out
-                              ? t("outOfStock")
-                              : poor
-                                ? l(`${number(short)} PV more`, `تحتاج ${number(short)} PV أخرى`)
-                                : t("redeem")}
-                      </Button>
-                    </li>
-                  );
-                })}
-              </ul>
-              {data && filteredRewards?.length === 0 && data.rewards.length > 0 && (
-                <p role="status" className="mt-3 text-sm text-muted-foreground">
-                  {l("No rewards match these filters.", "لا توجد مكافآت تطابق هذه الفلاتر.")}{" "}
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      setShopSearch("");
-                      setAffordable(false);
-                      setAvailable(false);
-                    }}
-                  >
-                    {l("Clear reward filters", "مسح فلاتر المكافآت")}
-                  </Button>
-                </p>
-              )}
-              {!!data?.reds.length && (
-                <>
-                  <h3 className="mt-5 text-sm font-semibold">{t("myRedemptions")}</h3>
-                  <ul className="mt-2 space-y-2 text-sm">
-                    {data.reds.map((r) => (
-                      <li
-                        key={r.id}
-                        className="flex flex-wrap items-start justify-between gap-3 rounded-lg bg-background p-3"
-                      >
-                        <div>
-                          <p>
-                            {title(r.rewards)} ·{" "}
-                            <span className="tabular-nums text-muted-foreground">
-                              {number(r.cost_pv)} PV
-                            </span>
-                          </p>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            <time dateTime={r.created_at}>
-                              {new Date(r.created_at).toLocaleDateString(
-                                locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
-                                { timeZone: "Africa/Cairo" },
-                              )}
-                            </time>
-                          </p>
-                          {r.review_note && (
-                            <p className="text-xs text-muted-foreground">{r.review_note}</p>
-                          )}
-                        </div>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-xs ${requestStamps.changed.has(r.id) ? "stamp-in" : ""} ${r.status === "fulfilled" ? statusCls["approved"] : (statusCls[r.status] ?? "")}`}
-                        >
-                          {t(r.status as TKey)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </section>
-          </>
+          <RewardShop
+            stamped={requestStamps.changed}
+            filters={shopFilters}
+            setFilters={setShopFilters}
+            data={data}
+            gamification={g}
+            intents={intents}
+            intentsReady={intentsReady}
+            redeeming={redeeming}
+            title={title}
+            onReview={reviewPurchase}
+          />
         )}
-        {section === "activity" && (
-          <>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <section className="rounded-xl border border-border bg-card p-5">
-                <h2 className="font-display text-lg font-bold">{t("myClaims")}</h2>
-                {data?.claims.length === 0 && (
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {l(
-                      "No claims yet. Pick a task above and claim its PV.",
-                      "لا توجد طلبات بعد. اختر مهمة بالأعلى واطلب نقاطها.",
-                    )}
-                  </p>
-                )}
-                <ul className="mt-3 space-y-2 text-sm">
-                  {data?.claims.map((c) => (
-                    <li key={c.id} className="flex items-start justify-between gap-3">
-                      <div>
-                        <p>{title(c.pv_tasks)}</p>
-                        <time dateTime={c.created_at} className="text-xs text-muted-foreground">
-                          {friendlyDay(c.created_at, locale, today)}
-                        </time>
-                        {c.review_note && (
-                          <p className="text-xs text-muted-foreground">{c.review_note}</p>
-                        )}
-                      </div>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-xs ${statusCls[c.status] ?? ""}`}
-                      >
-                        {t(c.status as TKey)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-              <section className="rounded-xl border border-border bg-card p-5">
-                <h2 className="font-display text-lg font-bold">{t("recentXp")}</h2>
-                {g?.recent.length === 0 && (
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {l(
-                      "No XP yet. Finish a workout or log food to earn your first.",
-                      "لا توجد نقاط خبرة بعد. أنهِ تمريناً أو سجّل طعامك لتكسب أولها.",
-                    )}
-                  </p>
-                )}
-                <ul className="mt-3 space-y-2 text-sm">
-                  {g?.recent.map((x) => (
-                    <li
-                      key={x.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-background p-3"
-                    >
-                      <span>
-                        {xpSource(x.source)}
-                        <time
-                          dateTime={x.created_at}
-                          className="block text-xs text-muted-foreground"
-                        >
-                          {friendlyDay(x.created_at, locale, today)}
-                        </time>
-                      </span>
-                      <bdi className="tabular-nums text-gold">
-                        +{number(x.amount)} {t("xp")}
-                      </bdi>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </div>
-          </>
-        )}
+        {section === "activity" && <PvActivityHistory data={data} gamification={g} title={title} />}
       </div>
     </>
   );
