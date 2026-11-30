@@ -22,6 +22,6 @@ The pass covers training/workout tools, cardio, nutrition/scanning, imports, pro
 - English/Arabic filter and mobile page screenshots are generated in ignored local `artifacts/alignment-*.png` files and visually inspected.
 - TypeScript, changed/full-project ESLint and formatting checks passed. ESLint retains seven existing Fast Refresh warnings.
 
-Run `npm run build`, start the production server on port 3173 and run the mobile Playwright suite. The focused layout check is `playwright test e2e/member-experience.spec.ts --grep "controls align across"`. Pages verification uses `npm run build:pages` and `npm run test:pages` after stopping any native preview that owns build assets.
+Run `npm run build`, start the production server on port 3173 and run the mobile Playwright suite. The focused layout check is `playwright test e2e/shell-onboarding.spec.ts --grep "controls align across"`. Pages verification uses `npm run build:pages` and `npm run test:pages` after stopping any native preview that owns build assets.
 
 Native picker presentation still depends on the browser/operating system; physical iOS/Android picker checks remain useful. The frontend changes are local until published.
