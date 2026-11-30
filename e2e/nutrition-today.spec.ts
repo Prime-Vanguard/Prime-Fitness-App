@@ -194,11 +194,15 @@ test("offline food edit delete and Undo retain one identity before and after ack
   await page.goto("/nutrition");
   await expect(page.getByRole("button", { name: "Edit Oats", exact: true })).toBeVisible();
   await page.evaluate(() => navigator.serviceWorker.ready);
+  // ready resolves before clients.claim(); an offline reload needs a controlled page.
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await context.setOffline(true);
   await page.getByRole("button", { name: "Edit Oats", exact: true }).click();
   await page.getByLabel("Calories", { exact: true }).fill("350");
   await page.getByRole("button", { name: "Save changes", exact: true }).click();
   await page.getByRole("button", { name: "Delete Oats", exact: true }).click();
+  // Reload only once the delete is saved locally, which is when Undo appears.
+  await expect(page.getByRole("button", { name: "Undo delete Oats", exact: true })).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: "Undo delete Oats", exact: true }).click();
   await expect(page.getByRole("button", { name: "Edit Oats", exact: true })).toBeVisible();
@@ -210,6 +214,7 @@ test("offline food edit delete and Undo retain one identity before and after ack
   expect(backend.tables.food_logs![0]!.id).toBe(id);
   await page.getByRole("button", { name: "Delete Oats", exact: true }).click();
   await expect.poll(() => backend.tables.food_logs!.length).toBe(0);
+  await expect(page.getByRole("button", { name: "Undo delete Oats", exact: true })).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: "Undo delete Oats", exact: true }).click();
   await expect.poll(() => backend.tables.food_logs![0]?.revision).toBe(6);
