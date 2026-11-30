@@ -17,8 +17,7 @@ export function ShareAchievement({
   detail: string;
   rank?: string;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const draw = async (canvas: HTMLCanvasElement) => {
     canvas.width = 1080;
     canvas.height = 1920;

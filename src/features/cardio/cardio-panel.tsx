@@ -46,8 +46,7 @@ export function CardioPanel({
   return <CardioContent key={userId} userId={userId} progressOnly={progressOnly} />;
 }
 function CardioContent({ userId, progressOnly }: { userId: string; progressOnly: boolean }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const units = useUnits(userId),
     { state, error: localError } = useMemberData(userId),
     local = cardioState(state.references);

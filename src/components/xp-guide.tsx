@@ -5,8 +5,7 @@ import { useI18n } from "@/lib/i18n";
 const cairoToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
 
 export function XpGuide() {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const { data, isError } = useXpRules();
   const number = (value: number) => value.toLocaleString(numberLocale(locale));
   // Quest XP counts only once quests pay, so the pace never promises an unpaid bonus.

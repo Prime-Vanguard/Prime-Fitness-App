@@ -20,8 +20,7 @@ export function PhotoComparison({
   view?: "side" | "slider";
   onViewChange?: (view: "side" | "slider") => void;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const id = useId();
   const [pose, setPose] = useState("front");
   const [beforeId, setBefore] = useState("");

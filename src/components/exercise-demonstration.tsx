@@ -14,9 +14,8 @@ export function ExerciseDemonstration({
   exercise: ExerciseGuidance;
   startMedia?: boolean;
 }) {
-  const { locale } = useI18n();
+  const { locale, l } = useI18n();
   const media = useExerciseVisual(exercise);
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
   const [playing, setPlaying] = useState(
     () =>
       startMedia &&

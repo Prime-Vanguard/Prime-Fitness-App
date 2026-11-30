@@ -45,13 +45,13 @@ import { useSlotRest } from "@/hooks/use-workout-references";
 import { BrandLockup } from "./brand-lockup";
 import { NotificationBell } from "./notification-bell";
 import { WorkoutSyncStatus } from "@/features/workouts/workout-sync-status";
+import { ExerciseOverviewSheet } from "@/features/workouts/exercise-overview-sheet";
 
 type Controller = WorkoutSessionController;
 
 export function WorkoutSession({ controller }: { controller: Controller }) {
   const { workout: w, change, retry, online } = controller;
-  const { locale, t } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, t, l } = useI18n();
   const units = useUnits(w.userId),
     wu = weightUnit(units);
   const { data: features } = useTrainingFeatures(w.userId);
@@ -769,55 +769,15 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
           {l("Using the default rest time for now.", "بنستخدم وقت الراحة الافتراضي دلوقتي.")}
         </p>
       )}
-      <Sheet open={overview} onOpenChange={setOverview}>
-        <SheetContent side="bottom" className="max-h-[80dvh] overflow-y-auto rounded-t-2xl p-4">
-          <div className="mx-auto max-w-lg">
-            <SheetTitle>{l("Exercises", "التمارين")}</SheetTitle>
-            <SheetDescription className="sr-only">
-              {l("Jump to an exercise in this workout.", "انتقل إلى تمرين في هذه الجلسة.")}
-            </SheetDescription>
-            <ol className="mt-3 space-y-1">
-              {slots.map((slot, index) => {
-                const count = workingCount(
-                  sets.filter(
-                    (set) => set.exercise_id === slot.id && (set.slot_key ?? "") === slot.key,
-                  ),
-                );
-                const done = slot.sets > 0 && count >= slot.sets;
-                const here = slot.id === exerciseId && slot.key === selection;
-                return (
-                  <li key={`${slot.key}:${slot.id}`}>
-                    <button
-                      aria-current={here || undefined}
-                      className={`flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-start text-sm ${here ? "bg-card font-semibold" : "hover:bg-card"}`}
-                      onClick={() => {
-                        pick(slot.id, slot.key);
-                        setOverview(false);
-                        requestAnimationFrame(() =>
-                          document
-                            .querySelector(
-                              `[data-exercise-slot="${CSS.escape(slot.key)}"][data-exercise-id="${CSS.escape(slot.id)}"]`,
-                            )
-                            ?.scrollIntoView({ block: "start" }),
-                        );
-                      }}
-                    >
-                      <span className="w-5 text-center text-xs text-muted-foreground">
-                        {done ? <Check aria-hidden className="size-4 text-success" /> : index + 1}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate">{name(slot.id, slot.key)}</span>
-                      <bdi dir="ltr" className="text-xs tabular-nums text-muted-foreground">
-                        {count}
-                        {slot.sets ? ` / ${slot.sets}` : ""}
-                      </bdi>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        </SheetContent>
-      </Sheet>
+      <ExerciseOverviewSheet
+        open={overview}
+        onOpenChange={setOverview}
+        slots={slots}
+        sets={sets}
+        current={{ id: exerciseId, key: selection }}
+        name={name}
+        onPick={pick}
+      />
       <Sheet
         open={!!library}
         onOpenChange={(o) => {

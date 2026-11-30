@@ -6,8 +6,7 @@ import { Button } from "./ui/button";
 
 /** Device choices follow confirmed setup and never gate saved membership access. */
 export function OnboardingDeviceSetup({ onDone }: { onDone: () => void }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   return (
     <OnboardingShell
       title={l("Stay accountable & ready", "استعد والتزم بخطتك")}

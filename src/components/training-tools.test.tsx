@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { TrainingTools } from "./training-tools";
-vi.mock("@/lib/i18n", () => ({ useI18n: () => ({ locale: "en" }) }));
+vi.mock("@/lib/i18n", () => ({ useI18n: () => ({ locale: "en", l: (en: string) => en }) }));
 it("converts reviewed pounds into canonical kg", () => {
   const apply = vi.fn();
   render(<TrainingTools weight={20} units="imperial" onWarmup={vi.fn()} onWorkingWeight={apply} />);

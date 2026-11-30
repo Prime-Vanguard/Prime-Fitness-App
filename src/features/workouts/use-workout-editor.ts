@@ -31,8 +31,7 @@ export function useWorkoutEditor({
   run: (action: () => Promise<unknown>) => Promise<void>;
 }) {
   const { workout: w, change, online } = controller;
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const [selection, setSelection] = useState(w.editor?.selectedSlot ?? w.plan[0]?.slot_key ?? "");
   const [exerciseId, setExerciseId] = useState(
     w.editor?.selectedExercise ??

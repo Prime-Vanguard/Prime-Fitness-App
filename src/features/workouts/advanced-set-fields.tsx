@@ -21,8 +21,7 @@ export function AdvancedSetFields({
   onChange: (patch: Partial<SetDraft>) => void;
   onError: (error: string) => void;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const id = useId();
   const fields = [
     {

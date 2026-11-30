@@ -16,8 +16,7 @@ export function CardioSummary({
   loading: boolean;
   compact?: boolean;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const today = activityDay();
   const recent = records.filter((r) => r.log_date >= addDays(today, -6) && r.log_date <= today);
   const days = Array.from({ length: 7 }, (_, index) => {

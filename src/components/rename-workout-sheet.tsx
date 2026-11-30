@@ -17,8 +17,7 @@ export function RenameWorkoutSheet({
   initial: string;
   onSave: (title: string) => Promise<void>;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const [value, setValue] = useState(initial);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);

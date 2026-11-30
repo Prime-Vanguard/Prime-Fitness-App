@@ -19,8 +19,7 @@ export function useWorkoutActions(
   controller: Pick<WorkoutSessionController, "workout" | "change">,
 ) {
   const { workout: w, change } = controller;
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const [error, setError] = useState("");

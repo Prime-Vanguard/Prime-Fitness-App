@@ -16,8 +16,7 @@ export function WellnessCheckIn({ memberId, userId }: { memberId: string; userId
   const { data: features } = useTrainingFeatures(userId);
   const { state } = useMemberData(userId);
   const today = useActivityDay();
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const [day, setDay] = useState(activityDay());
   const previousDay = useRef(today);
   useEffect(() => {

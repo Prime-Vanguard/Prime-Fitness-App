@@ -493,10 +493,13 @@ export const I18nContext = createContext<{
   locale: Locale;
   setLocale: (l: Locale) => void;
   t: (k: TKey) => string;
+  /** Inline bilingual copy: the Arabic string when the app is in Arabic. */
+  l: (en: string, ar: string) => string;
 }>({
   locale: "ar",
   setLocale: () => {},
   t: (k) => dict.ar[k],
+  l: (_en, ar) => ar,
 });
 
 export const useI18n = () => useContext(I18nContext);

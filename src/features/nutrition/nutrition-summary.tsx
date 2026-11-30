@@ -12,8 +12,7 @@ export function NutritionSummary({
   targets: Targets | null | undefined;
   complete: boolean;
 }) {
-  const { t, locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { t, locale, l } = useI18n();
   const target = targets?.calories;
   const hasTarget = target != null && target > 0;
   // A partial device cache cannot establish a remaining budget or final percentage.

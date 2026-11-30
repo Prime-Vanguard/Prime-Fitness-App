@@ -23,8 +23,7 @@ export function DraftFields({
   /** Last time's values, shown faintly until the member types. */
   ghost?: { weight?: string | undefined; reps?: string | undefined } | undefined;
 }) {
-  const { locale, t } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, t, l } = useI18n();
   // RPE is optional; keep it out of the way unless asked for or already filled.
   const [effort, setEffort] = useState(effortOpen || !!draft.rpe);
   const id = useId();

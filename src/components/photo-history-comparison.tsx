@@ -14,8 +14,7 @@ export function PhotoHistoryComparison({
   userId: string;
   excluded?: string[];
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const [pose, setPose] = useState("front"),
     [page, setPage] = useState(0),
     [from, setFrom] = useState(""),

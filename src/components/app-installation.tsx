@@ -10,8 +10,7 @@ import { Button } from "./ui/button";
 
 /** Installation is optional. A prompt acceptance is not proof of installation. */
 export function AppInstallation() {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const [prompt, setPrompt] = useState<InstallEvent>();
   const [installed, setInstalled] = useState(false);
   const [busy, setBusy] = useState(false);

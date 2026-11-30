@@ -20,8 +20,7 @@ const RARITY_TEXT: Record<Rarity, string> = {
 
 /** Badge grid with rarity artwork and a detail sheet. */
 export function BadgesPanel({ userId }: { userId: string }) {
-  const { t, locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { t, locale, l } = useI18n();
   const [badge, setBadge] = useState<string | null>(null);
   const {
     data: badges,

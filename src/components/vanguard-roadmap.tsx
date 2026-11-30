@@ -9,8 +9,7 @@ import { RankCrest } from "@/components/rank-crest";
 import { useI18n } from "@/lib/i18n";
 
 export function VanguardRoadmap({ level, xp }: { level: number; xp: number }) {
-  const { locale, t } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, t, l } = useI18n();
   const [selected, setSelected] = useState(level);
   const [shake, setShake] = useState(0);
   const rank = rankFor(selected);

@@ -56,8 +56,7 @@ export function WorkoutComplete({
   units: Units;
   onDismiss: () => void;
 }) {
-  const { locale, t } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, t, l } = useI18n();
   const top = receipt.topSets ?? [];
   const { data: g } = useGamification(memberId);
   // The sequence plays once; returning to the summary later shows the same numbers, still.

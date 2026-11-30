@@ -56,8 +56,7 @@ export function ShareCardDialog({
   drawKey: string;
   children?: ReactNode;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<{ url: string; file: File }>();
   const [error, setError] = useState(false);

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { offlineHistoryStart } from "@/lib/offline-window";
 import { fetchAll } from "@/lib/pagination";
 import { useShields } from "@/hooks/use-shields";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -34,10 +33,10 @@ import { readDevice, writeDevice } from "@/lib/device-storage";
 import { RollingNumber } from "@/components/rolling-number";
 import { haptic } from "@/lib/device-feedback";
 import { useTrainingFeatures } from "@/hooks/use-training-features";
-import { useMemberData, beginMemberRead } from "@/hooks/use-member-data";
-import { cacheNutritionWindow } from "@/lib/member-store";
+import { useMemberData } from "@/hooks/use-member-data";
 import type { ExerciseGuidance } from "@/lib/exercise-guidance";
 import { useWorkoutSummary } from "@/hooks/use-workout-summary";
+import { loadToday } from "@/features/today/load-today";
 
 export const Route = createFileRoute("/_authenticated/_shell/today")({
   head: () => ({
@@ -113,90 +112,7 @@ function Today() {
   } = useQuery({
     queryKey: ["today", user.id, today, !!features?.offline],
     enabled: !features?.offline || navigator.onLine,
-    queryFn: async () => {
-      const cacheToken = features?.offline ? await beginMemberRead(user.id) : {};
-      const since = new Date(
-        new Date(`${weekStart(today)}T00:00:00Z`).getTime() - 86400000,
-      ).toISOString();
-      const [sessions, food, water, targets, body, claims, open] = await Promise.all([
-        fetchAll(
-          (from, to) =>
-            supabase
-              .from("workout_sessions")
-              .select("id,started_at")
-              .eq("member_id", user.id)
-              .eq("origin", "native")
-              .not("finished_at", "is", null)
-              .gte("started_at", since)
-              .order("started_at")
-              .order("id")
-              .range(from, to),
-          (r) => r.id,
-        ),
-        fetchAll(
-          (from, to) =>
-            supabase
-              .from("food_logs")
-              .select("*")
-              .eq("member_id", user.id)
-              .gte("log_date", offlineHistoryStart(today))
-              .lte("log_date", today)
-              .order("log_date")
-              .order("id")
-              .range(from, to),
-          (r) => r.id,
-        ),
-        fetchAll(
-          (from, to) =>
-            supabase
-              .from("water_logs")
-              .select("*")
-              .eq("member_id", user.id)
-              .gte("log_date", offlineHistoryStart(today))
-              .lte("log_date", today)
-              .order("id")
-              .range(from, to),
-          (r) => r.id,
-        ),
-        supabase.from("nutrition_targets").select("*").eq("member_id", user.id).maybeSingle(),
-        supabase
-          .from("body_measurements")
-          .select("measured_on")
-          .eq("member_id", user.id)
-          .gte("measured_on", weekStart(today)),
-        supabase
-          .from("pv_claims")
-          .select("id", { count: "exact", head: true })
-          .eq("member_id", user.id)
-          .in("status", ["pending", "needs_info"]),
-        supabase
-          .from("workout_sessions")
-          .select("id")
-          .eq("member_id", user.id)
-          .is("finished_at", null)
-          .limit(1)
-          .maybeSingle(),
-      ]);
-      for (const r of [targets, body, claims, open]) if (r.error) throw r.error;
-      if (features?.offline)
-        await cacheNutritionWindow(
-          user.id,
-          food,
-          water,
-          { from: offlineHistoryStart(today), to: today },
-          targets.data,
-          cacheToken,
-        );
-      return {
-        sessions,
-        food,
-        water,
-        targets: targets.data,
-        body: body.data!,
-        pending: claims.count ?? 0,
-        open: open.data,
-      };
-    },
+    queryFn: () => loadToday(user.id, today, !!features?.offline),
   });
 
   const workoutDays = (data?.sessions ?? []).map((s) => localDay(s.started_at));

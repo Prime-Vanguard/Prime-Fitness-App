@@ -36,8 +36,7 @@ function SocialContent({
   view: "friends" | "challenges";
   active: boolean;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const qc = useQueryClient(),
     key = ["social", userId];
   const [online, setOnline] = useState(navigator.onLine),

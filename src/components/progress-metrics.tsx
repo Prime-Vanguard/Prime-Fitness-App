@@ -6,8 +6,7 @@ export function ProgressMetrics({
 }: {
   data: { workouts: number; weekly: number; sets: number } | undefined;
 }) {
-  const { t, locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { t, locale, l } = useI18n();
   return (
     <>
       <dl className="surface-card mt-4 grid grid-cols-3 p-4" data-stitch-progress-metrics>

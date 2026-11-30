@@ -1,7 +1,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-vi.mock("@/lib/i18n", () => ({ useI18n: () => ({ locale: "en" }) }));
+vi.mock("@/lib/i18n", () => ({ useI18n: () => ({ locale: "en", l: (en: string) => en }) }));
 vi.mock("@/hooks/use-exercise-visual", () => ({
   useExerciseVisual: (e: ExerciseGuidance | undefined, enabled = true) =>
     enabled && e?.editorial_status === "reviewed" ? e.media : null,

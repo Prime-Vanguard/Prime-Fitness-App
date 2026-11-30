@@ -14,8 +14,7 @@ export function IntervalClock({
   started: boolean;
   paused: boolean;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const position = plan ? intervalPosition(plan, elapsed) : null;
   const phase = started ? position?.phase : "ready";
   const remaining = started ? position?.remaining : plan?.work;

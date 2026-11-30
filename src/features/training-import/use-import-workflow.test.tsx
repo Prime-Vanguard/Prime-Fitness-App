@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { parseTrainingCsv } from "@/lib/training-import";
-vi.mock("@/lib/i18n", () => ({ useI18n: () => ({ locale: "en" }) }));
+vi.mock("@/lib/i18n", () => ({ useI18n: () => ({ locale: "en", l: (en: string) => en }) }));
 vi.mock("@/lib/member-store", () => ({
   readMemberState: vi.fn().mockResolvedValue({ references: {} }),
   changeMemberState: vi.fn(),

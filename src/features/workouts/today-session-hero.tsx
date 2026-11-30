@@ -25,8 +25,7 @@ export function TodaySessionHero({
   subtitle?: string;
   restDay?: boolean;
 }) {
-  const { t, locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { t, locale, l } = useI18n();
   const visual = (item: PlanItem) =>
     exerciseWithSnapshot(
       item.id,

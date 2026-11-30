@@ -14,8 +14,7 @@ import { useImportReview } from "./use-import-review";
 import { prepareImportChunks } from "./prepare-import";
 // Coordinate local CSV parsing, member review, chunked submission and recovery.
 export function useImportWorkflow(userId: string, enabled: boolean) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const qc = useQueryClient();
   const worker = useRef<Worker | null>(null);
   const parseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);

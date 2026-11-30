@@ -65,8 +65,7 @@ export function WorkoutExerciseOptions({
   onClose?: () => void;
   actions?: ReactNode;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const [search, setSearch] = useState("");
   const protocolId = useId();
   const [fieldError, setFieldError] = useState("");

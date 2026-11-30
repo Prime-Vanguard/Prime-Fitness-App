@@ -6,8 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 export function TrainingRollout({ userId }: { userId: string }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const qc = useQueryClient();
   const [pilot, setPilot] = useState("");
   const [error, setError] = useState("");

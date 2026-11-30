@@ -36,8 +36,7 @@ export function ImportReviewPanel({
   acceptHistory: (value: boolean) => void;
   onContinue: () => void;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   return (
     <>
       {historyReview.isPending && (

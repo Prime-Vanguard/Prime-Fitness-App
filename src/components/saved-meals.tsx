@@ -39,10 +39,9 @@ export function SavedMeals({
   logged: MealItem[];
   onLogged: () => void;
 }) {
-  const { locale, t } = useI18n();
+  const { locale, t, l } = useI18n();
   const { data: features } = useTrainingFeatures(userId);
   const { state: local } = useMemberData(userId);
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const qc = useQueryClient();

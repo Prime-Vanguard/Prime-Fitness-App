@@ -37,8 +37,7 @@ export function WorkoutFeed({ userId, preview = false }: { userId: string; previ
 }
 
 function FeedContent({ userId, preview }: { userId: string; preview: boolean }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const online = useOnline();
   const qc = useQueryClient();
   const key = ["workout-feed", userId, preview];
@@ -180,8 +179,7 @@ function PostCard({
   userId: string;
   onPatch: (id: string, change: (post: FeedPost) => FeedPost | null) => void;
 }) {
-  const { locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { locale, l } = useI18n();
   const units = useUnits(userId);
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);

@@ -29,8 +29,7 @@ export function RewardSummary({
       }
     | undefined;
 }) {
-  const { t, locale } = useI18n();
-  const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const { t, locale, l } = useI18n();
   const n = (value: number) => value.toLocaleString(numberLocale(locale));
   // Confirmed XP that arrives while this is on screen rises into the crest as "+XP".
   const [gain, setGain] = useState({ amount: 0, key: 0 });
