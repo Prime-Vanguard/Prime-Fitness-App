@@ -31,6 +31,7 @@ const program: Program = {
   name: "Plan",
   description: null,
   weeks: 3,
+  rest_days_per_week: null,
   created_at: "2026-10-01T00:00:00Z",
   updated_at: "2026-10-01T00:00:00Z",
   created_by: "admin",

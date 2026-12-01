@@ -2732,6 +2732,25 @@ test("program sessions retain row drafts and review copy, publication and assign
     await page.screenshot({ path: "artifacts/program-builder-ar-mobile.png", fullPage: true });
 });
 
+test("coach sets rest days per week on the program draft", async ({ page, context }) => {
+  const backend = await fakeBackend(context),
+    fixture = seedProgramEditor(backend);
+  await mockProgramEditor(context, backend);
+  await page.goto(`/admin/programs?program=${fixture.program}`);
+  const builder = page.getByRole("region", { name: "Program builder", exact: true });
+  const rest = builder.getByLabel("Rest days per week");
+  await expect(rest).toHaveValue("");
+  await expect(rest).toHaveAccessibleDescription(/rotation schedules/);
+  const saved = page.waitForRequest(
+    (r) => r.method() === "PATCH" && new URL(r.url()).pathname.endsWith("/rest/v1/programs"),
+  );
+  await rest.selectOption("2");
+  expect((await saved).postDataJSON()).toEqual({ rest_days_per_week: 2 });
+  await expect(rest).toHaveValue("2");
+  await expect(rest).toBeEnabled();
+  expect(backend.tables.programs![0]!.rest_days_per_week).toBe(2);
+});
+
 test("program review rejects changed previews and new program inputs never clamp invalid weeks", async ({
   page,
   context,

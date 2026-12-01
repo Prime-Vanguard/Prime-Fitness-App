@@ -316,6 +316,18 @@ try {
   );
   await as(outsider);
   eq(await count("public.member_activity_days"), 1 + Math.min(3, dow));
+  // The coach's rest days per week replace the default 3 for a rotation program.
+  const restDays = async (value) =>
+    db.exec(`RESET ROLE; ALTER TABLE public.program_versions DISABLE TRIGGER immutable_program_version;
+      UPDATE public.program_versions SET rest_days_per_week=${value} WHERE id=(SELECT program_version_id FROM public.program_assignments WHERE id='${restAssignment}');
+      ALTER TABLE public.program_versions ENABLE TRIGGER immutable_program_version;`);
+  await restDays(1);
+  await as(outsider);
+  eq(await count("public.member_activity_days"), 1 + Math.min(1, dow));
+  await restDays(0);
+  await as(outsider);
+  eq(await count("public.member_activity_days"), 1);
+  await restDays("NULL");
   // An active calendar program uses its planned rest day (yesterday) instead.
   await db.exec(
     `RESET ROLE; UPDATE public.program_schedules SET mode='calendar' WHERE assignment_id='${restAssignment}'`,

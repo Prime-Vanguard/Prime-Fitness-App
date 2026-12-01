@@ -19,6 +19,7 @@ import {
   removeProgramItem,
   reviewProgramAction,
   saveProgramItem,
+  saveRestDays,
   type EditorExercise,
   type Program,
   type ProgramItem,
@@ -69,7 +70,23 @@ export function ProgramBuilder({
       { id: string; original: ProgramItem | null; week: number; day: number; position: number }[]
     >([]),
     [dirty, setDirty] = useState<Record<string, boolean>>({}),
-    [version, setVersion] = useState("");
+    [version, setVersion] = useState(""),
+    [restSaving, setRestSaving] = useState(false),
+    [restError, setRestError] = useState("");
+  async function changeRestDays(raw: string) {
+    setRestSaving(true);
+    setRestError("");
+    try {
+      const row = await saveRestDays(actor, program, raw === "" ? null : Number(raw));
+      qc.setQueryData<Program[]>(qk.adminPrograms(actor), (old) =>
+        (old ?? []).map((p) => (p.id === row.id ? row : p)),
+      );
+    } catch (error) {
+      setRestError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setRestSaving(false);
+    }
+  }
   const key = ["program-items", program.id, actor],
     items = useQuery({
       queryKey: key,
@@ -153,6 +170,12 @@ export function ProgramBuilder({
                 "saved exercise rows will be frozen in this version. Unchanged publication retries reuse the same version.",
                 "تمريناً محفوظاً سيُجمد في هذه النسخة. تستخدم إعادة محاولة نشر المحتوى نفسه النسخة ذاتها.",
               )}
+            </p>
+          )}
+          {action === "publish" && (
+            <p>
+              {l("Rest days per week", "أيام الراحة في الأسبوع")}:{" "}
+              {program.rest_days_per_week ?? l("Automatic (3)", "تلقائي (3)")}
             </p>
           )}
           <p>
@@ -249,6 +272,36 @@ export function ProgramBuilder({
         </div>
       )}
       <div hidden={section !== "draft"} className="space-y-5">
+        <div className="rounded-xl bg-background p-4">
+          <label className="block max-w-xs text-sm">
+            {l("Rest days per week", "أيام الراحة في الأسبوع")}
+            <NativeSelect
+              className="mt-2"
+              value={program.rest_days_per_week ?? ""}
+              disabled={!enabled || restSaving || !!review}
+              aria-describedby={`rest-days-help-${program.id}`}
+              onChange={(e) => void changeRestDays(e.target.value)}
+            >
+              <option value="">{l("Automatic (3)", "تلقائي (3)")}</option>
+              {[0, 1, 2, 3, 4, 5, 6].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </NativeSelect>
+          </label>
+          <p id={`rest-days-help-${program.id}`} className="mt-2 text-xs text-muted-foreground">
+            {l(
+              "For rotation schedules: in a week with a workout, this many empty days keep the member's streak. Calendar schedules use their empty days instead. Publish a new version to apply it.",
+              "لجداول التناوب: في الأسبوع اللي فيه تمرين، العدد ده من الأيام الفاضية بيحافظ على سلسلة العضو. جداول التقويم بتستخدم أيامها الفاضية. انشر نسخة جديدة عشان يتطبق.",
+            )}
+          </p>
+          {restError && (
+            <p role="alert" className="mt-2 text-sm text-destructive">
+              {restError}
+            </p>
+          )}
+        </div>
         {/* Session selectors change only the editable draft view, not frozen assignments. */}
         <div className="flex flex-wrap gap-4 rounded-xl bg-background p-4">
           {(

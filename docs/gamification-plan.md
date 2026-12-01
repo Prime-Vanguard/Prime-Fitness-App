@@ -235,7 +235,7 @@ These need migrations and RLS review, so each one gets its own approval.
    rest day and is refused on one. Automatic rest days built 2026-11-28 on `feat/auto-rest-days`
    (migration `20261128120000_auto_rest_days.sql`): without an active calendar program (none, or rotation), a Monday–Sunday
    week with a finished workout gets its earliest 3 empty days, up to today, as rest days.
-   Rotation programs use this automatic rule, since they have no dates.
+   Rotation programs use this automatic rule, since they have no dates. Since 2026-12-01 the coach can set 0–6 rest days per week on a program (`20261202120000_rotation_rest_days.sql`); a rotation member uses that number instead of 3.
 
 ## Not included, on purpose
 

@@ -1248,6 +1248,7 @@ export type Database = {
           id: string;
           items: Json;
           name: string;
+          rest_days_per_week: number | null;
           program_id: string;
           version: number;
           weeks: number;
@@ -1259,6 +1260,7 @@ export type Database = {
           id?: string;
           items: Json;
           name: string;
+          rest_days_per_week?: number | null;
           program_id: string;
           version: number;
           weeks: number;
@@ -1270,6 +1272,7 @@ export type Database = {
           id?: string;
           items?: Json;
           name?: string;
+          rest_days_per_week?: number | null;
           program_id?: string;
           version?: number;
           weeks?: number;
@@ -1298,6 +1301,7 @@ export type Database = {
           description: string | null;
           id: string;
           name: string;
+          rest_days_per_week: number | null;
           updated_at: string;
           weeks: number;
         };
@@ -1307,6 +1311,7 @@ export type Database = {
           description?: string | null;
           id?: string;
           name: string;
+          rest_days_per_week?: number | null;
           updated_at?: string;
           weeks?: number;
         };
@@ -1316,6 +1321,7 @@ export type Database = {
           description?: string | null;
           id?: string;
           name?: string;
+          rest_days_per_week?: number | null;
           updated_at?: string;
           weeks?: number;
         };
