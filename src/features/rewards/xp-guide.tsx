@@ -58,6 +58,26 @@ export function XpGuide() {
                 data.body_week_xp,
                 l("Once per week · optional", "مرة أسبوعياً · اختياري"),
               ],
+              ...(data.cardio_xp
+                ? [
+                    [
+                      l("Cardio day", "يوم كارديو"),
+                      data.cardio_xp,
+                      l(
+                        `${data.cardio_min_minutes}+ minutes a day · up to ${data.cardio_weekly_cap} per week`,
+                        `${data.cardio_min_minutes} دقيقة أو أكتر في اليوم · حتى ${data.cardio_weekly_cap} أسبوعياً`,
+                      ),
+                    ],
+                    [
+                      l("Finished challenge", "تحدي خلص"),
+                      data.challenge_xp,
+                      l(
+                        `With a friend, ${data.challenge_min_days}+ days · one per week`,
+                        `مع صاحب، ${data.challenge_min_days} أيام أو أكتر · واحد في الأسبوع`,
+                      ),
+                    ],
+                  ]
+                : []),
             ].map(([title, xp, detail]) => (
               <div key={String(title)} className="rounded-xl border border-border p-3">
                 <dt className="text-sm font-semibold">{title}</dt>

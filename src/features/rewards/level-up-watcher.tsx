@@ -224,6 +224,8 @@ export function LevelUpWatcher({ userId }: { userId: string }) {
                   workout: l("a workout", "تمرين"),
                   nutrition_day: l("logging food", "تسجيل الأكل"),
                   body_check: l("a body check", "قياس الجسم"),
+                  cardio: l("cardio", "الكارديو"),
+                  challenge: l("a finished challenge", "تحدي خلصته"),
                   quest: l("a weekly quest", "مهمة أسبوعية"),
                   quest_week: l("all weekly quests", "كل مهام الأسبوع"),
                   badge: l("a badge", "شارة"),

@@ -1,0 +1,119 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { createTestDatabase } from "./test-database.mjs";
+
+// Cardio days and finished friend challenges earn XP once, within their limits.
+const db = await createTestDatabase();
+const scalar = async (sql, args = []) => Object.values((await db.query(sql, args)).rows[0])[0];
+const xp = (member, source) =>
+  scalar(
+    "SELECT coalesce(sum(amount),0)::int FROM public.xp_events WHERE member_id=$1 AND source=$2",
+    [member, source],
+  );
+const today = await scalar("SELECT ((now() AT TIME ZONE 'Africa/Cairo')::date)::text");
+let checks = 0;
+const eq = async (actual, expected, label) => {
+  assert.equal(await actual, expected, label);
+  checks++;
+};
+async function newMember(name) {
+  const id = randomUUID();
+  await db.exec(`INSERT INTO auth.users(id,email) VALUES('${id}','${name}@test.invalid');
+    INSERT INTO public.profiles(id,display_name) VALUES('${id}','${name}');
+    INSERT INTO public.user_roles(user_id,role) VALUES('${id}','member');
+    INSERT INTO public.social_accounts(member_id,sharing) VALUES('${id}',true)
+      ON CONFLICT (member_id) DO UPDATE SET sharing=true;`);
+  return id;
+}
+async function cardio(member, seconds, extra = {}) {
+  const id = randomUUID();
+  await db.query(
+    `INSERT INTO public.cardio_logs(id,member_id,activity,log_date,duration_seconds,intervals)
+     VALUES($1,$2,$3,$4,$5,$6)`,
+    [id, member, extra.activity ?? "run", extra.day ?? today, seconds, extra.intervals ?? null],
+  );
+  return id;
+}
+async function challenge(owner, members, days) {
+  const id = randomUUID();
+  await db.exec(`INSERT INTO public.friend_challenges(id,owner_id,title,metric,goal,starts_on,ends_on)
+    VALUES('${id}','${owner}','Test','workout_days',1,'${today}','${today}'::date+${days - 1});
+    INSERT INTO public.challenge_members VALUES ${[owner, ...members]
+      .map((m) => `('${id}','${m}','accepted')`)
+      .join(",")};`);
+  return id;
+}
+const complete = (id) =>
+  db.exec(
+    `UPDATE public.friend_challenges SET status='completed',completed_at=now() WHERE id='${id}'`,
+  );
+
+try {
+  await db.exec("ALTER TABLE auth.users DISABLE TRIGGER on_auth_user_created");
+  const runner = await newMember("Runner");
+  const rules = (await db.query("SELECT cardio_xp,challenge_xp FROM public.xp_rules")).rows[0];
+
+  // Two short sessions add up to the 15-minute minimum; edits and repeats pay nothing more.
+  const first = await cardio(runner, 600);
+  await eq(xp(runner, "cardio"), 0, "10 minutes earns nothing");
+  await cardio(runner, 600);
+  await eq(xp(runner, "cardio"), rules.cardio_xp, "20 minutes in a day earns cardio XP");
+  await db.exec(`UPDATE public.cardio_logs SET duration_seconds=1800 WHERE id='${first}'`);
+  await db.exec(`UPDATE public.cardio_logs SET deleted_at=now() WHERE member_id='${runner}'`);
+  await cardio(runner, 1200);
+  await eq(xp(runner, "cardio"), rules.cardio_xp, "one cardio award per day");
+
+  // HIIT counts work time only, and a malformed interval never blocks the save.
+  const hiit = await newMember("Hiit");
+  await cardio(hiit, 1500, { activity: "hiit", intervals: { work: 20, rest: 10, rounds: 8 } });
+  await cardio(hiit, 600, { activity: "hiit", intervals: { work: "x", rounds: 8 } });
+  await eq(xp(hiit, "cardio"), 0, "HIIT rest time does not count");
+
+  // Days before the release earn nothing.
+  const late = await newMember("Late");
+  await cardio(late, 1800, {
+    day: await scalar(`SELECT ('${today}'::date-1)::text`),
+  });
+  await eq(xp(late, "cardio"), 0, "days before release earn nothing");
+
+  // The weekly cap stops cardio XP after five rewarded days.
+  const capped = await newMember("Capped");
+  await db.exec(`INSERT INTO private.xp_activity_credits
+    SELECT '${capped}','cardio',d FROM generate_series(date_trunc('week','${today}'::date)::date,
+      date_trunc('week','${today}'::date)::date+6,'1 day') d
+    WHERE d::date<>'${today}'::date LIMIT 5`);
+  await cardio(capped, 1800);
+  await eq(xp(capped, "cardio"), 0, "weekly cardio cap holds");
+
+  // Challenges pay each accepted member once, only when shared, a week long and capped per week.
+  const friend = await newMember("Friend");
+  const shared = await challenge(runner, [friend], 7);
+  await complete(shared);
+  await eq(xp(runner, "challenge"), rules.challenge_xp, "owner earns challenge XP");
+  await eq(xp(friend, "challenge"), rules.challenge_xp, "friend earns challenge XP");
+  await db.exec(`UPDATE public.friend_challenges SET status='active' WHERE id='${shared}'`);
+  await complete(shared);
+  await eq(xp(runner, "challenge"), rules.challenge_xp, "a reopened challenge pays once");
+  await complete(await challenge(runner, [friend], 14));
+  await eq(xp(runner, "challenge"), rules.challenge_xp, "one challenge award per week");
+  const solo = await newMember("Solo");
+  await complete(await challenge(solo, [], 7));
+  await eq(xp(solo, "challenge"), 0, "solo challenges earn nothing");
+  const quick = await newMember("Quick");
+  await complete(await challenge(quick, [hiit], 3));
+  await eq(xp(quick, "challenge"), 0, "challenges shorter than a week earn nothing");
+
+  // Members cannot run the award functions themselves.
+  await db.exec(
+    `SELECT set_config('request.jwt.claim.sub','${runner}',false); SET ROLE authenticated;`,
+  );
+  await assert.rejects(
+    db.exec(`SELECT private.claim_activity_xp('${runner}','cardio','${today}','x')`),
+    /permission/,
+  );
+  checks++;
+  await db.exec("RESET ROLE");
+  console.log(`Cardio and challenge XP checks passed: ${checks}`);
+} finally {
+  await db.close();
+}

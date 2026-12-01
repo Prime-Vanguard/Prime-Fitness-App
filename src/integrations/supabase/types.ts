@@ -2292,6 +2292,13 @@ export type Database = {
       xp_rules: {
         Row: {
           body_week_xp: number | null;
+          cardio_effective_from: string | null;
+          cardio_min_minutes: number | null;
+          cardio_weekly_cap: number | null;
+          cardio_xp: number | null;
+          challenge_min_days: number | null;
+          challenge_weekly_cap: number | null;
+          challenge_xp: number | null;
           effective_from: string | null;
           level_100_xp: number | null;
           nutrition_day_xp: number | null;

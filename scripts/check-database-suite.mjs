@@ -14,6 +14,7 @@ const suites = [
   ["scripts/check-member-experience.mjs"],
   ["scripts/check-reliability.mjs"],
   ["scripts/check-progression.mjs"],
+  ["scripts/check-cardio-challenge-xp.mjs"],
   ["scripts/check-security.mjs"],
   ["scripts/check-admin-reviews.mjs"],
   ["scripts/check-program-editors.mjs"],

@@ -26,6 +26,8 @@ export function PvActivityHistory({
       workout: l("Workout", "تمرين"),
       nutrition_day: l("Nutrition day", "يوم تغذية"),
       body_check: l("Body check", "قياس الجسم"),
+      cardio: l("Cardio day", "يوم كارديو"),
+      challenge: l("Challenge finished", "تحدي خلص"),
       badge: l("Badge bonus", "مكافأة وسام"),
       quest: l("Weekly quest", "مهمة الأسبوع"),
       quest_week: l("Weekly campaign", "حملة الأسبوع"),
