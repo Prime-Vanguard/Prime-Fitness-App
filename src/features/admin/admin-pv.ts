@@ -118,38 +118,48 @@ export async function claimPhotoUrl(claimId: string) {
   if (row.error) throw row.error;
   if (!row.data) return null;
   const signed = await supabase.storage.from("pv-claim-photos").createSignedUrl(row.data.path, 600);
+  // Only a missing file means the upload never finished; anything else is a loading failure.
+  if (signed.error && !/not found/i.test(signed.error.message)) throw signed.error;
   return { url: signed.error ? null : signed.data.signedUrl };
 }
 export const CLAIM_PHOTO_DAYS = 30;
+const CLEANUP_BATCH = 100;
 /**
  * Remove photo proofs 30 days after their claim was decided: the file first, then its record.
+ * The database skips a record whose file is still stored, so one stuck file never blocks the rest.
  * ponytail: runs when an admin opens the review queue, so a photo outlives 30 days if nobody does;
  * move to a scheduled Edge Function if that gap matters.
  */
 export async function removeExpiredClaimPhotos() {
   // One day of margin for device clocks; the server rules use the database clock.
   const cutoff = new Date(Date.now() - (CLAIM_PHOTO_DAYS + 1) * 86400000).toISOString();
-  const expired = await supabase
-    .from("pv_claim_photos")
-    .select("claim_id,path,pv_claims!inner(status,reviewed_at)")
-    .in("pv_claims.status", ["approved", "rejected"])
-    .lt("pv_claims.reviewed_at", cutoff)
-    .limit(100);
-  if (expired.error) throw expired.error;
-  if (!expired.data.length) return 0;
-  const files = await supabase.storage
-    .from("pv-claim-photos")
-    .remove(expired.data.map((r) => r.path));
-  if (files.error) throw files.error;
-  const rows = await supabase
-    .from("pv_claim_photos")
-    .delete()
-    .in(
-      "claim_id",
-      expired.data.map((r) => r.claim_id),
-    );
-  if (rows.error) throw rows.error;
-  return expired.data.length;
+  let removed = 0;
+  for (;;) {
+    const expired = await supabase
+      .from("pv_claim_photos")
+      .select("claim_id,path,pv_claims!inner(status,reviewed_at)")
+      .in("pv_claims.status", ["approved", "rejected"])
+      .lt("pv_claims.reviewed_at", cutoff)
+      .limit(CLEANUP_BATCH);
+    if (expired.error) throw expired.error;
+    if (!expired.data.length) return removed;
+    const files = await supabase.storage
+      .from("pv-claim-photos")
+      .remove(expired.data.map((r) => r.path));
+    if (files.error) throw files.error;
+    const rows = await supabase
+      .from("pv_claim_photos")
+      .delete()
+      .in(
+        "claim_id",
+        expired.data.map((r) => r.claim_id),
+      )
+      .select("claim_id");
+    if (rows.error) throw rows.error;
+    removed += rows.data.length;
+    // Stop on a short batch, or when nothing in it could be removed (it would come back again).
+    if (expired.data.length < CLEANUP_BATCH || !rows.data.length) return removed;
+  }
 }
 export function taskInput(form: {
   title_en: string;

@@ -151,7 +151,31 @@ try {
   await as(c);
   eq(await rows(`DELETE FROM storage.objects WHERE name='${proof}' RETURNING 1`), 0);
   await as(admin);
-  await deny(`DELETE FROM public.pv_claim_photos WHERE claim_id='${claim}'`);
+  // A record whose file is still stored is skipped, not failed, so one file never stalls a batch.
+  eq(await rows(`DELETE FROM public.pv_claim_photos WHERE claim_id='${claim}' RETURNING 1`), 0);
+  // Deleting a claim (or member) cascades; that is refused while the file is stored.
+  const pending = randomUUID(),
+    pendingProof = `${c}/${pending}.jpg`;
+  await as(c);
+  await db.exec(
+    `INSERT INTO public.pv_claims(id,task_id,member_id) VALUES ('${pending}','${task}','${c}')`,
+  );
+  await db.exec(
+    `INSERT INTO public.pv_claim_photos(claim_id,member_id,path) VALUES ('${pending}','${c}','${pendingProof}')`,
+  );
+  await db.exec(
+    `INSERT INTO storage.objects(bucket_id,name) VALUES ('pv-claim-photos','${pendingProof}')`,
+  );
+  await db.exec("RESET ROLE");
+  await assert.rejects(
+    db.exec(`DELETE FROM public.pv_claims WHERE id='${pending}'`),
+    /claim photo files/,
+  );
+  checks++;
+  await db.exec(`DELETE FROM storage.objects WHERE name='${pendingProof}'`);
+  eq(await rows(`DELETE FROM public.pv_claims WHERE id='${pending}' RETURNING 1`), 1);
+  eq(await rows(`SELECT 1 FROM public.pv_claim_photos WHERE claim_id='${pending}'`), 0);
+  await as(admin);
   eq(await rows(`DELETE FROM storage.objects WHERE name='${proof}' RETURNING 1`), 1);
   eq(await rows(`DELETE FROM public.pv_claim_photos WHERE claim_id='${claim}' RETURNING 1`), 1);
   await db.exec(

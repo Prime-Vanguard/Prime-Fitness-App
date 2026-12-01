@@ -80,7 +80,7 @@ test("admins see a claim's photo proof and the queue removes proofs 30 days afte
     }
     if (route.request().method() === "DELETE") {
       removedRows = decodeURIComponent(url);
-      return route.fulfill({ status: 204 });
+      return route.fulfill({ json: [{ claim_id: expired.claim_id }] });
     }
     return route.fallback();
   });

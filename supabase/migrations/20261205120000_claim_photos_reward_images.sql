@@ -40,11 +40,17 @@ CREATE POLICY "claim photos expired delete" ON public.pv_claim_photos FOR DELETE
   );
 
 -- File first, then the row, so a photo is never left without a record pointing at it.
+-- A direct delete skips rows whose file is still stored, so cleanup batches never stall on one file.
+-- A cascade (claim or member deletion) is refused instead: remove the member's proof files first,
+-- as with progress photos, or the files would be left behind unreadable.
 CREATE FUNCTION private.require_claim_photo_removed() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 BEGIN
   IF EXISTS (SELECT 1 FROM storage.objects WHERE bucket_id = 'pv-claim-photos' AND name = OLD.path) THEN
-    RAISE EXCEPTION 'Remove the stored file before deleting this photo entry';
+    IF pg_trigger_depth() > 1 THEN
+      RAISE EXCEPTION 'Remove the stored claim photo files before deleting this member or claim';
+    END IF;
+    RETURN NULL;
   END IF;
   RETURN OLD;
 END $$;

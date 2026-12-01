@@ -55,8 +55,8 @@ export function PvTasksPanel({
                   />
                   <span className="mt-1 block text-xs text-muted-foreground">
                     {l(
-                      "Only you and the admins can see it. It is deleted 30 days after the decision.",
-                      "إنت والأدمن بس اللي تقدروا تشوفوها. بتتمسح بعد 30 يوم من القرار.",
+                      "Only you and the admins can see it. It is deleted about 30 days after the decision.",
+                      "إنت والأدمن بس اللي تقدروا تشوفوها. بتتمسح بعد حوالي 30 يوم من القرار.",
                     )}
                   </span>
                 </label>
