@@ -30,7 +30,11 @@ export function PvTasksPanel({
               <p className="font-medium">{title(x)}</p>
               <span className="text-sm font-semibold tabular-nums text-gold">+{x.points} PV</span>
             </div>
-            {x.description && <p className="mt-1 text-xs text-muted-foreground">{x.description}</p>}
+            {x.description && (
+              <p dir="auto" className="mt-1 text-xs text-muted-foreground">
+                {x.description}
+              </p>
+            )}
             {data?.pending.has(x.id) ? (
               <p className="mt-3 text-sm text-muted-foreground" role="status">
                 {l("Claim under review", "الطلب قيد المراجعة")}
