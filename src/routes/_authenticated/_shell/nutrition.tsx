@@ -1,4 +1,5 @@
 import { FoodSaveState } from "@/features/nutrition/food-save-state";
+import { useWaterGoal } from "@/features/nutrition/water-goal";
 import { useRecordFeedback } from "@/hooks/use-record-feedback";
 import { createFileRoute } from "@tanstack/react-router";
 import { Droplet, Trash2, Pencil, Plus } from "lucide-react";
@@ -53,6 +54,7 @@ const today = activityDay;
 function Page() {
   const { user } = Route.useRouteContext();
   const { data: features } = useTrainingFeatures(user.id);
+  const [waterGoal, setWaterGoal] = useWaterGoal(user.id);
   const currentDay = useActivityDay();
   const { t, locale, l } = useI18n();
   const search = Route.useSearch(),
@@ -242,7 +244,14 @@ function Page() {
         aria-label={t("water")}
       >
         {(totalsAvailable || !!data?.water.length) && (
-          <WaterTank value={water} target={tg?.water_ml} pulse={waterPulse} inline />
+          <WaterTank
+            value={water}
+            target={tg === undefined ? undefined : (tg?.water_ml ?? null)}
+            pulse={waterPulse}
+            inline
+            ownGoal={waterGoal}
+            onOwnGoal={setWaterGoal}
+          />
         )}
         <div className="grid grid-cols-3 gap-2">
           {[250, 500, 750].map((ml) => (

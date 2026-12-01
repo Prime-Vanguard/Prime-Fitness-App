@@ -91,6 +91,12 @@ export function PostToFeed({ userId, sessionId }: { userId: string; sessionId: s
                 </label>
               ))}
             </RadioGroup>
+            <p className="text-xs text-muted-foreground">
+              {l(
+                "Already posted this workout? Posting again changes who can see it.",
+                "نشرت التمرين ده قبل كده؟ النشر تاني بيغيّر مين يقدر يشوفه.",
+              )}
+            </p>
             {state === "error" && (
               <p role="alert" className="text-sm text-destructive">
                 {l(

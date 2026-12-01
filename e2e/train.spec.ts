@@ -2457,6 +2457,35 @@ test("workout names are set in the session, changed mid-workout and renamed in h
   await context.setOffline(false);
 });
 
+test("a past workout can be posted to the feed from history", async ({ page, context }) => {
+  const backend = await fakeBackend(context);
+  await trainingFeatures(context, { social: true });
+  const shares: Row[] = [];
+  await context.route("**/rest/v1/rpc/feed_action", (route) => {
+    shares.push(route.request().postDataJSON());
+    return route.fulfill({ json: { id: crypto.randomUUID() } });
+  });
+  await page.goto("/train");
+  await page.getByRole("button", { name: "Start workout", exact: true }).click();
+  await page.getByLabel("kg", { exact: true }).fill("60");
+  await page.getByLabel("Reps", { exact: true }).fill("8");
+  await page.getByRole("button", { name: "Log set", exact: true }).click();
+  await page.getByRole("button", { name: "Finish workout", exact: true }).click();
+  await page.getByRole("button", { name: "Save workout", exact: true }).click();
+  await expect
+    .poll(() => backend.tables.workout_sessions!.find((r) => r.finished_at)?.id)
+    .toBeTruthy();
+  const session = String(backend.tables.workout_sessions!.find((r) => r.finished_at)!.id);
+  await page.goto(`/train?section=history&session=${session}`);
+  const post = page.getByRole("button", { name: "Post to feed", exact: true });
+  await expect(post).toBeVisible();
+  await post.click();
+  const posting = page.getByRole("dialog", { name: "Post this workout" });
+  await posting.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(posting.getByText("Posted.")).toBeVisible();
+  expect(shares).toEqual([{ _op: "share", _data: { session_id: session, audience: "friends" } }]);
+});
+
 test("an unnamed workout is saved with the muscles it trained", async ({ page, context }) => {
   const backend = await fakeBackend(context);
   await page.goto("/train");

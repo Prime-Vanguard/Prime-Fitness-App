@@ -1,3 +1,4 @@
+import { arabicDays } from "@/features/rewards/streaks";
 import { friendlyDay } from "@/lib/dates";
 import { displayWeight, formatMeasure, weightUnit, type Units } from "@/lib/units";
 import type { WorkoutCompletion } from "@/features/workouts/workout-completion";
@@ -57,4 +58,10 @@ export function workoutShareContent(
     })),
     more: Math.max(0, top.length - CARD_EXERCISES),
   };
+}
+
+/** The streak under the rank on a fresh card; none for a broken or unknown streak. */
+export function shareStreakLine(streak: number | null | undefined, locale: "en" | "ar") {
+  if (!streak || streak < 1) return null;
+  return locale === "ar" ? `التتابع: ${streak} ${arabicDays(streak)}` : `${streak}-day streak`;
 }

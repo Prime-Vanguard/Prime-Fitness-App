@@ -22,6 +22,7 @@ import {
   type Invitation,
   type InviteRole,
 } from "@/features/admin/admin-invites";
+import { InviteShare } from "@/features/admin/invite-share";
 
 export const Route = createFileRoute("/_authenticated/_shell/admin/invites")({
   validateSearch: inviteSearch,
@@ -336,6 +337,7 @@ function Invites() {
                 </div>
               ))}
             </dl>
+            {inviteStatus(row, now) === "pending" && <InviteShare />}
             <div className="[&_button]:w-full">{revokeAction(row)}</div>
             {!me?.isSuperAdmin && (row.role === "admin" || row.role === "super_admin") && (
               <p className="text-xs text-muted-foreground">
@@ -398,7 +400,8 @@ function Invites() {
                 <td className="text-xs text-muted-foreground">
                   <bdi>{adminDate(row.expires_at, locale)}</bdi>
                 </td>
-                <td>
+                <td className="space-y-2">
+                  {inviteStatus(row, now) === "pending" && <InviteShare />}
                   {revokeAction(row)}
                   {!me?.isSuperAdmin && (row.role === "admin" || row.role === "super_admin") && (
                     <p className="mt-2 max-w-48 text-xs text-muted-foreground">
