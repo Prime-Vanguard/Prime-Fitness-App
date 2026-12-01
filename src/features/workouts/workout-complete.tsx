@@ -473,6 +473,7 @@ export function WorkoutComplete({
         units={units}
         newBest={newBest}
         showRank
+        streak={week?.streak}
       />
       {receipt.workingSets > 0 && <PostToFeed userId={memberId} sessionId={receipt.id} />}
       <div className="grid gap-3 sm:grid-cols-2">

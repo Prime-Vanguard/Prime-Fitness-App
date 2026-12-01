@@ -1,4 +1,5 @@
 import { qk } from "@/lib/query-keys";
+import { useWaterGoal } from "@/features/nutrition/water-goal";
 import { useEffect, useRef, useState } from "react";
 import { useShields } from "@/hooks/use-shields";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -99,6 +100,7 @@ function Today() {
   const { t, locale } = useI18n();
   const today = useActivityDay();
   const { data: features, isPending: featuresPending } = useTrainingFeatures(user.id);
+  const [waterGoal] = useWaterGoal(user.id);
   const { state: local } = useMemberData(user.id);
   const workout = useWorkoutSummary(user.id);
   const { data: shields, isPending: shieldsPending } = useShields(user.id);
@@ -476,7 +478,12 @@ function Today() {
                   target={tg?.protein_g}
                   unit={t("grams")}
                 />
-                <Bar label={t("water")} value={water} target={tg?.water_ml} unit={t("ml")} />
+                <Bar
+                  label={t("water")}
+                  value={water}
+                  target={tg?.water_ml ?? (tg === undefined ? undefined : waterGoal)}
+                  unit={t("ml")}
+                />
               </>
             ) : (
               <p role="status" className="text-sm text-muted-foreground">

@@ -1,17 +1,27 @@
 import { useI18n } from "@/lib/i18n";
+import { NativeSelect } from "@/components/ui/native-select";
+import { WATER_GOALS } from "@/features/nutrition/water-goal";
 
 export function WaterTank({
   value,
   target,
   pulse,
   inline = false,
+  ownGoal,
+  onOwnGoal,
 }: {
   value: number;
+  /** The coach's target, which always wins; null once loaded without one, undefined until known. */
   target: number | null | undefined;
   pulse: number;
   inline?: boolean;
+  ownGoal?: number | null;
+  onOwnGoal?: (ml: number | null) => void;
 }) {
-  const { t, locale, l } = useI18n();
+  const { t, l } = useI18n();
+  const coachTarget = target;
+  // The member's goal applies only once targets loaded and the coach set none.
+  target = coachTarget === null ? ownGoal : coachTarget;
   const pct = Math.min(100, Math.max(0, (value / (target || 2000)) * 100));
   if (inline)
     return (
@@ -33,10 +43,24 @@ export function WaterTank({
             <div className="water-wave absolute -top-2 h-4 w-[200%] rounded-[45%] bg-sky-300/50" />
           </div>
         </div>
-        {!target && (
-          <p className="text-xs text-muted-foreground">
-            {l("No water target yet. The bar shows 2 L.", "لسه مفيش هدف مياه. الشريط بيعرض 2 لتر.")}
-          </p>
+        {coachTarget === null && onOwnGoal && (
+          <label className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            {l("Daily water goal", "هدف المياه اليومي")}
+            <NativeSelect
+              className="h-9 w-auto"
+              value={ownGoal ?? ""}
+              onChange={(e) => onOwnGoal(e.target.value ? Number(e.target.value) : null)}
+            >
+              <option value="">
+                {l("No goal (bar shows 2 L)", "مفيش هدف (الشريط بيعرض 2 لتر)")}
+              </option>
+              {WATER_GOALS.map((ml) => (
+                <option key={ml} value={ml}>
+                  {ml} {t("ml")}
+                </option>
+              ))}
+            </NativeSelect>
+          </label>
         )}
       </div>
     );

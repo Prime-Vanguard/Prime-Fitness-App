@@ -17,6 +17,7 @@ import { ExerciseThumbnail } from "@/features/exercises/exercise-thumbnail";
 import { ExerciseDetail } from "@/features/exercises/exercise-discovery";
 import { completionFromSets } from "@/features/workouts/workout-completion";
 import { WorkoutShareCard } from "@/features/workouts/workout-share-card";
+import { PostToFeed } from "@/features/social/post-to-feed";
 
 export function WorkoutHistoryDetail({
   memberId,
@@ -34,6 +35,8 @@ export function WorkoutHistoryDetail({
     finished_at: string;
     time_precision: string;
     activity_date: string | null;
+    /** Only in-app workouts can be posted; imports have no live sets. */
+    origin?: string;
   };
   exercises: ExerciseGuidance[];
   guidanceEnabled: boolean;
@@ -98,6 +101,19 @@ export function WorkoutHistoryDetail({
       });
     groups.get(key)!.sets.push(set);
   }
+  const receipt =
+    session && groups.size > 0
+      ? completionFromSets(
+          {
+            id: sessionId,
+            title: session.title,
+            startedAt: session.started_at,
+            finishedAt: session.finished_at,
+          },
+          (data?.sets ?? []).map((set) => ({ ...set, slot: set.workout_exercise_id ?? "" })),
+          [...groups.values()].map((group) => group.exercise),
+        )
+      : null;
   return (
     <div className="mt-3 space-y-3 border-t border-border pt-3">
       {!groups.size && (
@@ -167,18 +183,9 @@ export function WorkoutHistoryDetail({
           </section>
         );
       })}
-      {session && groups.size > 0 && (
+      {receipt && session && (
         <WorkoutShareCard
-          receipt={completionFromSets(
-            {
-              id: sessionId,
-              title: session.title,
-              startedAt: session.started_at,
-              finishedAt: session.finished_at,
-            },
-            (data?.sets ?? []).map((set) => ({ ...set, slot: set.workout_exercise_id ?? "" })),
-            [...groups.values()].map((group) => group.exercise),
-          )}
+          receipt={receipt}
           memberId={memberId}
           units={units}
           activityDate={
@@ -187,6 +194,9 @@ export function WorkoutHistoryDetail({
               : null
           }
         />
+      )}
+      {receipt && session && session.origin !== "import" && receipt.workingSets > 0 && (
+        <PostToFeed userId={memberId} sessionId={sessionId} />
       )}
       {detail && guidanceEnabled && (
         <ExerciseDetail

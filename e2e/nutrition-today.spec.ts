@@ -2,6 +2,22 @@ import { test, expect } from "@playwright/test";
 import { userId, exerciseId, type Row, fakeBackend } from "./support/fake-backend";
 import { expectAlignedControls, trainingFeatures } from "./support/helpers";
 
+test("a member picks a water goal only while the coach has set none", async ({ page, context }) => {
+  const backend = await fakeBackend(context);
+  backend.tables.nutrition_targets![0]!.water_ml = null;
+  await page.goto("/nutrition");
+  const goal = page.getByLabel("Daily water goal");
+  await goal.selectOption("3000");
+  await expect(page.getByText(/0\s*\/ 3000\s*ml/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Daily water goal")).toHaveValue("3000");
+  // A coach target replaces the member's own goal and hides the picker.
+  backend.tables.nutrition_targets![0]!.water_ml = 2500;
+  await page.reload();
+  await expect(page.getByText(/0\s*\/ 2500\s*ml/)).toBeVisible();
+  await expect(page.getByLabel("Daily water goal")).toHaveCount(0);
+});
+
 test("scanner availability failures have an explicit retry instead of disappearing", async ({
   page,
   context,
