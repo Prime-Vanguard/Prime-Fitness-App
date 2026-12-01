@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { weekMinutes, weekStart } from "./cardio-target";
+import { activeSeconds, weekMinutes, weekStart } from "./cardio-target";
 import type { CardioRecord } from "./model";
 
 const row = (log_date: string, minutes: number, extra: Partial<CardioRecord> = {}) =>
@@ -37,4 +37,16 @@ test("week minutes count this week only, and HIIT counts work time", () => {
     }),
   ];
   expect(weekMinutes(records, "2026-12-09")).toBe(30 + 25 + 10);
+});
+
+test("HIIT counts work time and other cardio counts its full duration", () => {
+  expect(activeSeconds(row("2026-12-07", 20))).toBe(1200);
+  expect(
+    activeSeconds(
+      row("2026-12-07", 20, {
+        activity: "hiit",
+        intervals: { work: 40, rest: 20, rounds: 15, prepare: 10 },
+      }),
+    ),
+  ).toBe(600);
 });

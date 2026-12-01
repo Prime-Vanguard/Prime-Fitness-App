@@ -3,7 +3,7 @@ import { activityDay, addDays, shortDay } from "@/lib/dates";
 import type { Units } from "@/lib/units";
 import { NativeSelect } from "@/components/ui/native-select";
 import type { CardioRecord } from "./model";
-import { CARDIO_TARGETS, weekMinutes } from "./cardio-target";
+import { CARDIO_TARGETS, activeSeconds, weekMinutes } from "./cardio-target";
 
 export function CardioSummary({
   records,
@@ -32,7 +32,7 @@ export function CardioSummary({
     return {
       date,
       minutes:
-        recent.filter((r) => r.log_date === date).reduce((sum, r) => sum + r.duration_seconds, 0) /
+        recent.filter((r) => r.log_date === date).reduce((sum, r) => sum + activeSeconds(r), 0) /
         60,
     };
   });
@@ -60,7 +60,7 @@ export function CardioSummary({
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-sm text-muted-foreground">{l("Last 7 days", "آخر 7 أيام")}</h2>
           <p className="font-semibold tabular-nums">
-            {(recent.reduce((s, r) => s + r.duration_seconds, 0) / 60).toFixed(1)}{" "}
+            {(recent.reduce((s, r) => s + activeSeconds(r), 0) / 60).toFixed(1)}{" "}
             {l("min recorded", "دقيقة مسجلة")}
           </p>
         </div>
@@ -90,7 +90,7 @@ export function CardioSummary({
         {[
           [String(recent.length), l("Sessions", "جلسات")],
           [
-            (recent.reduce((s, r) => s + r.duration_seconds, 0) / 60).toFixed(1),
+            (recent.reduce((s, r) => s + activeSeconds(r), 0) / 60).toFixed(1),
             l("Minutes", "دقائق"),
           ],
           [
@@ -151,13 +151,19 @@ export function CardioSummary({
           )}
         </p>
       )}
-      {target && onTarget && (
+      {target && onTarget ? (
         <WeeklyTarget
           minutes={weekMinutes(records, today)}
           target={target}
           onTarget={onTarget}
           syncing={syncing}
         />
+      ) : (
+        syncing && (
+          <p className="text-xs leading-5 text-muted-foreground">
+            {l("Includes sessions still syncing.", "بيشمل الجلسات اللي لسه بتتزامن.")}
+          </p>
+        )
       )}
     </section>
   );
