@@ -142,10 +142,11 @@ function CardioContent({ userId, progressOnly }: { userId: string; progressOnly:
     <div className="space-y-4 pt-3">
       <p className="text-xs leading-5 text-muted-foreground">
         {l(
-          "Offline: seven cached days plus every unsynced change. Older history needs a connection.",
-          "دون اتصال: سبعة أيام مخزنة وكل التغييرات غير المتزامنة. يحتاج السجل الأقدم إلى اتصال.",
+          "The last 7 days work offline. Older history needs a connection.",
+          "آخر 7 أيام متاحة من غير نت. السجل الأقدم محتاج اتصال.",
         )}{" "}
-        {local.lastSync && new Date(local.lastSync).toLocaleString(l("en-GB", "ar-EG-u-nu-latn"))}
+        {local.lastSync &&
+          `${l("Last synced", "آخر مزامنة")} ${new Date(local.lastSync).toLocaleString(l("en-GB", "ar-EG-u-nu-latn"), { timeZone: "Africa/Cairo", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.`}
       </p>
       <p className="text-xs leading-5 text-muted-foreground">
         {l(
@@ -155,7 +156,8 @@ function CardioContent({ userId, progressOnly }: { userId: string; progressOnly:
       </p>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={() => void action(() => retryCardio(userId))}>
-          {l("Retry cardio sync", "إعادة مزامنة الكارديو")} ({local.queue.length})
+          {l("Retry cardio sync", "إعادة مزامنة الكارديو")}
+          {local.queue.length > 0 && ` (${local.queue.length})`}
         </Button>
         <Button variant="outline" onClick={exportLocal}>
           {l("Export cardio recovery", "تصدير استعادة الكارديو")}

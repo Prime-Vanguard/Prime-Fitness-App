@@ -159,7 +159,7 @@ export function WorkspaceNavigation({
                 <EntryIcon aria-hidden className="size-4 shrink-0" />
                 <NewDot to={to} />
               </span>
-              {to === "/admin/analytics" ? (ar ? "لوحة التحكم" : "Dashboard") : t(key)}
+              {t(key)}
             </Link>
           );
         })}
@@ -231,7 +231,7 @@ export function WorkspaceBottomNavigation({
               <Icon aria-hidden className="size-5" />
               <NewDot to={to} />
             </span>
-            {to === "/admin/analytics" ? l("Dashboard", "لوحة التحكم") : t(key)}
+            {t(key)}
           </Link>
         );
       })}

@@ -223,7 +223,9 @@ function Programs() {
       </ul>
       {!programs.isPending && !programs.error && !rows.length && (
         <p role="status" className="mt-4">
-          {l("No programs match this search.", "لا توجد برامج تطابق البحث.")}
+          {search.q
+            ? l("No programs match this search.", "لا توجد برامج تطابق البحث.")
+            : l("No programs yet. Create one to get started.", "لسه مفيش برامج. اعمل أول برنامج.")}
         </p>
       )}
       {pages > 1 && (

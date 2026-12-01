@@ -289,7 +289,7 @@ export function CoachMemberWorkspace({
                       setPage((value) => value - 1);
                     }}
                   >
-                    {l("Previous workouts", "الجلسات السابقة")}
+                    {l("Newer workouts", "جلسات أحدث")}
                   </Button>
                   <Button
                     variant="outline"

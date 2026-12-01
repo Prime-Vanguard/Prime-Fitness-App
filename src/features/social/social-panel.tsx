@@ -181,13 +181,20 @@ function SocialContent({
       data-stitch-friends
     >
       <h2 className="text-xl font-semibold">
-        {l("Friends & shared challenges", "الأصدقاء والتحديات المشتركة")}
+        {view === "friends"
+          ? l("Friends", "الأصدقاء")
+          : l("Shared challenges", "التحديات المشتركة")}
       </h2>
       <p className="text-sm text-muted-foreground">
-        {l(
-          "Separate from Pods. Wellness notes, measurements, photos and food records are never shared here. Challenge progress is self-reported training, not medical or competitive verification. These challenges do not award XP.",
-          "منفصل عن المجموعات. لا تُشارك هنا ملاحظات العافية أو القياسات أو الصور أو الطعام. تقدم التحديات نشاط مسجل ذاتياً، وليس تحققاً طبياً أو تنافسياً. لا تمنح هذه التحديات XP.",
-        )}
+        {view === "friends"
+          ? l(
+              "Separate from Pods. Wellness notes, measurements, photos and food records are never shared here.",
+              "منفصل عن المجموعات. ملاحظات العافية والقياسات والصور والأكل مش بتتشارك هنا أبداً.",
+            )
+          : l(
+              "Progress is self-reported training, not medical or competitive verification. Challenges don't award XP.",
+              "التقدم تمرين بتسجله بنفسك، مش تحقق طبي أو تنافسي. التحديات مش بتدي XP.",
+            )}
       </p>
       <Button variant="outline" onClick={() => void query.refetch()} disabled={busy}>
         {l("Refresh friends and challenges", "تحديث الأصدقاء والتحديات")}
