@@ -37,15 +37,15 @@ Favorites/recents never silently add an exercise or submit a set.
 
 ## Implementation and data boundaries
 
-| Module                                      | Responsibility                                                                                 |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `src/features/workouts/exercise-picker.tsx` | Browsing, filters, preview, staged selection and feedback.                                     |
-| `exercise-picker-model.ts`                  | Pure catalogue filtering, shortcut ranking and shortlist/page limits.                          |
-| `exercise-picker-store.ts`                  | Device preference transactions and bounded recent-history read/cache.                          |
-| `use-exercise-picker-context.ts`            | Account/project-scoped queries and cross-tab device preference refresh.                        |
-| `src/components/exercise-detail.tsx`        | Existing guidance, media and approved alternatives, extracted without changing their behavior. |
-| `src/components/exercise-discovery.tsx`     | Compatibility exports for existing guidance consumers.                                         |
-| `src/components/workout-session.tsx`        | Existing durable batch insertion, swap authority and modal sizing.                             |
+| Module                                          | Responsibility                                                                                 |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `src/features/workouts/exercise-picker.tsx`     | Browsing, filters, preview, staged selection and feedback.                                     |
+| `exercise-picker-model.ts`                      | Pure catalogue filtering, shortcut ranking and shortlist/page limits.                          |
+| `exercise-picker-store.ts`                      | Device preference transactions and bounded recent-history read/cache.                          |
+| `use-exercise-picker-context.ts`                | Account/project-scoped queries and cross-tab device preference refresh.                        |
+| `src/features/exercises/exercise-detail.tsx`    | Existing guidance, media and approved alternatives, extracted without changing their behavior. |
+| `src/features/exercises/exercise-discovery.tsx` | Compatibility exports for existing guidance consumers.                                         |
+| `src/features/workouts/workout-session.tsx`     | Existing durable batch insertion, swap authority and modal sizing.                             |
 
 Favorites and recent additions live in the existing member IndexedDB `references`
 area under `exercise-picker-v1`, scoped by Supabase project and member. Up to 200

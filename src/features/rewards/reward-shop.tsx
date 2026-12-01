@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import type { useGamification } from "@/hooks/use-gamification";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { numberLocale } from "@/lib/number-locale";
-import type { RedemptionIntent } from "@/lib/redemption-intents";
+import type { RedemptionIntent } from "@/features/rewards/redemption-intents";
 import type { PvActivity } from "./load-pv-activity";
 import { noRewardFilters, statusCls, type RewardFilters } from "./reward-status";
 
@@ -162,10 +162,9 @@ export function RewardShop({
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     <time dateTime={r.created_at}>
-                      {new Date(r.created_at).toLocaleDateString(
-                        locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
-                        { timeZone: "Africa/Cairo" },
-                      )}
+                      {new Date(r.created_at).toLocaleDateString(l("en-GB", "ar-EG-u-nu-latn"), {
+                        timeZone: "Africa/Cairo",
+                      })}
                     </time>
                   </p>
                   {r.review_note && (

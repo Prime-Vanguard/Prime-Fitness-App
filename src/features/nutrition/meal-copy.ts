@@ -5,11 +5,11 @@ import {
   readMemberState,
   queueMemberWrites,
   syncMemberEntries,
-} from "@/lib/member-store";
-import type { MemberState } from "@/lib/member-store";
-import { mealItem, scaleMealItem, type MealItem } from "@/lib/nutrition-tools";
+} from "@/features/offline/member-store";
+import type { MemberState } from "@/features/offline/member-store";
+import { mealItem, scaleMealItem, type MealItem } from "@/features/nutrition/nutrition-tools";
 import { activityDay } from "@/lib/dates";
-import { validActivityDate } from "@/lib/training-search";
+import { validActivityDate } from "@/features/programs/training-search";
 import type { Json } from "@/integrations/supabase/types";
 
 const schema = z.object({

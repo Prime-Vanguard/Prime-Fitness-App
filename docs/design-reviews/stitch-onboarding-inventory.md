@@ -119,7 +119,7 @@ promises were added. Profile fields and consent wording keep the actual contract
 
 This is a source-and-code inventory, not a visual comparison or acceptance. The
 nine Stitch HTML exports were inspected alongside `src/routes/auth.tsx` and
-`src/components/onboarding-workspace.tsx`; no real member data was used.
+`src/features/onboarding/onboarding-workspace.tsx`; no real member data was used.
 
 | Reference               | Current counterpart and scope                                                                                                                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

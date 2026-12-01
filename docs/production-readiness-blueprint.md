@@ -81,17 +81,17 @@ flowchart LR
 
 Browser route guards improve UX; RLS, grants, guarded operations and triggers enforce authority. IndexedDB save acceptance and server reward acceptance are different events. Private media bypasses service-worker caches.
 
-| Subsystem         | Existing owner / files                                                 | Boundary and assessment                                                     |
-| ----------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Routing/runtime   | `src/router.tsx`, `src/start.ts`, `src/server.ts`, `src/routes`        | TanStack Start; Node and static SPA builds both exist                       |
-| Workouts          | `src/features/workouts`, `src/lib/workout-sync.ts`, `workout-store.ts` | Durable local edits, stable IDs and finish reconciliation                   |
-| Nutrition/offline | `src/features/nutrition`, `src/lib/member-store.ts`                    | Revisioned member mutations, device records and canonical units             |
-| Training history  | `src/features/training-import`, `src/lib/personal-backup.ts`           | Import provenance, preview, restore owner/project checks                    |
-| Social/cardio     | `src/features/social`, `src/features/cardio`                           | Feature-gated operations, distinct activity metrics                         |
-| Staff             | Admin/coaching operation modules in `src/lib`; UI in components/routes | Reviewed operations exist, but presentation and workflow coupling persists  |
-| Database          | `supabase/migrations`; generated `src/integrations/supabase/types.ts`  | 40 local migrations, no rewrite proposed                                    |
-| Scanner           | `supabase/functions/food-barcode/index.ts`                             | Explicit getUser, allowance RPC, barcode checks, 10-second upstream timeout |
-| Monitoring        | `src/lib/sentry.ts`, `sentry-scrub.ts`                                 | Existing error hooks; trace privacy and delivery need verification          |
+| Subsystem         | Existing owner / files                                                               | Boundary and assessment                                                     |
+| ----------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Routing/runtime   | `src/router.tsx`, `src/start.ts`, `src/server.ts`, `src/routes`                      | TanStack Start; Node and static SPA builds both exist                       |
+| Workouts          | `src/features/workouts`, `src/features/workouts/workout-sync.ts`, `workout-store.ts` | Durable local edits, stable IDs and finish reconciliation                   |
+| Nutrition/offline | `src/features/nutrition`, `src/features/offline/member-store.ts`                     | Revisioned member mutations, device records and canonical units             |
+| Training history  | `src/features/training-import`, `src/features/offline/personal-backup.ts`            | Import provenance, preview, restore owner/project checks                    |
+| Social/cardio     | `src/features/social`, `src/features/cardio`                                         | Feature-gated operations, distinct activity metrics                         |
+| Staff             | Admin/coaching operation modules in `src/lib`; UI in components/routes               | Reviewed operations exist, but presentation and workflow coupling persists  |
+| Database          | `supabase/migrations`; generated `src/integrations/supabase/types.ts`                | 40 local migrations, no rewrite proposed                                    |
+| Scanner           | `supabase/functions/food-barcode/index.ts`                                           | Explicit getUser, allowance RPC, barcode checks, 10-second upstream timeout |
+| Monitoring        | `src/lib/sentry.ts`, `sentry-scrub.ts`                                               | Existing error hooks; trace privacy and delivery need verification          |
 
 Manifest ranges are not installed versions. Audit logs show Vitest 4.1.12; package manifest requests ^4.1.10. React 19, Vite 8, Tailwind 4, TanStack Query 5, Supabase JS 2 and Zod 4 are present. Nitro is a beta-version dependency: pin/validate the Node runtime path without forcing an unnecessary framework migration. No Lovable dependency or runtime reference was found in the searched source/manifest/config; no Lovable deployment integration is assumed.
 

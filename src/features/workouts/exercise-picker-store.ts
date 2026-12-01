@@ -1,4 +1,4 @@
-import { changeMemberState, readMemberState } from "@/lib/member-store";
+import { changeMemberState, readMemberState } from "@/features/offline/member-store";
 import { supabase } from "@/integrations/supabase/client";
 
 const KEY = "exercise-picker-v1";

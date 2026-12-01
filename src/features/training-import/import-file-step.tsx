@@ -1,7 +1,7 @@
 import { NativeSelect } from "@/components/ui/native-select";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
-import type { ImportOptions } from "@/lib/training-import";
+import type { ImportOptions } from "@/features/training-import/training-import-data";
 export function ImportFileStep({
   options,
   busy,

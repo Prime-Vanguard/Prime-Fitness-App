@@ -1,10 +1,11 @@
-import { offlineHistoryStart } from "@/lib/offline-window";
-import { personalHistoryCoverage } from "@/lib/offline-preparation";
+import { qk } from "@/lib/query-keys";
+import { offlineHistoryStart } from "@/features/offline/offline-window";
+import { personalHistoryCoverage } from "@/features/offline/offline-preparation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useMemberData, beginMemberRead } from "@/hooks/use-member-data";
-import { cacheNutritionWindow } from "@/lib/member-store";
-import { pendingNutritionRows } from "@/lib/nutrition-tools";
+import { cacheNutritionWindow } from "@/features/offline/member-store";
+import { pendingNutritionRows } from "@/features/nutrition/nutrition-tools";
 import { addDays } from "@/lib/dates";
 import { fetchAll } from "@/lib/pagination";
 
@@ -119,7 +120,7 @@ export function useNutritionData(
   const refresh = () =>
     Promise.all([
       qc.invalidateQueries({ queryKey: key }),
-      qc.invalidateQueries({ queryKey: ["today", userId] }),
+      qc.invalidateQueries({ queryKey: qk.today(userId) }),
     ]);
 
   const dayStates: Record<string, { logged: boolean; pending: boolean; cached: boolean }> = {};

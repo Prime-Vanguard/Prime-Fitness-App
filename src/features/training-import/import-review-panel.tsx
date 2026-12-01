@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { activityDay } from "@/lib/dates";
-import type { ImportWorkout } from "@/lib/training-import";
+import type { ImportWorkout } from "@/features/training-import/training-import-data";
 export function ImportReviewPanel({
   workouts,
   dates,

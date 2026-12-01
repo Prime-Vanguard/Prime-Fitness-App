@@ -3,9 +3,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
-import { AdminChangeReview, type AdminReview } from "@/components/admin-change-review";
-import { importReceipt } from "@/lib/import-receipt";
-import { adminDate } from "@/lib/admin-format";
+import { AdminChangeReview, type AdminReview } from "@/features/admin/admin-change-review";
+import { importReceipt } from "@/features/training-import/import-receipt";
+import { adminDate } from "@/features/admin/admin-format";
 export function ImportReceipts({
   userId,
   busy,

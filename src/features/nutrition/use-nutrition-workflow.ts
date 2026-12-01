@@ -1,9 +1,10 @@
+import { qk } from "@/lib/query-keys";
 import type { NutritionEntryModel } from "./contracts";
 import { useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
-import { scaleMealItem, type MealItem } from "@/lib/nutrition-tools";
+import { scaleMealItem, type MealItem } from "@/features/nutrition/nutrition-tools";
 import {
   foodEntry,
   foodEditAllowsMissing,
@@ -14,9 +15,13 @@ import {
   finishFoodDeletion,
   type FoodEntry,
   type FoodUndo,
-} from "@/lib/nutrition-entries";
+} from "@/features/nutrition/nutrition-entries";
 import { supabase } from "@/integrations/supabase/client";
-import { queueMemberWrites, syncMemberEntries, type MemberRecord } from "@/lib/member-store";
+import {
+  queueMemberWrites,
+  syncMemberEntries,
+  type MemberRecord,
+} from "@/features/offline/member-store";
 import { haptic, primeAudio, waterSound } from "@/lib/device-feedback";
 import type { FoodDraft, FoodPick, NutritionSearch } from "./contracts";
 
@@ -118,7 +123,7 @@ export function useNutritionWorkflow({
     try {
       await action();
       void refresh();
-      void qc.invalidateQueries({ queryKey: ["food-lib", userId] });
+      void qc.invalidateQueries({ queryKey: qk.foodLib(userId) });
     } catch (error) {
       setMutationError(
         error instanceof Error
@@ -205,7 +210,7 @@ export function useNutritionWorkflow({
         fat_g: "",
       });
       refresh();
-      qc.invalidateQueries({ queryKey: ["food-lib", userId] });
+      qc.invalidateQueries({ queryKey: qk.foodLib(userId) });
       closeEntry();
     } catch (error) {
       setEntryError(
@@ -261,7 +266,7 @@ export function useNutritionWorkflow({
   function onLogged() {
     closeEntry();
     void refresh();
-    void qc.invalidateQueries({ queryKey: ["food-lib", userId] });
+    void qc.invalidateQueries({ queryKey: qk.foodLib(userId) });
   }
   const updateDraft = (patch: Partial<FoodDraft>) => setF((current) => ({ ...current, ...patch }));
   const finishDeletion = (undo: FoodUndo) => entryAction(() => finishFoodDeletion(userId, undo));

@@ -6,7 +6,7 @@ The subsequent [sync/query traffic follow-up](sync-traffic-2026-11-02.md) comple
 
 ## Changes
 
-`src/components/training-import.tsx` decreased from **823 to 242 lines**. It retains the account-keyed boundary and composes feature modules directly:
+`src/features/training-import/training-import.tsx` decreased from **823 to 242 lines**. It retains the account-keyed boundary and composes feature modules directly:
 
 | Module                    | Responsibility                                                                                                                                         |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |

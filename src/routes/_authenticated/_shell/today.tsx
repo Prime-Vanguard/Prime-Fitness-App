@@ -1,18 +1,17 @@
+import { qk } from "@/lib/query-keys";
 import { useEffect, useRef, useState } from "react";
-import { fetchAll } from "@/lib/pagination";
 import { useShields } from "@/hooks/use-shields";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { StreakShields } from "@/components/streak-shields";
+import { StreakShields } from "@/features/rewards/streak-shields";
 import { useXpRules } from "@/hooks/use-xp-rules";
 import { TodaySessionHero } from "@/features/workouts/today-session-hero";
-import { TrainingSchedule } from "@/components/training-schedule";
+import { TrainingSchedule } from "@/features/programs/training-schedule";
 import { useActivityDay } from "@/hooks/use-activity-day";
 import { CheckCircle2, Crown, Flame, Sparkles } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { useGamification } from "@/hooks/use-gamification";
-import { RankCrest } from "@/components/rank-crest";
+import { RankCrest } from "@/features/rewards/rank-crest";
 import { useI18n } from "@/lib/i18n";
 import { numberLocale } from "@/lib/number-locale";
 import { ForgeBand } from "@/components/forge-band";
@@ -26,17 +25,17 @@ import {
   arabicDays,
   weekStart,
   weeklyQuests,
-} from "@/lib/streaks";
-import { celebrationLevel, useCelebration } from "@/lib/celebrate";
-import { CampaignComplete } from "@/components/campaign-complete";
-import { readDevice, writeDevice } from "@/lib/device-storage";
+} from "@/features/rewards/streaks";
+import { celebrationLevel, useCelebration } from "@/features/rewards/celebrate";
+import { CampaignComplete } from "@/features/rewards/campaign-complete";
+import { readDevice, writeDevice } from "@/features/offline/device-storage";
 import { RollingNumber } from "@/components/rolling-number";
 import { haptic } from "@/lib/device-feedback";
 import { useTrainingFeatures } from "@/hooks/use-training-features";
 import { useMemberData } from "@/hooks/use-member-data";
-import type { ExerciseGuidance } from "@/lib/exercise-guidance";
+import type { ExerciseGuidance } from "@/features/exercises/exercise-guidance";
 import { useWorkoutSummary } from "@/hooks/use-workout-summary";
-import { loadToday } from "@/features/today/load-today";
+import { loadActivityDays, loadToday, loadWeeklyQuests } from "@/features/today/load-today";
 
 export const Route = createFileRoute("/_authenticated/_shell/today")({
   head: () => ({
@@ -110,7 +109,7 @@ function Today() {
     fetchStatus: todayFetch,
     refetch: retryToday,
   } = useQuery({
-    queryKey: ["today", user.id, today, !!features?.offline],
+    queryKey: qk.today(user.id, today, !!features?.offline),
     enabled: !features?.offline || navigator.onLine,
     queryFn: () => loadToday(user.id, today, !!features?.offline),
   });
@@ -125,18 +124,7 @@ function Today() {
   const foodDays = fuelFood.map((f) => String(f.log_date));
   const { data: activity, error: activityError } = useQuery({
     queryKey: ["activity-days", user.id, today, shields?.join(",")],
-    queryFn: async () =>
-      fetchAll(
-        (from, to) =>
-          supabase
-            .from("member_activity_days")
-            .select("activity_date")
-            .eq("member_id", user.id)
-            .lte("activity_date", today)
-            .order("activity_date", { ascending: false })
-            .range(from, to),
-        (r) => r.activity_date ?? "",
-      ),
+    queryFn: () => loadActivityDays(user.id, today),
   });
   const streak = currentStreak(
     (activity ?? []).flatMap((day) => (day.activity_date ? [day.activity_date] : [])),
@@ -159,14 +147,10 @@ function Today() {
   // Server counts of rewarded activity and paid quests. Without them (offline, error)
   // quests fall back to local counts and show no quest reward.
   const { data: questRows } = useQuery({
-    queryKey: ["today", user.id, "quests", ws],
+    queryKey: qk.today(user.id, "quests", ws),
     enabled: navigator.onLine,
     retry: 1,
-    queryFn: async () => {
-      const result = await supabase.rpc("my_weekly_quests");
-      if (result.error) throw result.error;
-      return Array.isArray(result.data) ? result.data : [];
-    },
+    queryFn: loadWeeklyQuests,
   });
   const quests = weeklyQuests(
     {
@@ -203,7 +187,7 @@ function Today() {
     q_body: l("Body check", "قياس الجسم"),
   };
   const { data: rules } = useXpRules();
-  // Before quests pay, show the XP of the activities they count ("3 × 3,500 XP"),
+  // Before quests pay, show the XP of the activities they count ("3,500 XP each"),
   // so it never reads as a separate quest bonus.
   const questXp: Record<string, [number, number]> = {
     q_workouts: [3, rules?.workout_xp ?? 0],
@@ -225,7 +209,7 @@ function Today() {
           {(todayError || activityError)?.message}
           {todayError && (
             <Button variant="outline" onClick={() => void retryToday()}>
-              {locale === "ar" ? "إعادة المحاولة" : "Retry Today"}
+              {l("Retry Today", "إعادة المحاولة")}
             </Button>
           )}
         </p>
@@ -236,13 +220,16 @@ function Today() {
         data-today-briefing
       >
         <p className="text-sm text-muted-foreground">
-          {new Date(`${today}T12:00:00Z`).toLocaleDateString(
-            locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
-            { timeZone: "Africa/Cairo", weekday: "long", month: "short", day: "numeric" },
-          )}
+          {new Date(`${today}T12:00:00Z`).toLocaleDateString(l("en-GB", "ar-EG-u-nu-latn"), {
+            timeZone: "Africa/Cairo",
+            weekday: "long",
+            month: "short",
+            day: "numeric",
+          })}
         </p>
         <h1 className="mt-1 font-display text-[34px] font-extrabold leading-tight">
-          {`${t("welcome")}${locale === "ar" ? "، " : ", "}${me?.profile?.display_name || t("member")}`}
+          {/* First name only, so the greeting stays on one line and quests stay above the fold. */}
+          {`${t("welcome")}${l(", ", "، ")}${me?.profile?.display_name?.trim().split(/\s+/)[0] || t("member")}`}
         </h1>
         {g && (
           <Link
@@ -345,7 +332,18 @@ function Today() {
                   : l(`${streak}-day streak`, `التتابع: ${streak} ${arabicDays(streak)}`)}
             </h2>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">{t("streakHint")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {l(
+              "Train or log food on any day to keep it going.",
+              "تمرّن أو سجّل أكلك في أي يوم عشان يستمر.",
+            )}
+          </p>
+          <details className="mt-1 text-xs text-muted-foreground">
+            <summary className="cursor-pointer py-1 text-foreground">
+              {l("How rest days count", "إزاي أيام الراحة بتتحسب")}
+            </summary>
+            <p className="pb-1">{t("streakHint")}</p>
+          </details>
           <StreakShields
             userId={user.id}
             today={today}
@@ -356,8 +354,8 @@ function Today() {
           <h2 className="font-heading text-base font-bold">{t("weeklyQuests")}</h2>
           <p className="mt-1 text-xs text-muted-foreground">
             {l(
-              "The weekly minimum. Four workouts and daily food logs keep you on the one-year pace to Level 100.",
-              "الحد الأدنى الأسبوعي. أربعة تمارين وتسجيل الطعام يومياً يبقيانك على وتيرة العام للوصول إلى المستوى 100.",
+              "Your weekly minimum. Four workouts and food logged every day reach Level 100 in about a year.",
+              "الحد الأدنى كل أسبوع. أربعة تمارين وتسجيل أكلك كل يوم يوصلوك للمستوى 100 في حوالي سنة.",
             )}
           </p>
           {!data ? (
@@ -398,8 +396,8 @@ function Today() {
                           ) : (
                             rules && (
                               <bdi className="text-xs text-gold">
-                                {(questXp[q.key]?.[0] ?? 1) > 1 && `${questXp[q.key]![0]} × `}
                                 {(questXp[q.key]?.[1] ?? 0).toLocaleString(numberLocale(locale))} XP
+                                {(questXp[q.key]?.[0] ?? 1) > 1 && l(" each", " لكل مرة")}
                               </bdi>
                             )
                           )}
@@ -492,16 +490,17 @@ function Today() {
             )}
             {features?.offline && (
               <p className="text-xs text-muted-foreground">
-                {locale === "ar"
-                  ? "يشمل سجلات الجهاز المعلقة؛ المكافآت بعد المزامنة."
-                  : "Includes pending device entries; rewards follow sync."}
+                {l(
+                  "Includes pending device entries; rewards follow sync.",
+                  "يشمل سجلات الجهاز المعلقة؛ المكافآت بعد المزامنة.",
+                )}
               </p>
             )}
           </div>
           <div
             role="group"
             className="mt-4 flex flex-wrap gap-2"
-            aria-label={locale === "ar" ? "إجراءات اليوم" : "Daily actions"}
+            aria-label={l("Daily actions", "إجراءات اليوم")}
           >
             <Button asChild variant="outline">
               <Link to="/nutrition" search={{ entry: "quick" }}>
@@ -515,7 +514,7 @@ function Today() {
             </Button>
             <Button asChild variant="outline">
               <Link to="/progress" search={{ section: "body" }}>
-                {locale === "ar" ? "قياس الجسم" : "Body check"}
+                {l("Body check", "قياس الجسم")}
               </Link>
             </Button>
           </div>

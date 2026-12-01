@@ -1,21 +1,24 @@
-import { AdminEditorDrawer } from "@/components/admin-editor-drawer";
+import { qk } from "@/lib/query-keys";
+import { AdminEditorDrawer } from "@/features/admin/admin-editor-drawer";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AdminChangeReview, type AdminReview } from "@/components/admin-change-review";
-import { saveMemberChange, type MemberChange } from "@/lib/admin-member-write";
-import { supabase } from "@/integrations/supabase/client";
+import { AdminChangeReview, type AdminReview } from "@/features/admin/admin-change-review";
+import {
+  loadAdminMembers,
+  type MemberChange,
+  saveMemberChange,
+} from "@/features/admin/admin-member-write";
 import type { Database } from "@/integrations/supabase/types";
 import { useMe } from "@/hooks/use-me";
 import { useI18n } from "@/lib/i18n";
 import { PageHeader } from "@/components/page-header";
 import { Input } from "@/components/ui/input";
-import { fetchAll } from "@/lib/pagination";
-import { TrainingRollout } from "@/components/training-rollout";
-import { normalizeExercise } from "@/lib/exercise-guidance";
+import { TrainingRollout } from "@/features/coach/training-rollout";
+import { normalizeExercise } from "@/features/exercises/exercise-guidance";
 
 type Role = Database["public"]["Enums"]["app_role"];
 
@@ -67,41 +70,12 @@ function Page() {
     isPending,
     refetch,
   } = useQuery({
-    queryKey: ["admin-members", user.id],
+    queryKey: qk.adminMembers(user.id),
     enabled: !!me?.isAdmin && !!me.profile?.access_active,
-    queryFn: async () => {
-      const [p, r, c] = await Promise.all([
-        fetchAll(
-          (from, to) =>
-            supabase
-              .from("profiles")
-              .select("id,display_name,email,access_active,created_at")
-              .order("created_at")
-              .order("id")
-              .range(from, to),
-          (row) => row.id,
-        ),
-        fetchAll(
-          (from, to) =>
-            supabase.from("user_roles").select("user_id,role").order("id").range(from, to),
-          (row) => `${row.user_id}:${row.role}`,
-        ),
-        fetchAll(
-          (from, to) =>
-            supabase
-              .from("coach_assignments")
-              .select("id,coach_id,member_id")
-              .eq("active", true)
-              .order("id")
-              .range(from, to),
-          (row) => row.id,
-        ),
-      ]);
-      return { people: p, roles: r, coaching: c };
-    },
+    queryFn: loadAdminMembers,
   });
   const data = error ? undefined : result;
-  const refresh = () => qc.invalidateQueries({ queryKey: ["admin-members"] });
+  const refresh = () => qc.invalidateQueries({ queryKey: qk.adminMembers() });
 
   if (me && (!me.isAdmin || !me.profile?.access_active))
     return <p className="mt-10 text-muted-foreground">{t("notAllowed")}</p>;
@@ -316,17 +290,15 @@ function Page() {
       </nav>
       {error && (
         <div role="alert" className="mt-4 text-sm text-destructive">
-          {locale === "ar"
-            ? "تعذر تحميل قائمة الأعضاء كاملة."
-            : "The complete member list could not be loaded."}
+          {l("The complete member list could not be loaded.", "تعذر تحميل قائمة الأعضاء كاملة.")}
           <button onClick={() => void refetch()} className="ms-2 underline">
-            {locale === "ar" ? "إعادة المحاولة" : "Retry members"}
+            {l("Retry members", "إعادة المحاولة")}
           </button>
         </div>
       )}
       {isPending && (
         <p role="status" className="mt-3 text-sm">
-          {locale === "ar" ? "جارٍ تحميل الأعضاء…" : "Loading members…"}
+          {l("Loading members…", "جارٍ تحميل الأعضاء…")}
         </p>
       )}
       <div
@@ -460,17 +432,20 @@ function Page() {
           onClick={() => setPage(currentPage - 1)}
           className="rounded border p-2 disabled:opacity-50"
         >
-          {locale === "ar" ? "السابق" : "Previous members"}
+          {l("Previous members", "السابق")}
         </button>
         <span>
-          {currentPage + 1} / {pages} · {list.length}
+          {l(
+            `Page ${currentPage + 1} of ${pages} · ${list.length} members`,
+            `صفحة ${currentPage + 1} من ${pages} · ${list.length} عضو`,
+          )}
         </span>
         <button
           disabled={currentPage >= pages - 1}
           onClick={() => setPage(currentPage + 1)}
           className="rounded border p-2 disabled:opacity-50"
         >
-          {locale === "ar" ? "التالي" : "Next members"}
+          {l("Next members", "التالي")}
         </button>
       </div>
       {/* Rollout controls remain available as secondary operations, away from roster tasks. */}

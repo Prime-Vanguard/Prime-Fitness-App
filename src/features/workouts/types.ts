@@ -1,4 +1,4 @@
-import type { Workout } from "@/lib/workout-store";
+import type { Workout } from "@/features/workouts/workout-store";
 /** The view requires these capabilities, independent of a concrete React hook. */
 export type WorkoutSessionController = {
   workout: Workout;

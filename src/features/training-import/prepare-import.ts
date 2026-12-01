@@ -1,4 +1,4 @@
-import type { ImportWorkout } from "@/lib/training-import";
+import type { ImportWorkout } from "@/features/training-import/training-import-data";
 export type ImportExercise = { id: string; logging_mode: string; load_convention: string };
 /** Pure preparation: keeps workout boundaries, stable set IDs and source provenance. */
 export function prepareImportChunks(

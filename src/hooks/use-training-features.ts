@@ -1,6 +1,7 @@
+import { qk } from "@/lib/query-keys";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { readMemberState, changeMemberState } from "@/lib/member-store";
+import { readMemberState, changeMemberState } from "@/features/offline/member-store";
 import type { Json } from "@/integrations/supabase/types";
 export type TrainingFeature =
   | "guidance"
@@ -15,7 +16,7 @@ export type TrainingFeature =
 // Retrieve rollout availability and retain a device copy for supported offline views.
 export function useTrainingFeatures(userId: string) {
   const query = useQuery({
-    queryKey: ["training-features", userId],
+    queryKey: qk.trainingFeatures(userId),
     staleTime: 30000,
     retry: 0,
     networkMode: "always",

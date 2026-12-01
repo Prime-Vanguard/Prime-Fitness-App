@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { emptyWorkout, appendSet } from "@/lib/workout-store";
+import { emptyWorkout, appendSet } from "@/features/workouts/workout-store";
 import { selectExercises } from "./select-exercises";
 
 function fixture() {

@@ -5,13 +5,13 @@ import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ShareCardDialog } from "@/components/share-card-dialog";
 import { fitText, loadImage } from "@/lib/share-canvas";
-import { muscleBodyData } from "@/lib/muscle-body-data";
+import { muscleBodyData } from "@/features/progress/muscle-body-data";
 import { useGamification } from "@/hooks/use-gamification";
-import { rankEmblem } from "@/lib/rank-emblems";
+import { rankEmblem } from "@/features/rewards/rank-emblems";
 import { useI18n } from "@/lib/i18n";
 import type { Units } from "@/lib/units";
-import type { WorkoutCompletion } from "@/lib/workout-completion";
-import { workoutShareContent, type ShareFormat } from "@/lib/workout-share";
+import type { WorkoutCompletion } from "@/features/workouts/workout-completion";
+import { workoutShareContent, type ShareFormat } from "@/features/workouts/workout-share";
 import logo from "@/assets/logo.png";
 
 const GOLD = "#D4AF37",

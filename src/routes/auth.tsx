@@ -3,8 +3,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { appPath } from "@/lib/app-path";
 import { LoaderCircle, Mail, MailCheck, MessageCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { OnboardingShell } from "@/components/onboarding-shell";
-import { RankStaircase } from "@/components/rank-staircase";
+import { OnboardingShell } from "@/features/onboarding/onboarding-shell";
+import { RankStaircase } from "@/features/rewards/rank-staircase";
 import { INVITE_WHATSAPP_URL } from "@/lib/contact";
 import { AuthNotice, PasswordField } from "@/components/auth-fields";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ import {
   reauthenticationMemberId,
   watchOfflineReauthentication,
   withConnectionTimeout,
-} from "@/lib/offline-access";
+} from "@/features/offline/offline-access";
 import {
   authErrorMessage,
   confirmationUrl,
@@ -48,7 +48,7 @@ function AuthPage() {
   const target = safeAuthRedirect(search.redirect);
   const [returningMemberId, setReturningMemberId] = useState(reauthenticationMemberId);
   const navigate = useNavigate();
-  const { locale } = useI18n();
+  const { locale, l } = useI18n();
   const c = authCopy[locale];
   const [mode, setMode] = useState<Mode>(search.mode ?? "signin");
   const [email, setEmail] = useState("");
@@ -230,9 +230,10 @@ function AuthPage() {
     >
       {returningMemberId && mode === "signin" && (
         <p role="status" className="rounded-lg border border-border bg-card p-3 text-sm">
-          {locale === "ar"
-            ? "سجّل الدخول مجددًا بالحساب نفسه لاستئناف العمل المحفوظ على هذا الجهاز."
-            : "Sign in again with the same account to resume work saved on this device."}
+          {l(
+            "Sign in again with the same account to resume work saved on this device.",
+            "سجّل الدخول مجددًا بالحساب نفسه لاستئناف العمل المحفوظ على هذا الجهاز.",
+          )}
         </p>
       )}
       {checking ? (
@@ -251,9 +252,10 @@ function AuthPage() {
                 ? c.inviteHint
                 : mode === "forgot"
                   ? c.forgotHint
-                  : locale === "ar"
-                    ? "أكد بريدك قبل تسجيل الدخول. اطلب رسالة تأكيد جديدة من هنا."
-                    : "Confirm your email before signing in. Request a new confirmation email here."}
+                  : l(
+                      "Confirm your email before signing in. Request a new confirmation email here.",
+                      "أكد بريدك قبل تسجيل الدخول. اطلب رسالة تأكيد جديدة من هنا.",
+                    )}
             </p>
           )}
           {mode === "confirm" && <MailCheck className="mb-4 size-8 text-gold" aria-hidden="true" />}

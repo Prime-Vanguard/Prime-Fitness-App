@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { usePreviousPerformance } from "@/hooks/use-workout-references";
 import { useI18n } from "@/lib/i18n";
-import { appendSet } from "@/lib/workout-store";
+import { appendSet } from "@/features/workouts/workout-store";
 import {
   prescribedReps,
   nextSupersetSlot,
@@ -9,11 +9,11 @@ import {
   parseSetDraft,
   convertDraftUnits,
   type SetDraft,
-} from "@/lib/workout-editor";
+} from "@/features/workouts/workout-editor";
 import { displayWeight, storedWeight, formatMeasure, type Units } from "@/lib/units";
 import { inputNumber } from "@/lib/numeric-input";
 import { haptic, primeAudio } from "@/lib/device-feedback";
-import type { SetDetails } from "@/lib/training-model";
+import type { SetDetails } from "@/features/programs/training-model";
 import type { WorkoutSessionController } from "./types";
 
 const blank: SetDraft = { reps: "", weight: "", rpe: "" };

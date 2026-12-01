@@ -6,7 +6,7 @@ import { z } from "zod";
 import { useI18n } from "@/lib/i18n";
 import { activityDay, addDays } from "@/lib/dates";
 import { inputNumber } from "@/lib/numeric-input";
-import { readMemberState, changeMemberState } from "@/lib/member-store";
+import { readMemberState, changeMemberState } from "@/features/offline/member-store";
 import { useTrainingFeatures } from "@/hooks/use-training-features";
 import type { Json } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";

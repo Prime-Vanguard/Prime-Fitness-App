@@ -1,3 +1,4 @@
+import { qk } from "@/lib/query-keys";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -35,7 +36,7 @@ export function PostToFeed({ userId, sessionId }: { userId: string; sessionId: s
         (v) => v,
       );
       setState("posted");
-      void qc.invalidateQueries({ queryKey: ["workout-feed", userId] });
+      void qc.invalidateQueries({ queryKey: qk.workoutFeed(userId) });
     } catch {
       setState("error");
     }

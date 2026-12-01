@@ -11,9 +11,9 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
-import { SavedMeals } from "@/components/saved-meals";
+import { SavedMeals } from "@/features/nutrition/saved-meals";
 import { useI18n, type TKey } from "@/lib/i18n";
-import type { MealItem } from "@/lib/nutrition-tools";
+import type { MealItem } from "@/features/nutrition/nutrition-tools";
 import { MEALS, type NutritionEntryModel, type FoodPick, type FoodEntryMode } from "./contracts";
 import { useFoodLibrary } from "./use-food-library";
 import { FoodScanner } from "@/features/food-scanning/food-scanner";
@@ -35,7 +35,7 @@ export function NutritionEntrySheet({
   model: NutritionEntryModel;
   onMode: (mode: FoodEntryMode) => void;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, l } = useI18n();
   const [q, setQ] = useState("");
   const { lib, libraryPending, libraryError, retryLibrary } = useFoodLibrary(userId, mode);
   const {
@@ -73,20 +73,18 @@ export function NutritionEntrySheet({
       <SheetContent
         side="bottom"
         className="mx-auto max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl p-4 sm:max-w-2xl"
-        dir={locale === "ar" ? "rtl" : "ltr"}
+        dir={l("ltr", "rtl")}
       >
         <div aria-hidden className="mx-auto mb-4 h-1 w-10 rounded-full bg-border" />
         <SheetHeader className="pe-10">
-          <SheetTitle>
-            {editing ? (locale === "ar" ? "تعديل الطعام" : "Edit food") : t("addFood")}
-          </SheetTitle>
+          <SheetTitle>{editing ? l("Edit food", "تعديل الطعام") : t("addFood")}</SheetTitle>
           <SheetDescription>
             {editing?.record.log_date ?? day} · {t(selectedMeal as TKey)}
           </SheetDescription>
         </SheetHeader>
         <nav
           className="sliding-selection mt-4 grid grid-cols-4 gap-2"
-          aria-label={locale === "ar" ? "اختيار الوجبة" : "Choose meal"}
+          aria-label={l("Choose meal", "اختيار الوجبة")}
         >
           {/* Meal selection remains draft-owned; the moving surface is decorative. */}
           <SelectionIndicator />
@@ -111,15 +109,15 @@ export function NutritionEntrySheet({
         </nav>
         <nav
           className="sliding-selection mt-4 flex gap-2 overflow-x-auto pb-1"
-          aria-label={locale === "ar" ? "طرق إضافة الطعام" : "Food entry methods"}
+          aria-label={l("Food entry methods", "طرق إضافة الطعام")}
         >
           <SelectionIndicator />
           {(
             [
-              ["search", locale === "ar" ? "بحث" : "Search"],
-              ["recent", locale === "ar" ? "الأخيرة" : "Recent"],
-              ["favorites", locale === "ar" ? "المفضلة" : "Favorites"],
-              ["quick", locale === "ar" ? "إضافة سريعة" : "Quick macros"],
+              ["search", l("Search", "بحث")],
+              ["recent", l("Recent", "الأخيرة")],
+              ["favorites", l("Favorites", "المفضلة")],
+              ["quick", l("Quick macros", "إضافة سريعة")],
             ] as const
           )
             .filter(([entry]) => !editing || entry !== "favorites")
@@ -140,10 +138,7 @@ export function NutritionEntrySheet({
             ))}
         </nav>
         {!editing && mode !== "favorites" && mode !== "recent" && !!lib?.recent.length && (
-          <section
-            className="mt-3"
-            aria-label={locale === "ar" ? "أطعمة حديثة سريعة" : "Quick recent foods"}
-          >
+          <section className="mt-3" aria-label={l("Quick recent foods", "أطعمة حديثة سريعة")}>
             <p className="text-xs text-muted-foreground">{t("recentFoods")}</p>
             <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
               {lib.recent.slice(0, 4).map((r, index) => (
@@ -167,30 +162,29 @@ export function NutritionEntrySheet({
             {libraryPending && (
               <p role="status" className="mt-3 text-sm">
                 {navigator.onLine
-                  ? locale === "ar"
-                    ? "جارٍ تحميل مكتبة الطعام…"
-                    : "Loading food library…"
-                  : locale === "ar"
-                    ? "البحث عن الأكل محتاج نت. استخدم الإضافة السريعة أو المفضلة دلوقتي."
-                    : "Food search needs a connection. Use Quick macros or Favorites for now."}
+                  ? l("Loading food library…", "جارٍ تحميل مكتبة الطعام…")
+                  : l(
+                      "Food search needs a connection. Use Quick macros or Favorites for now.",
+                      "البحث عن الأكل محتاج نت. استخدم الإضافة السريعة أو المفضلة دلوقتي.",
+                    )}
               </p>
             )}
             {libraryError && (
               <div role="alert" className="mt-3 text-sm">
-                {locale === "ar" ? "تعذر تحميل مكتبة الطعام." : "Could not load the food library."}
+                {l("Could not load the food library.", "تعذر تحميل مكتبة الطعام.")}
                 <Button variant="outline" onClick={() => void retryLibrary()}>
-                  {locale === "ar" ? "إعادة المحاولة" : "Retry library"}
+                  {l("Retry library", "إعادة المحاولة")}
                 </Button>
               </div>
             )}
             {lib && mode === "search" && ql && !matches.length && (
               <p role="status" className="mt-3 text-sm">
-                {locale === "ar" ? "لا توجد أطعمة مطابقة." : "No matching foods."}
+                {l("No matching foods.", "لا توجد أطعمة مطابقة.")}
               </p>
             )}
             {lib && mode === "recent" && !lib.recent.length && (
               <p className="mt-3 text-sm">
-                {locale === "ar" ? "لا توجد أطعمة حديثة بعد." : "No recent foods yet."}
+                {l("No recent foods yet.", "لا توجد أطعمة حديثة بعد.")}
               </p>
             )}
             <div className="mt-4 rounded-xl bg-card p-4">
@@ -259,9 +253,10 @@ export function NutritionEntrySheet({
         {mode !== "favorites" && (
           <>
             <p className="mt-3 text-xs text-muted-foreground">
-              {locale === "ar"
-                ? "أدخل القيم لحصة واحدة واستخدم المضاعف للكمية التي تناولتها. الاسم اختياري للإضافة السريعة."
-                : "Enter values for one portion and use the multiplier for the amount consumed. A name is optional for quick macros."}
+              {l(
+                "Enter values for one portion and use the multiplier for the amount consumed. A name is optional for quick macros.",
+                "أدخل القيم لحصة واحدة واستخدم المضاعف للكمية التي تناولتها. الاسم اختياري للإضافة السريعة.",
+              )}
             </p>
             <form
               onSubmit={add}
@@ -270,7 +265,7 @@ export function NutritionEntrySheet({
               <fieldset disabled={adding} className="contents">
                 {f.serving && (
                   <p className="col-span-2 text-sm text-muted-foreground">
-                    {locale === "ar" ? "الحصة الأساسية" : "Base portion"}: {f.serving}
+                    {l("Base portion", "الحصة الأساسية")}: {f.serving}
                   </p>
                 )}
                 <PortionControl
@@ -279,9 +274,10 @@ export function NutritionEntrySheet({
                   onChange={(portion) => updateDraft({ portion })}
                 />
                 <p className="col-span-2 text-xs text-muted-foreground">
-                  {locale === "ar"
-                    ? "القيم أدناه لحصة واحدة. تُحفظ الإجماليات حسب الكمية التي تناولتها."
-                    : "Values below describe one portion. Totals are saved for the amount you consumed."}
+                  {l(
+                    "Values below describe one portion. Totals are saved for the amount you consumed.",
+                    "القيم أدناه لحصة واحدة. تُحفظ الإجماليات حسب الكمية التي تناولتها.",
+                  )}
                 </p>
                 {portionTotals && (
                   <p
@@ -289,7 +285,7 @@ export function NutritionEntrySheet({
                     className="col-span-2 rounded-md border border-gold/40 p-3 text-sm"
                   >
                     <span className="block font-semibold">
-                      {locale === "ar" ? "الإجمالي الذي سيُحفظ" : "Total to save"}:
+                      {l("Total to save", "الإجمالي الذي سيُحفظ")}:
                     </span>
                     <span className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
                       <bdi>
@@ -317,9 +313,9 @@ export function NutritionEntrySheet({
                   </p>
                 )}
                 <label className="col-span-2 text-sm min-w-0 max-w-full block">
-                  {locale === "ar" ? "الوجبة" : "Meal"}
+                  {l("Meal", "الوجبة")}
                   <NativeSelect
-                    aria-label={locale === "ar" ? "الوجبة" : "Meal"}
+                    aria-label={l("Meal", "الوجبة")}
                     className="mt-2"
                     value={selectedMeal}
                     onChange={(e) => changeMeal(e.target.value)}
@@ -385,7 +381,7 @@ export function NutritionEntrySheet({
                   disabled={adding}
                   className="col-span-2 min-h-12 w-full font-heading text-base font-bold"
                 >
-                  {editing ? (locale === "ar" ? "حفظ التغييرات" : "Save changes") : t("addFood")}
+                  {editing ? l("Save changes", "حفظ التغييرات") : t("addFood")}
                 </Button>
                 {entryError && (
                   <p role="alert" className="col-span-2 text-sm text-destructive">

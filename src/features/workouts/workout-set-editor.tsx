@@ -3,8 +3,8 @@ import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
-import type { WorkoutSet } from "@/lib/workout-store";
-import { parseSetDraft, stepMeasure, type SetDraft } from "@/lib/workout-editor";
+import type { WorkoutSet } from "@/features/workouts/workout-store";
+import { parseSetDraft, stepMeasure, type SetDraft } from "@/features/workouts/workout-editor";
 import { displayWeight, formatMeasure, weightUnit, type Units } from "@/lib/units";
 export function DraftFields({
   draft,
@@ -33,7 +33,8 @@ export function DraftFields({
   };
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-2 gap-3">
+      {/* One field per row on phones keeps the box wide enough to read beside 48px steppers. */}
+      <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
         {(
           [
             ["weight", weightUnit(units)],
@@ -61,7 +62,7 @@ export function DraftFields({
                 className="h-12 min-w-0 flex-1 px-0.5 text-center text-lg font-semibold tabular-nums"
                 inputMode={key === "reps" ? "numeric" : "decimal"}
                 value={draft[key]}
-                placeholder={ghost?.[key] || undefined}
+                placeholder={ghost?.[key] || "0"}
                 onChange={(e) => onChange({ [key]: e.target.value })}
               />
               <Button
@@ -120,7 +121,7 @@ export function SetEditor({
   onClose: () => void;
   onSave: (value: ReturnType<typeof parseSetDraft>) => Promise<void>;
 }) {
-  const { locale, t } = useI18n();
+  const { locale, t, l } = useI18n();
   const [draft, setDraft] = useState<SetDraft>({
     reps: String(row.duration_seconds ?? row.reps ?? ""),
     weight: row.weight_kg == null ? "" : String(formatMeasure(displayWeight(row.weight_kg, units))),
@@ -138,12 +139,13 @@ export function SetEditor({
       <SheetContent side="bottom" className="rounded-t-2xl p-5">
         <div className="mx-auto max-w-lg space-y-4">
           <SheetTitle>
-            {locale === "ar" ? "تعديل المجموعة" : "Edit set"} {row.set_number}
+            {l("Edit set", "تعديل المجموعة")} {row.set_number}
           </SheetTitle>
           <SheetDescription>
-            {locale === "ar"
-              ? "تحديث المجموعة نفسها مع الاحتفاظ بنوعها وجانبها."
-              : "Update this set while keeping its type and side."}
+            {l(
+              "Update this set while keeping its type and side.",
+              "تحديث المجموعة نفسها مع الاحتفاظ بنوعها وجانبها.",
+            )}
           </SheetDescription>
           <DraftFields
             draft={draft}

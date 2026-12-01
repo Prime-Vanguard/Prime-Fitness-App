@@ -1,21 +1,20 @@
+import { qk } from "@/lib/query-keys";
 import { MemberSections } from "@/components/member-sections";
 import { pageSection } from "@/lib/member-sections";
-import { BackupRestore } from "@/components/backup-restore";
-import { lazy, Suspense } from "react";
+import { BackupRestore } from "@/features/offline/backup-restore";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 const TrainingImport = lazy(() =>
-  import("@/components/training-import").then((m) => ({ default: m.TrainingImport })),
+  import("@/features/training-import/training-import").then((m) => ({ default: m.TrainingImport })),
 );
 import { createFileRoute, useBlocker } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { DeviceSettings } from "@/components/device-settings";
-import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { staffAccess } from "@/features/navigation/workspace";
 import { useMemberData } from "@/hooks/use-member-data";
-import { readMemberState } from "@/lib/member-store";
-import { isTransientConnectionError } from "@/lib/offline-access";
+import { readMemberState } from "@/features/offline/member-store";
+import { isTransientConnectionError } from "@/features/offline/offline-access";
 import {
   changedProfileSettings,
   blockedProfileSettings,
@@ -23,7 +22,7 @@ import {
   profileSettingsStatus,
   queueProfileSettings,
   type ProfileSettings,
-} from "@/lib/offline-profile-settings";
+} from "@/features/offline/offline-profile-settings";
 import { useGamification } from "@/hooks/use-gamification";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { PageHeader } from "@/components/page-header";
@@ -158,27 +157,12 @@ function Profile() {
   const { data: avatarUrl } = useQuery({
     queryKey: ["avatar", avatarPath],
     enabled: section === "account" && !!avatarPath,
-    queryFn: async () =>
-      (await supabase.storage.from("progress-photos").createSignedUrl(avatarPath!, 3600)).data
-        ?.signedUrl ?? null,
+    queryFn: async () => (await signAvatar(avatarPath!)).data?.signedUrl ?? null,
   });
   const { data: stats } = useQuery({
     queryKey: ["profile-stats", user.id],
     enabled: section === "account",
-    queryFn: async () => {
-      const [w, b] = await Promise.all([
-        supabase
-          .from("workout_sessions")
-          .select("id", { count: "exact", head: true })
-          .eq("member_id", user.id)
-          .not("finished_at", "is", null),
-        supabase
-          .from("member_badges")
-          .select("badge_code", { count: "exact", head: true })
-          .eq("member_id", user.id),
-      ]);
-      return { workouts: w.count ?? 0, badges: b.count ?? 0 };
-    },
+    queryFn: () => loadProfileStats(user.id),
   });
 
   async function save() {
@@ -201,12 +185,7 @@ function Profile() {
         if (persistedStatus === "conflict" || persistedStatus === "rejected")
           throw new Error("Pending preferences need review");
         if (navigator.onLine && !persistedStatus) {
-          const response = await supabase
-            .from("profiles")
-            .update(patch)
-            .eq("id", user.id)
-            .select("id")
-            .maybeSingle();
+          const response = await updateProfileSettings(user.id, patch);
           if (!response.error && response.data?.id === user.id) {
             savedOnDevice = false;
           } else if (
@@ -229,7 +208,7 @@ function Profile() {
       localStorage.setItem("pf-rest-seconds", String(rest));
       setLocale(locale);
       setBaseline(signature);
-      qc.invalidateQueries({ queryKey: ["me", user.id] });
+      qc.invalidateQueries({ queryKey: qk.me(user.id) });
       setSaveMessage(savedOnDevice ? "" : t("saved"));
     } catch {
       setSaveError(true);
@@ -245,7 +224,7 @@ function Profile() {
     try {
       await discardBlockedProfileSettings(user.id);
       discardDrafts();
-      await qc.invalidateQueries({ queryKey: ["me", user.id] });
+      await qc.invalidateQueries({ queryKey: qk.me(user.id) });
     } catch {
       setSaveError(true);
       setSaveMessage(ar ? "تعذر حذف التغييرات المعلقة." : "Could not discard pending changes.");
@@ -260,22 +239,8 @@ function Profile() {
     setBusy(true);
     let uploaded = false;
     try {
-      const path = `${user.id}/avatar-${Date.now()}.jpg`;
-      const up = await supabase.storage
-        .from("progress-photos")
-        .upload(path, await compressImage(f), { contentType: "image/jpeg" });
-      if (up.error) throw up.error;
-      const { error } = await supabase
-        .from("profiles")
-        .update({ avatar_url: path })
-        .eq("id", user.id);
-      if (error) {
-        // Don't leave an unreferenced photo in storage.
-        await supabase.storage.from("progress-photos").remove([path]);
-        throw error;
-      }
-      if (avatarPath) await supabase.storage.from("progress-photos").remove([avatarPath]);
-      qc.invalidateQueries({ queryKey: ["me", user.id] });
+      await replaceAvatar(user.id, await compressImage(f), avatarPath);
+      qc.invalidateQueries({ queryKey: qk.me(user.id) });
       toast.success(t("saved"));
       uploaded = true;
     } catch (e) {
@@ -293,7 +258,7 @@ function Profile() {
     if (pw !== pw2)
       return void setPasswordMessage(ar ? "كلمتا المرور غير متطابقتين" : "Passwords don't match");
     setBusy(true);
-    const { error } = await supabase.auth.updateUser({ password: pw });
+    const { error } = await changePassword(pw);
     setBusy(false);
     if (error) return void setPasswordMessage(error.message);
     setPw("");
@@ -446,4 +411,11 @@ function Profile() {
     </>
   );
 }
-import { TrainingPreferencesSummary } from "@/components/training-preferences-summary";
+import { TrainingPreferencesSummary } from "@/features/programs/training-preferences-summary";
+import {
+  changePassword,
+  loadProfileStats,
+  replaceAvatar,
+  signAvatar,
+  updateProfileSettings,
+} from "@/features/profile/profile-data";

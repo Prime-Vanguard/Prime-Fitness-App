@@ -15,7 +15,7 @@ export function NotificationBell({
   userId: string;
   className?: string;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, l } = useI18n();
   const qc = useQueryClient();
   const key = ["notifications", userId];
   const [saveError, setSaveError] = useState("");
@@ -69,9 +69,7 @@ export function NotificationBell({
     } catch {
       setFailedId(id);
       setSaveError(
-        locale === "ar"
-          ? "تعذر حفظ حالة القراءة. أعد المحاولة."
-          : "Could not save read status. Try again.",
+        l("Could not save read status. Try again.", "تعذر حفظ حالة القراءة. أعد المحاولة."),
       );
     } finally {
       setSaving(false);
@@ -97,13 +95,12 @@ export function NotificationBell({
         </p>
         {isPending && (
           <p role="status" className="p-4 text-sm">
-            {locale === "ar" ? "جارٍ تحميل الإشعارات…" : "Loading notifications…"}
+            {l("Loading notifications…", "جارٍ تحميل الإشعارات…")}
           </p>
         )}
         {(error || unreadQuery.error || saveError) && (
           <div role="alert" className="p-4 text-sm">
-            {saveError ||
-              (locale === "ar" ? "تعذر تحميل الإشعارات." : "Could not load notifications.")}
+            {saveError || l("Could not load notifications.", "تعذر تحميل الإشعارات.")}
             <Button
               variant="ghost"
               onClick={() => {
@@ -114,7 +111,7 @@ export function NotificationBell({
                 }
               }}
             >
-              {locale === "ar" ? "إعادة المحاولة" : "Retry"}
+              {l("Retry", "إعادة المحاولة")}
             </Button>
           </div>
         )}
@@ -125,7 +122,7 @@ export function NotificationBell({
             className="mx-2"
             onClick={() => void markRead()}
           >
-            {locale === "ar" ? "تحديد الكل كمقروء" : "Mark all read"}
+            {l("Mark all read", "تحديد الكل كمقروء")}
           </Button>
         )}
         {!isPending && !error && !data?.length ? (
@@ -139,16 +136,13 @@ export function NotificationBell({
                     {locale === "ar" ? n.title_ar || n.title_en : n.title_en}
                   </p>
                   <p className="text-[11px] text-muted-foreground">
-                    {new Date(n.created_at).toLocaleString(
-                      locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
-                      {
-                        timeZone: "Africa/Cairo",
-                        day: "numeric",
-                        month: "short",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      },
-                    )}
+                    {new Date(n.created_at).toLocaleString(l("en-GB", "ar-EG-u-nu-latn"), {
+                      timeZone: "Africa/Cairo",
+                      day: "numeric",
+                      month: "short",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
                   </p>
                 </>
               );
@@ -179,7 +173,7 @@ export function NotificationBell({
           </ul>
         )}
         <nav
-          aria-label={locale === "ar" ? "صفحات الإشعارات" : "Notification pages"}
+          aria-label={l("Notification pages", "صفحات الإشعارات")}
           className="flex items-center justify-between gap-2 border-t p-2"
         >
           <Button
@@ -187,17 +181,17 @@ export function NotificationBell({
             disabled={page === 0 || isPending}
             onClick={() => setPage((p) => p - 1)}
           >
-            {locale === "ar" ? "الأحدث" : "Newer"}
+            {l("Newer", "الأحدث")}
           </Button>
           <span className="text-xs" aria-live="polite">
-            {locale === "ar" ? "صفحة" : "Page"} {page + 1}
+            {l("Page", "صفحة")} {page + 1}
           </span>
           <Button
             variant="ghost"
             disabled={isPending || !!error || (data?.length ?? 0) <= 20}
             onClick={() => setPage((p) => p + 1)}
           >
-            {locale === "ar" ? "الأقدم" : "Older"}
+            {l("Older", "الأقدم")}
           </Button>
         </nav>
       </PopoverContent>

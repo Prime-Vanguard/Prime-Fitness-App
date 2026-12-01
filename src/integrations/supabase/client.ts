@@ -7,7 +7,7 @@ import {
   readOfflineIdentity,
   requireOfflineReauthentication,
   restoreOfflineIdentityAfterFailedSignOut,
-} from "@/lib/offline-access";
+} from "@/features/offline/offline-access";
 
 function isNewSupabaseApiKey(value: string): boolean {
   return value.startsWith("sb_publishable_") || value.startsWith("sb_secret_");

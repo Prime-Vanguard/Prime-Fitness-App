@@ -2,11 +2,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ForgeBand } from "@/components/forge-band";
 import { numberLocale } from "@/lib/number-locale";
 import { RollingNumber } from "@/components/rolling-number";
-import { celebrationLevel } from "@/lib/celebrate";
+import { celebrationLevel } from "@/features/rewards/celebrate";
 import { Wallet } from "lucide-react";
-import { RankCrest } from "@/components/rank-crest";
+import { RankCrest } from "@/features/rewards/rank-crest";
 import { useI18n } from "@/lib/i18n";
-import type { RANKS } from "@/lib/levels";
+import type { RANKS } from "@/features/rewards/levels";
 
 export function RewardSummary({
   data,
@@ -118,7 +118,7 @@ export function RewardSummary({
               {data
                 ? data.next == null
                   ? `${n(data.xp)} XP`
-                  : `${n(data.xp - data.cur)} / ${n(data.next - data.cur)} XP`
+                  : `${n(data.xp - data.cur)} / ${n(data.next - data.cur)} XP${l(" this level", " في المستوى ده")}`
                 : "— XP"}
             </bdi>
             <span>

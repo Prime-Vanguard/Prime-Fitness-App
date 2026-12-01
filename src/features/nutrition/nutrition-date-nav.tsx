@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import { addDays } from "@/lib/dates";
-import { weekStart } from "@/lib/streaks";
+import { weekStart } from "@/features/rewards/streaks";
 
 export function NutritionDateNav({
   day,
@@ -19,15 +19,12 @@ export function NutritionDateNav({
 }) {
   const { locale, t, l } = useI18n();
   const format = (date: string, weekday: "short" | "long") =>
-    new Date(`${date}T12:00:00Z`).toLocaleDateString(
-      locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
-      {
-        timeZone: "Africa/Cairo",
-        weekday,
-        month: "short",
-        day: "numeric",
-      },
-    );
+    new Date(`${date}T12:00:00Z`).toLocaleDateString(l("en-GB", "ar-EG-u-nu-latn"), {
+      timeZone: "Africa/Cairo",
+      weekday,
+      month: "short",
+      day: "numeric",
+    });
   return (
     <section className="mt-4 space-y-3" aria-label={l("Nutrition dates", "تواريخ التغذية")}>
       <div className="flex items-center gap-2 rounded-xl bg-card p-2">
@@ -86,10 +83,11 @@ export function NutritionDateNav({
             data-nutrition-day={date}
           >
             <span>
-              {new Date(`${date}T12:00:00Z`).toLocaleDateString(
-                locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
-                { weekday: "narrow", timeZone: "Africa/Cairo" },
-              )}
+              {new Date(`${date}T12:00:00Z`).toLocaleDateString(l("en-GB", "ar-EG-u-nu-latn"), {
+                // English narrow days repeat (T, T, S, S); Arabic narrow letters are all distinct.
+                weekday: l("short", "narrow") as "short" | "narrow",
+                timeZone: "Africa/Cairo",
+              })}
             </span>
             <span className="mt-1 tabular-nums">{Number(date.slice(-2))}</span>
             <span aria-hidden className="mt-1 text-[10px] leading-3">

@@ -37,7 +37,7 @@ export function RewardRequestSheet({
       <SheetContent
         side={locale === "ar" ? "left" : "right"}
         className="w-full overflow-y-auto sm:max-w-lg"
-        dir={locale === "ar" ? "rtl" : "ltr"}
+        dir={l("ltr", "rtl")}
       >
         <SheetHeader>
           <SheetTitle>{l("Review reward request", "مراجعة طلب المكافأة")}</SheetTitle>

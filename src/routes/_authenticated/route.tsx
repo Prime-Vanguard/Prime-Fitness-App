@@ -10,8 +10,8 @@ import {
   clearReauthentication,
   requireOfflineReauthentication,
   reauthenticationMemberId,
-} from "@/lib/offline-access";
-import { clearQueuedSyncDelay } from "@/lib/queued-sync-retry";
+} from "@/features/offline/offline-access";
+import { clearQueuedSyncDelay } from "@/features/offline/queued-sync-retry";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,

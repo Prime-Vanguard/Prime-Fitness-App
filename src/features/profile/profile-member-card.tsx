@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Camera, ChevronDown } from "lucide-react";
-import { RankCrest } from "@/components/rank-crest";
+import { RankCrest } from "@/features/rewards/rank-crest";
 import { Button } from "@/components/ui/button";
 import type { useGamification } from "@/hooks/use-gamification";
 import type { useMe } from "@/hooks/use-me";

@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { expect, it } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { useMemberData } from "./use-member-data";
-import { changeMemberState, readMemberState } from "@/lib/member-store";
+import { changeMemberState, readMemberState } from "@/features/offline/member-store";
 
 it("never renders the previous member's records when the account changes", async () => {
   const firstMember = crypto.randomUUID();

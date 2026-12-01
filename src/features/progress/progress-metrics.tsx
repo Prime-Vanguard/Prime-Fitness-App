@@ -1,0 +1,55 @@
+import { ChevronDown } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
+
+export function ProgressMetrics({
+  data,
+}: {
+  data: { workouts: number; weekly: number; sets: number } | undefined;
+}) {
+  const { l } = useI18n();
+  return (
+    <>
+      <dl className="surface-card mt-4 grid grid-cols-3 p-4" data-stitch-progress-metrics>
+        {[
+          { label: l("Workouts this week", "تمارين الأسبوع"), value: data?.weekly },
+          { label: l("All workouts", "كل التمارين"), value: data?.workouts },
+          { label: l("Sets logged", "المجموعات المسجلة"), value: data?.sets },
+        ].map(({ label, value }) => (
+          <div
+            key={label}
+            className="flex min-w-0 flex-col border-s border-border px-2 first:border-s-0 sm:px-3 first:ps-0 last:pe-0"
+          >
+            <dt className="mt-1 text-xs text-muted-foreground">{label}</dt>
+            <dd className="order-first font-heading text-lg font-bold tabular-nums sm:text-2xl">
+              {value?.toLocaleString(l("en-GB", "ar-EG-u-nu-latn")) ?? "—"}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {/* Scope notes stay one tap away; these counts are not adherence or volume figures. */}
+      <details className="mt-2 text-xs text-muted-foreground" data-progress-metrics-scope>
+        <summary className="disclosure-trigger flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+          <ChevronDown aria-hidden className="disclosure-chevron size-4 shrink-0" />
+          {l("What these count", "الأرقام دي بتحسب إيه")}
+        </summary>
+        <ul className="list-disc space-y-1 ps-5">
+          <li>
+            {l("This week: since Monday, Cairo time.", "الأسبوع ده: من الاثنين بتوقيت القاهرة.")}
+          </li>
+          <li>
+            {l(
+              "Workouts: completed history, including imports.",
+              "التمارين: السجل المكتمل، بما فيه المستورد.",
+            )}
+          </li>
+          <li>
+            {l(
+              "Sets: each side and each drop counts on its own.",
+              "المجموعات: كل جهة وكل مجموعة تنازلية بتتحسب لوحدها.",
+            )}
+          </li>
+        </ul>
+      </details>
+    </>
+  );
+}

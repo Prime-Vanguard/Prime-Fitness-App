@@ -1,4 +1,4 @@
-import { readRestPreferences } from "./rest-preferences";
+import { readRestPreferences } from "@/features/workouts/rest-preferences";
 export function haptic(kind: "set" | "badge" | "tab" = "set") {
   try {
     if (

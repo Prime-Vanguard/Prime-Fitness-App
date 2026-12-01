@@ -1,9 +1,10 @@
+import { qk } from "@/lib/query-keys";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMe } from "@/hooks/use-me";
 import { useI18n } from "@/lib/i18n";
-import { normalizeExercise } from "@/lib/exercise-guidance";
+import { normalizeExercise } from "@/features/exercises/exercise-guidance";
 import {
   programInput,
   createProgram,
@@ -11,14 +12,14 @@ import {
   loadEditorExercises,
   programSearch,
   type Program,
-} from "@/lib/admin-programs";
-import { ProgramBuilder } from "@/components/program-builder";
-import { AdminEditorDrawer, AdminDraftWarning } from "@/components/admin-editor-drawer";
-import { AdminChangeReview, type AdminReview } from "@/components/admin-change-review";
+} from "@/features/admin/admin-programs";
+import { ProgramBuilder } from "@/features/coach/program-builder";
+import { AdminEditorDrawer, AdminDraftWarning } from "@/features/admin/admin-editor-drawer";
+import { AdminChangeReview, type AdminReview } from "@/features/admin/admin-change-review";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { StaffSummary } from "@/components/staff-summary";
+import { StaffSummary } from "@/features/coach/staff-summary";
 
 export const Route = createFileRoute("/_authenticated/_shell/admin/programs")({
   validateSearch: programSearch,
@@ -74,13 +75,13 @@ function Programs() {
     [],
   );
   const programs = useQuery({
-      queryKey: ["admin-programs", user.id],
+      queryKey: qk.adminPrograms(user.id),
       enabled: allowed,
       retry: false,
       queryFn: ({ signal }) => loadPrograms(signal),
     }),
     exercises = useQuery({
-      queryKey: ["program-editor-exercises", user.id],
+      queryKey: qk.programEditorExercises(user.id),
       enabled: allowed && !!search.program,
       retry: false,
       queryFn: ({ signal }) => loadEditorExercises(signal),
@@ -119,11 +120,11 @@ function Programs() {
         ),
         save: async () => {
           const row = await createProgram(user.id, request, () => setPending(request));
-          qc.setQueryData<Program[]>(["admin-programs", user.id], (old) => [
+          qc.setQueryData<Program[]>(qk.adminPrograms(user.id), (old) => [
             row,
             ...(old ?? []).filter((p) => p.id !== row.id),
           ]);
-          void qc.invalidateQueries({ queryKey: ["admin-programs", user.id] });
+          void qc.invalidateQueries({ queryKey: qk.adminPrograms(user.id) });
           setPending(null);
           setDraft({ id: crypto.randomUUID(), name: "", description: "", weeks: "4" });
           setOpen(false);

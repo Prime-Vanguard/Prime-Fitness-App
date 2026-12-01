@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { pageSection } from "@/lib/member-sections";
-import { CoachMemberWorkspace, type CoachSection } from "@/components/coach-member-workspace";
+import { CoachMemberWorkspace, type CoachSection } from "@/features/coach/coach-member-workspace";
 export const Route = createFileRoute("/_authenticated/_shell/members_/$memberId")({
   head: () => ({
     meta: [

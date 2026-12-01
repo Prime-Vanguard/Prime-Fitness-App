@@ -1,5 +1,5 @@
-import { normalizeExercise, type ExerciseGuidance } from "@/lib/exercise-guidance";
-import { sourceFromGuidance } from "@/lib/exercise-reference";
+import { normalizeExercise, type ExerciseGuidance } from "@/features/exercises/exercise-guidance";
+import { sourceFromGuidance } from "@/features/exercises/exercise-reference";
 
 // Stable provenance IDs reviewed against the bundled reference catalogue.
 const referenceIds = new Set([

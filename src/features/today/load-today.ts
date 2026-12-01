@@ -1,9 +1,9 @@
 import { supabase } from "@/integrations/supabase/client";
 import { beginMemberRead } from "@/hooks/use-member-data";
-import { cacheNutritionWindow } from "@/lib/member-store";
-import { offlineHistoryStart } from "@/lib/offline-window";
+import { cacheNutritionWindow } from "@/features/offline/member-store";
+import { offlineHistoryStart } from "@/features/offline/offline-window";
 import { fetchAll } from "@/lib/pagination";
-import { weekStart } from "@/lib/streaks";
+import { weekStart } from "@/features/rewards/streaks";
 
 /** Today's week of workouts, the nutrition window, targets and open items, in one read. */
 export async function loadToday(userId: string, today: string, offline: boolean) {
@@ -89,4 +89,26 @@ export async function loadToday(userId: string, today: string, offline: boolean)
     pending: claims.count ?? 0,
     open: open.data,
   };
+}
+
+/** Days with rewarded activity up to today, newest first, for the streak. */
+export function loadActivityDays(userId: string, today: string) {
+  return fetchAll(
+    (from, to) =>
+      supabase
+        .from("member_activity_days")
+        .select("activity_date")
+        .eq("member_id", userId)
+        .lte("activity_date", today)
+        .order("activity_date", { ascending: false })
+        .range(from, to),
+    (r) => r.activity_date ?? "",
+  );
+}
+
+/** This week's server-counted quest progress and paid rewards. */
+export async function loadWeeklyQuests() {
+  const result = await supabase.rpc("my_weekly_quests");
+  if (result.error) throw result.error;
+  return Array.isArray(result.data) ? result.data : [];
 }

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AdminShopWorkspace } from "@/components/admin-shop-workspace";
-import { shopSearch } from "@/lib/admin-shop";
+import { AdminShopWorkspace } from "@/features/admin/admin-shop-workspace";
+import { shopSearch } from "@/features/admin/admin-shop";
 
 export const Route = createFileRoute("/_authenticated/_shell/admin/shop")({
   validateSearch: shopSearch,

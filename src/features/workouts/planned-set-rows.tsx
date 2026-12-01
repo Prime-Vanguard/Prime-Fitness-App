@@ -11,9 +11,9 @@ import {
   togglePlannedHold,
   type PlannedRow,
   type SetDraft,
-} from "@/lib/workout-editor";
+} from "@/features/workouts/workout-editor";
 import { displayWeight, formatMeasure, weightUnit, type Units } from "@/lib/units";
-import type { PreviousPerformance } from "@/lib/workout-references";
+import type { PreviousPerformance } from "@/features/workouts/workout-references";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -48,7 +48,7 @@ export function PlannedSetRows({
   const { workout: w, change } = controller;
   const key = slotDraftKey(exercise, slot),
     rows = w.editor?.plannedRows?.[key];
-  const { locale } = useI18n();
+  const { locale, l } = useI18n();
   const [error, setError] = useState("");
   const [showEffort, setShowEffort] = useState(false);
   const prepare = () => {
@@ -63,42 +63,38 @@ export function PlannedSetRows({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, key, rows === undefined]);
   return (
-    <section
-      aria-label={locale === "ar" ? "المجموعات المخططة" : "Planned working sets"}
-      className="space-y-2"
-    >
+    <section aria-label={l("Planned working sets", "المجموعات المخططة")} className="space-y-2">
       {!!rows?.length && (
         <div
           aria-hidden
           className="grid grid-cols-[24px_40px_minmax(0,1fr)_minmax(0,1fr)_48px] items-center gap-2 px-2 text-center text-xs text-muted-foreground"
         >
-          <span>{locale === "ar" ? "مجموعة" : "Set"}</span>
-          <span>{locale === "ar" ? "السابق" : "Prev"}</span>
+          <span>{l("Set", "مجموعة")}</span>
+          <span>{l("Prev", "السابق")}</span>
           <span>{weightUnit(units)}</span>
-          <span>
-            {timed ? (locale === "ar" ? "ثوانٍ" : "Secs") : locale === "ar" ? "تكرار" : "Reps"}
-          </span>
-          <span>{locale === "ar" ? "الحالة" : "Status"}</span>
+          <span>{timed ? l("Secs", "ثوانٍ") : l("Reps", "تكرار")}</span>
+          <span>{l("Status", "الحالة")}</span>
         </div>
       )}
       {rows === undefined && (
         <p role="status" className="text-sm">
-          {locale === "ar" ? "جارٍ تجهيز الصفوف…" : "Preparing planned sets…"}
+          {l("Preparing planned sets…", "جارٍ تجهيز الصفوف…")}
         </p>
       )}
       {error && (
         <div role="alert" className="text-sm text-destructive">
           {error}
           <Button variant="outline" onClick={prepare}>
-            {locale === "ar" ? "إعادة المحاولة" : "Retry preparation"}
+            {l("Retry preparation", "إعادة المحاولة")}
           </Button>
         </div>
       )}
       {rows?.length === 0 && (
         <p role="status" className="text-sm text-success">
-          {locale === "ar"
-            ? "اكتملت الصفوف المخططة. يمكنك إضافة مجموعة أخرى من الخيارات المتقدمة."
-            : "Planned rows completed. You can add another set using the advanced editor."}
+          {l(
+            "Planned rows completed. You can add another set using the advanced editor.",
+            "اكتملت الصفوف المخططة. يمكنك إضافة مجموعة أخرى من الخيارات المتقدمة.",
+          )}
         </p>
       )}
       {rows?.map((row, index) => (
@@ -137,7 +133,7 @@ export function PlannedSetRows({
           aria-expanded={showEffort}
           onClick={() => setShowEffort(!showEffort)}
         >
-          {locale === "ar" ? "تقييم الجهد (RPE)" : "Effort ratings (RPE)"}
+          {l("Effort ratings (RPE)", "تقييم الجهد (RPE)")}
         </Button>
       )}
     </section>
@@ -170,7 +166,7 @@ function PlannedRowInputs({
   current: boolean;
   showEffort: boolean;
 }) {
-  const { locale, t } = useI18n();
+  const { locale, t, l } = useI18n();
   const [draft, setDraft] = useState(() => {
     try {
       return convertDraftUnits(row.draft, units);
@@ -255,11 +251,10 @@ function PlannedRowInputs({
             ) : (
               <span
                 className="text-center text-xs text-muted-foreground"
-                aria-label={
-                  locale === "ar"
-                    ? "لا يتوفر سجل مطابق لهذه المجموعة"
-                    : "No matching history for this set"
-                }
+                aria-label={l(
+                  "No matching history for this set",
+                  "لا يتوفر سجل مطابق لهذه المجموعة",
+                )}
               >
                 —
               </span>
@@ -268,7 +263,7 @@ function PlannedRowInputs({
           {(
             [
               ["weight", weightUnit(units)],
-              ["reps", timed ? (locale === "ar" ? "ثوانٍ" : "Seconds") : t("reps")],
+              ["reps", timed ? l("Seconds", "ثوانٍ") : t("reps")],
             ] as const
           ).map(([key, text]) => (
             <label className="min-w-0" key={key}>
@@ -293,7 +288,7 @@ function PlannedRowInputs({
             type="submit"
             variant="outline"
             className={`h-12 w-12 border-transparent bg-background px-0 ${current ? "text-gold" : "text-muted-foreground"}`}
-            aria-label={locale === "ar" ? "إكمال هذه المجموعة" : "Complete this set"}
+            aria-label={l("Complete this set", "إكمال هذه المجموعة")}
             disabled={disabled || completing || !!holdStartedAt || otherHold}
           >
             <Check aria-hidden="true" />
@@ -302,7 +297,7 @@ function PlannedRowInputs({
         {/* The row is removed only after persistence; never announce success while saving. */}
         {completing && (
           <p role="status" className="mt-2 text-xs text-muted-foreground">
-            {locale === "ar" ? "جارٍ حفظ المجموعة على الجهاز…" : "Saving set on this device…"}
+            {l("Saving set on this device…", "جارٍ حفظ المجموعة على الجهاز…")}
           </p>
         )}
         <label
@@ -348,10 +343,8 @@ function PlannedRowInputs({
             }}
           >
             {holdStartedAt
-              ? `${locale === "ar" ? "إنهاء الثبات" : "Stop hold"} · ${formatDuration((now - holdStartedAt) / 1000)}`
-              : locale === "ar"
-                ? "بدء الثبات"
-                : "Start hold"}
+              ? `${l("Stop hold", "إنهاء الثبات")} · ${formatDuration((now - holdStartedAt) / 1000)}`
+              : l("Start hold", "بدء الثبات")}
           </Button>
         )}
       </fieldset>

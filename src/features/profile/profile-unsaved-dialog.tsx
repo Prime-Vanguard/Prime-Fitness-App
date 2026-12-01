@@ -30,7 +30,7 @@ export function ProfileUnsavedDialog({
         if (!next) onKeepEditing();
       }}
     >
-      <AlertDialogContent dir={locale === "ar" ? "rtl" : "ltr"}>
+      <AlertDialogContent dir={l("ltr", "rtl")}>
         <AlertDialogHeader>
           <AlertDialogTitle>{l("Unsaved changes", "تغييرات غير محفوظة")}</AlertDialogTitle>
           <AlertDialogDescription>

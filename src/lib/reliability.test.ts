@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { fetchAll } from "./pagination";
-import { personalRecords } from "./records";
-import { currentStreak, weekStart } from "./streaks";
+import { personalRecords } from "@/features/progress/records";
+import { currentStreak, weekStart } from "@/features/rewards/streaks";
 import { displayLength, displayWeight, storedLength, storedWeight } from "./units";
-import { plateLoad, warmupSets } from "./training-tools";
+import { plateLoad, warmupSets } from "@/features/programs/training-tools-data";
 
 describe("complete history and display units", () => {
   it("includes the newest PR beyond 1000 rows even with a smaller server cap", async () => {

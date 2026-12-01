@@ -2,9 +2,9 @@ import { useI18n } from "@/lib/i18n";
 import { formatDuration } from "@/lib/duration";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
-import { workingCount, workoutSlots } from "@/lib/workout-editor";
-import type { WorkoutSet } from "@/lib/workout-store";
-import { setMetrics } from "@/lib/training-model";
+import { workingCount, workoutSlots } from "@/features/workouts/workout-editor";
+import type { WorkoutSet } from "@/features/workouts/workout-store";
+import { setMetrics } from "@/features/programs/training-model";
 import { displayWeight, formatMeasure, weightUnit, type Units } from "@/lib/units";
 import { Timer, Dumbbell, Weight, ListChecks } from "lucide-react";
 export function WorkoutReview({
@@ -69,7 +69,7 @@ export function WorkoutReview({
     >
       <SheetContent
         side="bottom"
-        dir={locale === "ar" ? "rtl" : "ltr"}
+        dir={l("ltr", "rtl")}
         className="flex max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl p-0"
         aria-busy={busy}
       >

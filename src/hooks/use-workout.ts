@@ -7,12 +7,12 @@ import {
   readLegacyWorkout,
   watchWorkout,
   type Workout,
-} from "@/lib/workout-store";
-import { syncWorkout } from "@/lib/workout-sync";
-import { clearQueuedSyncDelay } from "@/lib/queued-sync-access";
-import { mergeExerciseSnapshots, type PlanItem } from "@/lib/training-tools";
+} from "@/features/workouts/workout-store";
+import { syncWorkout } from "@/features/workouts/workout-sync";
+import { clearQueuedSyncDelay } from "@/features/offline/queued-sync-access";
+import { mergeExerciseSnapshots, type PlanItem } from "@/features/programs/training-tools-data";
 import { fetchAll } from "@/lib/pagination";
-import { parseVersionItems } from "@/lib/program-versions";
+import { parseVersionItems } from "@/features/coach/program-versions";
 
 /** A new session draft over `w`; apply it inside changeWorkout. */
 export function startDraft(

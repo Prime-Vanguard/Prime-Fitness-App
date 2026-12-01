@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Dumbbell, Flame, MessageCircle, Salad, Trophy } from "lucide-react";
 import { BrandLockup } from "@/components/brand-lockup";
-import { RankStaircase } from "@/components/rank-staircase";
+import { RankStaircase } from "@/features/rewards/rank-staircase";
 import { INVITE_WHATSAPP_URL } from "@/lib/contact";
 import { useI18n } from "@/lib/i18n";
 
@@ -97,7 +97,7 @@ const copy = {
 
 // Public entry point; membership and authorization are handled by the sign-in flow.
 function Index() {
-  const { locale, setLocale } = useI18n();
+  const { locale, setLocale, l } = useI18n();
   const c = copy[locale];
   const ask = INVITE_WHATSAPP_URL && (
     <a
@@ -111,16 +111,16 @@ function Index() {
     </a>
   );
   return (
-    <div dir={locale === "ar" ? "rtl" : "ltr"} className="public-glow min-h-dvh">
+    <div dir={l("ltr", "rtl")} className="public-glow min-h-dvh">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <BrandLockup />
         <button
           type="button"
           onClick={() => setLocale(locale === "ar" ? "en" : "ar")}
-          lang={locale === "ar" ? "en" : "ar"}
+          lang={l("ar", "en")}
           className="min-h-11 rounded-lg px-3 text-sm text-muted-foreground hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
         >
-          {locale === "ar" ? "English" : "العربية"}
+          {l("العربية", "English")}
         </button>
       </header>
       <main>

@@ -1,5 +1,5 @@
-import type { Workout } from "@/lib/workout-store";
-import type { ExerciseGuidance } from "@/lib/exercise-guidance";
+import type { Workout } from "@/features/workouts/workout-store";
+import type { ExerciseGuidance } from "@/features/exercises/exercise-guidance";
 
 /** Applies one picker confirmation. Call only inside the existing local transaction. */
 export function selectExercises(

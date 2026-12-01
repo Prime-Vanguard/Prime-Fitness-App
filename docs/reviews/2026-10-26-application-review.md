@@ -76,7 +76,7 @@ Acceptance: A → B → A works; failure preserves the previous active assignmen
 
 **Reproduced.** Members can read their historical set but cannot read its exercise after an admin sets `active=false`. Progress loads names separately through the exercise RLS policy, so the record label becomes blank; muscle-volume calculation treats the set as unmapped. Frozen program snapshots preserve some training metadata, but do not fix the separate history queries.
 
-Evidence: exercise SELECT policy at `supabase/migrations/20261023203225_d5498fa5-c765-4b80-8bee-a636abc1f1b8.sql:17`; `src/routes/_authenticated/_shell/progress.tsx` exercise lookup/name fallback; `src/lib/muscle-volume.ts`.
+Evidence: exercise SELECT policy at `supabase/migrations/20261023203225_d5498fa5-c765-4b80-8bee-a636abc1f1b8.sql:17`; `src/routes/_authenticated/_shell/progress.tsx` exercise lookup/name fallback; `src/features/progress/muscle-volume.ts`.
 
 Fix: allow read access to archived exercise metadata when referenced by the caller's own or legitimately managed history/assigned program, or persist immutable exercise metadata with historical records. Keep archived exercises out of the new-exercise picker.
 
@@ -92,7 +92,7 @@ Fix: matching client/server validation for finite numeric values, nonnegative ma
 
 **Code-confirmed; storage failure was not injected into live photos.** Metadata is deleted first. The subsequent Storage `remove()` result is ignored, and the list is refreshed regardless. If that request fails, the photo vanishes from the gallery but its object remains, with no in-app retry reference. Existing authorized storage access can still retrieve it. Similar ignored cleanup errors exist in the upload rollback path.
 
-Evidence: `src/components/progress-photos.tsx:74`; upload cleanup at line 68; storage read authorization in `20261023213758_a35d3fae-ddb7-4f35-b2f9-c346f321cc78.sql`.
+Evidence: `src/features/progress/progress-photos.tsx:74`; upload cleanup at line 68; storage read authorization in `20261023213758_a35d3fae-ddb7-4f35-b2f9-c346f321cc78.sql`.
 
 Fix: use a deletion state with retained object path and retryable cleanup. Surface failures, and only report completed deletion after storage deletion is confirmed. A server cleanup job can reconcile pending deletions and orphaned objects. Handle signed-URL/cache expiry explicitly; do not promise immediate revocation without testing it.
 
@@ -116,7 +116,7 @@ Fix: database aggregates or suitable RLS-aware summary views for totals; explici
 
 **Code-confirmed.** `dailyBest()` groups sets with `created_at.slice(0,10)`. For example, `2026-10-25T22:30:00Z` falls on 26 October in Cairo but is plotted under 25 October. Other pages use device-local dates, while reward eligibility explicitly uses Cairo time.
 
-Evidence: `src/lib/records.ts:28`; nutrition/photo date construction in their components.
+Evidence: `src/features/progress/records.ts:28`; nutrition/photo date construction in their components.
 
 Fix: one documented date policy and shared date helpers for daily charts, logs and rewards. Use explicit time zones and test midnight, travel and Cairo daylight-saving transitions. Recompute the current day when the app stays open across midnight.
 
@@ -124,7 +124,7 @@ Fix: one documented date policy and shared date helpers for daily charts, logs a
 
 **Code-confirmed.** The gallery fetches only the latest 30 photos and passes that same list to comparison. There is no older-history paging. Three poses each week can push the first month out of the available list before the end of month three. Query failures also fall through to the same empty-gallery presentation.
 
-Evidence: `src/components/progress-photos.tsx:37` and its `PhotoComparison` input.
+Evidence: `src/features/progress/progress-photos.tsx:37` and its `PhotoComparison` input.
 
 Fix: paginated/date-filtered history and separate comparison-photo selection; persistent query error/retry state. Fetch signed URLs only for the selected page/photos and renew them when required.
 
@@ -132,7 +132,7 @@ Fix: paginated/date-filtered history and separate comparison-photo selection; pe
 
 **Code-confirmed with live bucket configuration.** Progress uploads accept any `image/*` MIME and upload the original file. The live private bucket has a 10 MiB limit but `allowed_mime_types=null`. The backup exporter only accepts JPEG, PNG and WebP and rejects the whole backup when any downloaded object's MIME is outside that enum. An accepted GIF/HEIC/SVG photo can therefore prevent complete export. A raw unsupported image may also fail to render on some browsers.
 
-Evidence: `src/components/progress-photos.tsx:51`; MIME parsing in `src/lib/personal-backup.ts` inside `createPersonalBackup()`. Avatar uploads already normalize through a canvas; progress uploads do not.
+Evidence: `src/features/progress/progress-photos.tsx:51`; MIME parsing in `src/features/offline/personal-backup.ts` inside `createPersonalBackup()`. Avatar uploads already normalize through a canvas; progress uploads do not.
 
 Fix: select supported formats, normalize progress images before upload, and align client validation, bucket restrictions, restore validation and backup export. Strip unnecessary image metadata during normalization. Handle already-stored formats with explicit conversion or a complete export path; never silently omit them. Supabase supports [bucket MIME and size restrictions](https://supabase.com/docs/guides/storage/buckets/creating-buckets).
 

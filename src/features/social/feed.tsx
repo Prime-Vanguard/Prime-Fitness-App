@@ -1,3 +1,4 @@
+import { qk } from "@/lib/query-keys";
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
@@ -13,8 +14,8 @@ import { friendlyDay } from "@/lib/dates";
 import { useI18n } from "@/lib/i18n";
 import { useOnline } from "@/hooks/use-online";
 import { displayWeight, formatMeasure, weightUnit } from "@/lib/units";
-import { changeWorkout, readWorkout } from "@/lib/workout-store";
-import { syncWorkout } from "@/lib/workout-sync";
+import { changeWorkout, readWorkout } from "@/features/workouts/workout-store";
+import { syncWorkout } from "@/features/workouts/workout-sync";
 import {
   feedPage,
   postActivityDate,
@@ -61,7 +62,7 @@ function FeedContent({ userId, preview }: { userId: string; preview: boolean }) 
   // Reactions update the cached post in place; the server count stays authoritative on refetch.
   const patch = (id: string, change: (post: FeedPost) => FeedPost | null) =>
     qc.setQueriesData<InfiniteData<FeedPage>>(
-      { queryKey: ["workout-feed", userId] },
+      { queryKey: qk.workoutFeed(userId) },
       (data) =>
         data && {
           ...data,
@@ -113,7 +114,7 @@ function FeedContent({ userId, preview }: { userId: string; preview: boolean }) 
             onChange={(e) => {
               const on = e.target.checked;
               qc.setQueriesData<InfiniteData<FeedPage>>(
-                { queryKey: ["workout-feed", userId] },
+                { queryKey: qk.workoutFeed(userId) },
                 (data) =>
                   data && {
                     ...data,
@@ -123,7 +124,7 @@ function FeedContent({ userId, preview }: { userId: string; preview: boolean }) 
               void call("auto_share", { on })
                 .catch(() => toast.error(l("Could not save. Try again.", "تعذر الحفظ. حاول تاني.")))
                 // Refetch either way so a failed save shows the server's value again.
-                .finally(() => qc.invalidateQueries({ queryKey: ["workout-feed", userId] }));
+                .finally(() => qc.invalidateQueries({ queryKey: qk.workoutFeed(userId) }));
             }}
           />
           {l(

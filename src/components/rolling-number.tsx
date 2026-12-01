@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { celebrationMoves } from "@/lib/celebrate";
+import { celebrationMoves } from "@/features/rewards/celebrate";
 
 /**
  * Shows `value`, rolling to each new value over 300ms. The first second after mount

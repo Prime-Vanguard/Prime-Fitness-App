@@ -8,7 +8,7 @@ import {
   type MemberRecord,
   cacheMemberRecords,
   beginMemberRead,
-} from "@/lib/member-store";
+} from "@/features/offline/member-store";
 // Observe device data without pruning explicitly downloaded history or pending work.
 export function useMemberData(userId: string) {
   const [snapshot, setSnapshot] = useState(() => ({

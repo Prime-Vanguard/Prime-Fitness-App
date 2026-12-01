@@ -1,3 +1,4 @@
+import { qk } from "@/lib/query-keys";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Trophy } from "lucide-react";
 import { toast } from "sonner";
@@ -9,7 +10,7 @@ import { useMe } from "@/hooks/use-me";
 import { useSinceLastVisit } from "@/hooks/use-since-last-visit";
 import { useI18n } from "@/lib/i18n";
 import { numberLocale } from "@/lib/number-locale";
-import { weekStart } from "@/lib/streaks";
+import { weekStart } from "@/features/rewards/streaks";
 
 /** Weekly leaderboard with the opt-in switch and places moved since the last visit. */
 export function LeaderboardPanel({ userId, active }: { userId: string; active: boolean }) {
@@ -25,7 +26,7 @@ export function LeaderboardPanel({ userId, active }: { userId: string; active: b
     error: boardError,
     refetch: retryBoard,
   } = useQuery({
-    queryKey: ["leaderboard", ws, optedIn],
+    queryKey: qk.leaderboard(ws, optedIn),
     enabled: active,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -79,8 +80,8 @@ export function LeaderboardPanel({ userId, active }: { userId: string; active: b
           "تعذر تغيير إعداد لوحة الصدارة. تحقق من الاتصال وحاول مرة أخرى.",
         ),
       );
-    qc.invalidateQueries({ queryKey: ["me", userId] });
-    qc.invalidateQueries({ queryKey: ["leaderboard"] });
+    qc.invalidateQueries({ queryKey: qk.me(userId) });
+    qc.invalidateQueries({ queryKey: qk.leaderboard() });
   }
   const listed: {
     member_id: string;

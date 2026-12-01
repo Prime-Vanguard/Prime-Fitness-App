@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { ImportedSet, ImportWorkout } from "@/lib/training-import";
+import type { ImportedSet, ImportWorkout } from "@/features/training-import/training-import-data";
 import { prepareImportChunks } from "./prepare-import";
 
 const catalogue = [{ id: "bench", logging_mode: "weighted_reps", load_convention: "per_hand" }];

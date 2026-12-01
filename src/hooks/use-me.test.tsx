@@ -5,10 +5,10 @@ import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: vi.fn() } }));
 import { supabase } from "@/integrations/supabase/client";
-import { changeMemberState } from "@/lib/member-store";
+import { changeMemberState } from "@/features/offline/member-store";
 import { useMe } from "./use-me";
-import { readOfflineProfile } from "@/lib/offline-profile-cache";
-import * as offlineProfileCache from "@/lib/offline-profile-cache";
+import { readOfflineProfile } from "@/features/offline/offline-profile-cache";
+import * as offlineProfileCache from "@/features/offline/offline-profile-cache";
 
 afterEach(() => {
   vi.restoreAllMocks();

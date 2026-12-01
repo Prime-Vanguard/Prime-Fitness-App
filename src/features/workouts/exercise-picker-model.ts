@@ -2,7 +2,7 @@ import {
   discoverExercises,
   isCardioReference,
   type ExerciseGuidance,
-} from "@/lib/exercise-guidance";
+} from "@/features/exercises/exercise-guidance";
 import { muscleStartingPoints } from "./muscle-discovery";
 
 export type PickerView = "suggested" | "recent" | "favorites" | "all";

@@ -1,5 +1,6 @@
+import { Button } from "@/components/ui/button";
 import { MemberSections } from "@/components/member-sections";
-import { PodCommunity } from "@/components/pod-community";
+import { PodCommunity } from "@/features/rewards/pod-community";
 import { WorkoutFeed } from "@/features/social/feed";
 import { SocialPanel } from "@/features/social/social-panel";
 import { useI18n } from "@/lib/i18n";
@@ -59,12 +60,22 @@ export function RewardsCommunity({
       </div>
       {!social &&
         (community === "feed" || community === "friends" || community === "challenges") && (
-          <p role="status" className="mt-4 text-sm">
-            {l(
-              "Social availability could not be confirmed. Choose Pods or reconnect.",
-              "تعذر تأكيد إتاحة الميزات الاجتماعية. اختر المجموعات أو أعد الاتصال.",
-            )}
-          </p>
+          <div role="status" className="mt-4 space-y-3 text-sm">
+            <p>
+              {social === false
+                ? l(
+                    "The feed and friends aren't on for your account yet. Your Pods are open.",
+                    "الفيد والأصدقاء مش متاحين لحسابك لسه. مجموعاتك متاحة.",
+                  )
+                : l(
+                    "Couldn't check what's open for you. Connect to the internet, or open your Pods.",
+                    "تعذر التأكد من المتاح لك. اتصل بالإنترنت أو افتح مجموعاتك.",
+                  )}
+            </p>
+            <Button variant="outline" onClick={() => onSelect("pods")}>
+              {l("Open Pods", "افتح المجموعات")}
+            </Button>
+          </div>
         )}
       <LeaderboardPanel userId={userId} active={community === "leaderboard"} />
     </>

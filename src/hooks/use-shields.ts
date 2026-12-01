@@ -1,8 +1,9 @@
+import { qk } from "@/lib/query-keys";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 export function useShields(userId: string) {
   return useQuery({
-    queryKey: ["shields", userId],
+    queryKey: qk.shields(userId),
     queryFn: async () => {
       const r = await supabase
         .from("streak_shields")

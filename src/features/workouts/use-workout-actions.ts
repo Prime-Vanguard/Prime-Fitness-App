@@ -8,8 +8,8 @@ import {
   completePlannedRow,
   nextSupersetSlot,
   type SetDraft,
-} from "@/lib/workout-editor";
-import type { WorkoutSet } from "@/lib/workout-store";
+} from "@/features/workouts/workout-editor";
+import type { WorkoutSet } from "@/features/workouts/workout-store";
 import type { Units } from "@/lib/units";
 import type { WorkoutSessionController } from "./types";
 

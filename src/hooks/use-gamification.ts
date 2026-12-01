@@ -1,11 +1,12 @@
+import { qk } from "@/lib/query-keys";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { levelFor, rankFor } from "@/lib/levels";
+import { levelFor, rankFor } from "@/features/rewards/levels";
 
 // Derive the displayed level from server totals and thresholds, not local activity.
 export function useGamification(userId: string) {
   return useQuery({
-    queryKey: ["gamification", userId],
+    queryKey: qk.gamification(userId),
     queryFn: async () => {
       const [xp, th, pv, totals] = await Promise.all([
         supabase

@@ -10,7 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { sessionCacheBoundary } from "@/lib/auth-session-cache";
-import { watchOfflineReauthentication } from "@/lib/offline-access";
+import { watchOfflineReauthentication } from "@/features/offline/offline-access";
 import { safeAuthRedirect } from "@/lib/auth-flow";
 import { appPath, stripAppBase } from "@/lib/app-path";
 import { setSentryMember } from "@/lib/sentry";
