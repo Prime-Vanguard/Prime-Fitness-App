@@ -1,7 +1,9 @@
 import { useI18n } from "@/lib/i18n";
 import { activityDay, addDays, shortDay } from "@/lib/dates";
 import type { Units } from "@/lib/units";
+import { NativeSelect } from "@/components/ui/native-select";
 import type { CardioRecord } from "./model";
+import { CARDIO_TARGETS, weekMinutes } from "./cardio-target";
 
 export function CardioSummary({
   records,
@@ -10,6 +12,8 @@ export function CardioSummary({
   loading,
   compact = false,
   syncing = false,
+  target,
+  onTarget,
 }: {
   records: CardioRecord[];
   units: Units;
@@ -17,6 +21,8 @@ export function CardioSummary({
   loading: boolean;
   compact?: boolean;
   syncing?: boolean;
+  target?: number | undefined;
+  onTarget?: (minutes: number) => void;
 }) {
   const { locale, l } = useI18n();
   const today = activityDay();
@@ -62,6 +68,16 @@ export function CardioSummary({
           {recent.length} {recent.length === 1 ? l("session", "جلسة") : l("sessions", "جلسات")}
           {syncing && l(" · includes some still syncing", " · منها اللي لسه بيتزامن")}
         </p>
+        {target && onTarget && (
+          <div className="mt-4">
+            <WeeklyTarget
+              minutes={weekMinutes(records, today)}
+              target={target}
+              onTarget={onTarget}
+              syncing={syncing}
+            />
+          </div>
+        )}
       </section>
     );
   return (
@@ -135,14 +151,86 @@ export function CardioSummary({
           )}
         </p>
       )}
-      <p className="text-xs leading-5 text-muted-foreground">
-        {syncing
-          ? l(
-              "Includes sessions still syncing. No weekly cardio target yet.",
-              "بيشمل الجلسات اللي لسه بتتزامن. لسه مفيش هدف كارديو أسبوعي.",
-            )
-          : l("No weekly cardio target yet.", "لسه مفيش هدف كارديو أسبوعي.")}
-      </p>
+      {target && onTarget && (
+        <WeeklyTarget
+          minutes={weekMinutes(records, today)}
+          target={target}
+          onTarget={onTarget}
+          syncing={syncing}
+        />
+      )}
     </section>
+  );
+}
+
+function WeeklyTarget({
+  minutes,
+  target,
+  onTarget,
+  syncing,
+}: {
+  minutes: number;
+  target: number;
+  onTarget: (minutes: number) => void;
+  syncing: boolean;
+}) {
+  const { l } = useI18n();
+  const done = minutes >= target;
+  return (
+    <div className="space-y-2 border-t border-border pt-4" data-cardio-target>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="text-sm font-semibold">
+          {l("Weekly cardio target", "هدف الكارديو الأسبوعي")}
+        </h3>
+        <p className="text-sm tabular-nums">
+          <bdi>
+            {minutes} / {target}
+          </bdi>{" "}
+          {l("min this week", "دقيقة الأسبوع ده")}
+        </p>
+      </div>
+      <div
+        className="h-2 overflow-hidden rounded-full bg-background"
+        role="progressbar"
+        aria-label={l("Weekly cardio target progress", "تقدم هدف الكارديو الأسبوعي")}
+        aria-valuemin={0}
+        aria-valuemax={target}
+        aria-valuenow={Math.min(minutes, target)}
+      >
+        <div
+          className="h-full rounded-full bg-gold transition-[width] duration-300 ease-out motion-reduce:transition-none"
+          style={{ width: `${Math.min(100, Math.round((minutes / target) * 100))}%` }}
+        />
+      </div>
+      <p className="text-xs text-muted-foreground" role="status">
+        {done
+          ? l("Target reached this week.", "وصلت لهدف الأسبوع.")
+          : l(
+              `${target - minutes} min to go. Weeks run Monday to Sunday.`,
+              `فاضل ${target - minutes} دقيقة. الأسبوع من الاتنين للحد.`,
+            )}
+        {syncing && l(" Includes sessions still syncing.", " بيشمل جلسات لسه بتتزامن.")}
+      </p>
+      <label className="block max-w-xs text-sm">
+        {l("Minutes per week", "دقايق في الأسبوع")}
+        <NativeSelect
+          className="mt-1"
+          value={String(target)}
+          onChange={(e) => onTarget(Number(e.target.value))}
+        >
+          {CARDIO_TARGETS.map((m) => (
+            <option key={m} value={m}>
+              {m} {l("min", "دقيقة")}
+            </option>
+          ))}
+        </NativeSelect>
+      </label>
+      <p className="text-xs leading-5 text-muted-foreground">
+        {l(
+          "150 minutes of moderate activity a week is the WHO baseline for adults. General guidance, not medical advice.",
+          "150 دقيقة نشاط متوسط في الأسبوع هي أقل حاجة بتنصح بيها منظمة الصحة العالمية للكبار. ده إرشاد عام، مش نصيحة طبية.",
+        )}
+      </p>
+    </div>
   );
 }

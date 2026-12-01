@@ -23,6 +23,7 @@ import { activityNames as names } from "./activity-labels";
 import { HiitTimer } from "./hiit-timer";
 import { MemberSections } from "@/components/member-sections";
 import { CardioSummary } from "./cardio-summary";
+import { useCardioTarget } from "./cardio-target";
 import { CardioConflict } from "./cardio-conflict";
 const blank = () => ({
   activity: "run",
@@ -56,6 +57,7 @@ function CardioContent({ userId, progressOnly }: { userId: string; progressOnly:
     staleTime: 30000,
   });
   const records = mergeCardioHistory(remote.data ?? [], local);
+  const [target, setTarget] = useCardioTarget(userId);
   const [form, setForm] = useState(blank),
     [editing, setEditing] = useState<CardioRecord | null>(null),
     [error, setError] = useState(""),
@@ -137,6 +139,9 @@ function CardioContent({ userId, progressOnly }: { userId: string; progressOnly:
       loading={remote.isPending && remote.fetchStatus === "fetching"}
       compact={compact}
       syncing={local.queue.length > 0}
+      // One visible target card: the compact summary, or the full one on Progress.
+      target={compact || progressOnly ? target : undefined}
+      onTarget={setTarget}
     />
   );
   const history = (
