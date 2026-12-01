@@ -11,7 +11,11 @@ import { rankEmblem } from "@/features/rewards/rank-emblems";
 import { useI18n } from "@/lib/i18n";
 import type { Units } from "@/lib/units";
 import type { WorkoutCompletion } from "@/features/workouts/workout-completion";
-import { workoutShareContent, type ShareFormat } from "@/features/workouts/workout-share";
+import {
+  shareStreakLine,
+  workoutShareContent,
+  type ShareFormat,
+} from "@/features/workouts/workout-share";
 import logo from "@/assets/logo.png";
 
 const GOLD = "#D4AF37",
@@ -39,6 +43,7 @@ export function WorkoutShareCard({
   units,
   newBest,
   showRank = false,
+  streak,
   activityDate,
 }: {
   receipt: WorkoutCompletion;
@@ -47,6 +52,8 @@ export function WorkoutShareCard({
   newBest?: Set<string>;
   /** Only right after the workout: today's rank would be wrong on an old workout. */
   showRank?: boolean;
+  /** The streak after this workout; drawn under the rank, so only with showRank. */
+  streak?: number | null | undefined;
   /** Set for imports with no times: the card shows this day and no duration. */
   activityDate?: string | null;
 }) {
@@ -56,6 +63,7 @@ export function WorkoutShareCard({
   const g = showRank ? gamification : undefined;
   const [format, setFormat] = useState<ShareFormat>("story");
   const bodies = useRef<HTMLDivElement>(null);
+  const streakLine = g ? shareStreakLine(streak, locale) : null;
   const card = workoutShareContent(receipt, {
     locale,
     units,
@@ -126,6 +134,8 @@ export function WorkoutShareCard({
         "center",
         { weight: 600, width: 260 },
       );
+      if (streakLine)
+        text(streakLine, ar ? 175 : W - 175, 285, 26, TEXT, "center", { weight: 600, width: 260 });
     }
     text(card.title, start, at.title, 84, TEXT, "start", { weight: 800 });
     text(card.date, start, at.title + 60, 34, MUTED, "start", { weight: 500 });
@@ -181,7 +191,7 @@ export function WorkoutShareCard({
       fileName="prime-fitness-workout.png"
       draw={draw}
       // Everything the drawing reads, so a refetch or language change redraws it.
-      drawKey={JSON.stringify([format, ar, card, muscles, g?.rank.key, g?.level])}
+      drawKey={JSON.stringify([format, ar, card, muscles, g?.rank.key, g?.level, streakLine])}
     >
       <RadioGroup
         value={format}

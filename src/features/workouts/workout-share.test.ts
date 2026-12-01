@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { workoutShareContent } from "@/features/workouts/workout-share";
+import { shareStreakLine, workoutShareContent } from "@/features/workouts/workout-share";
 import type { WorkoutCompletion } from "@/features/workouts/workout-completion";
 
 const receipt: WorkoutCompletion = {
@@ -64,4 +64,12 @@ test("uses Arabic names and units where they exist", () => {
   expect(card.exercises[0]).toEqual({ name: "ضغط صدر", best: "132.28 lb × 8", newBest: false });
   expect(card.exercises[1]!.name).toBe("squat");
   expect(card.more).toBe(0);
+});
+
+test("the streak line shows only a running streak, in the member's language", () => {
+  expect(shareStreakLine(0, "en")).toBeNull();
+  expect(shareStreakLine(undefined, "ar")).toBeNull();
+  expect(shareStreakLine(1, "en")).toBe("1-day streak");
+  expect(shareStreakLine(12, "en")).toBe("12-day streak");
+  expect(shareStreakLine(2, "ar")).toBe("التتابع: 2 يومان");
 });

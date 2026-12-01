@@ -1,3 +1,4 @@
+import { appPath } from "@/lib/app-path";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
@@ -154,4 +155,16 @@ export async function revokeInvitation(actor: string, original: Invitation) {
       "Revocation was not confirmed. Your review is retained; reload before retrying.",
     );
   return result.data;
+}
+
+/** Invitations are a sign-up allow-list, so the link is the sign-up page, not a token. */
+export function inviteShareText(origin: string) {
+  const url = `${origin}${appPath("auth")}?mode=signup`;
+  return {
+    url,
+    // Both languages: the invitee's language isn't known. No email: they know which was invited.
+    message: `You're invited to Prime Fitness. Create your account with the email you gave us.
+اتدعيت لـ Prime Fitness. اعمل حسابك بنفس الإيميل اللي اديته لنا.
+${url}`,
+  };
 }
