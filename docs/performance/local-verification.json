@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-01T17:47:32.787Z",
+  "checkedAt": "2026-12-01T18:11:56.513Z",
   "migration": "20261023235709_optimize_rls_and_foreign_keys.sql",
   "roleCount": 9,
   "tablesAndViews": 36,

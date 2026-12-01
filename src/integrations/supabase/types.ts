@@ -2297,6 +2297,7 @@ export type Database = {
           cardio_weekly_cap: number | null;
           cardio_xp: number | null;
           challenge_min_days: number | null;
+          challenge_claim_days: number | null;
           challenge_min_cardio_minutes: number | null;
           challenge_min_workout_days: number | null;
           challenge_weekly_cap: number | null;

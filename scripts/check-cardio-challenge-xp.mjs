@@ -99,9 +99,9 @@ try {
         `('${today}'::date-10) AS cardio_effective_from`,
       ),
   );
-  const active = async (name, minutes) => {
+  const active = async (name, minutes, day = 2) => {
     const id = await newMember(name);
-    if (minutes) await cardio(id, minutes * 60, { day: await ago(2) });
+    if (minutes) await cardio(id, minutes * 60, { day: await ago(day) });
     return id;
   };
 
@@ -138,6 +138,40 @@ try {
   await challenge(c, [d], { goal: 1000 });
   await openSocial(c);
   await eq(xp(c, "challenge"), 0, "easy, solo, short, running and failed challenges earn nothing");
+
+  // A met goal is frozen: a teammate leaving after the end can't take XP away.
+  const g = await active("G", 90);
+  const h = await active("H", 90);
+  const frozen = await challenge(g, [h], { goal: 120 });
+  await openSocial(g);
+  await db.exec(
+    `DELETE FROM public.challenge_members WHERE challenge_id='${frozen}' AND member_id='${g}'`,
+  );
+  await openSocial(h);
+  await eq(xp(h, "challenge"), rules.challenge_xp, "a met goal stays met after a member leaves");
+
+  // Members who open Social more than a week after the end are still paid.
+  const i = await active("I", 90, 9);
+  const j = await active("J", 90, 9);
+  await challenge(i, [j], { goal: 120, from: -15, to: -9 });
+  await openSocial(i);
+  await eq(xp(i, "challenge"), rules.challenge_xp, "XP can be collected after the grace week");
+
+  // Short real sessions count as taking part.
+  const k = await active("K", 10);
+  const lead = await active("Lead", 120);
+  await challenge(lead, [k], { goal: 120 });
+  await openSocial(k);
+  await eq(xp(k, "challenge"), rules.challenge_xp, "a 10-minute session counts as taking part");
+
+  // An award from last week doesn't use up this week's cap.
+  const m = await active("M", 90);
+  const n = await active("N", 90);
+  await db.exec(`INSERT INTO public.xp_events(member_id,amount,source,source_ref,created_at)
+    VALUES('${m}',1000,'challenge','old',now()-interval '8 days')`);
+  await challenge(m, [n], { goal: 120 });
+  await openSocial(m);
+  await eq(xp(m, "challenge"), 2 * rules.challenge_xp, "last week's award doesn't block this week");
 
   // Members cannot run the award functions themselves.
   await db.exec(

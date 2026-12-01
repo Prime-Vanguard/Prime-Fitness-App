@@ -587,6 +587,14 @@ function SocialContent({
                     value={Math.min(c.progress, c.goal)}
                     max={c.goal}
                   />
+                  {c.status !== "cancelled" && c.ends_on >= activityDay() && (
+                    <p className="text-xs text-muted-foreground">
+                      {l(
+                        "Challenge XP is added after the end date, if the goal is met and you took part.",
+                        "نقاط التحدي بتتضاف بعد ما يخلص، لو الهدف اتحقق وانت شاركت.",
+                      )}
+                    </p>
+                  )}
                   <div className="flex flex-wrap gap-2">
                     {c.participation === "invited" && (
                       <Button
