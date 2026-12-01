@@ -2340,6 +2340,26 @@ test("PV task management is separate, validates numbers and reviews visibility",
   await expect(creator).toHaveCount(0);
   expect(inserts).toBe(1);
   const row = page.getByRole("listitem").filter({ hasText: "New accountability task" });
+  await row.getByRole("button", { name: "Edit task", exact: true }).click();
+  const editor = page.getByRole("dialog", { name: "Edit PV task", exact: true });
+  await expect(editor.getByLabel("PV points", { exact: true })).toHaveValue("50");
+  await editor.getByLabel("PV points", { exact: true }).fill("75");
+  await editor
+    .getByLabel("Description (optional)", { exact: true })
+    .fill("Share one accountability check-in.");
+  await editor.getByRole("button", { name: "Review task changes" }).click();
+  const changes = page.getByRole("dialog", { name: "Review PV task changes", exact: true });
+  await expect(changes).toContainText("50 → 75 PV");
+  await expect(changes).toContainText("Approved claims keep the points they were awarded.");
+  await changes.getByRole("button", { name: "Confirm changes" }).click();
+  await expect(editor).toHaveCount(0);
+  await expect(row).toContainText("75 PV");
+  await expect(row).toContainText("Share one accountability check-in.");
+  expect(inserts).toBe(1);
+  await page.getByRole("button", { name: "Create PV task", exact: true }).click();
+  await expect(creator.getByLabel("Title (English)", { exact: true })).toHaveValue("");
+  await page.keyboard.press("Escape");
+  await expect(creator).toHaveCount(0);
   await row.getByRole("button", { name: "Hide task", exact: true }).click();
   const visibility = page.getByRole("dialog", { name: "Review task visibility", exact: true });
   await visibility.getByRole("button", { name: "Keep editing" }).click();

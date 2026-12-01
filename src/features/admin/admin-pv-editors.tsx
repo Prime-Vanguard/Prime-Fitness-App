@@ -4,13 +4,35 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { useI18n } from "@/lib/i18n";
 import { normalizeExercise } from "@/features/exercises/exercise-guidance";
-import { createPvTask, setPvTaskActive, taskInput, type PvTask } from "@/features/admin/admin-pv";
+import {
+  createPvTask,
+  setPvTaskActive,
+  taskInput,
+  updatePvTask,
+  type PvTask,
+  type TaskValues,
+} from "@/features/admin/admin-pv";
 import { AdminEditorDrawer } from "@/features/admin/admin-editor-drawer";
 import { AdminChangeReview, type AdminReview } from "@/features/admin/admin-change-review";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
-type TaskRequest = { id: string; title_en: string; title_ar: string | null; points: number };
+type TaskRequest = TaskValues & { id: string };
+const taskDraft = (task: PvTask) => ({
+  id: task.id,
+  title_en: task.title_en,
+  title_ar: task.title_ar ?? "",
+  description: task.description ?? "",
+  points: String(task.points),
+});
+const blankDraft = (): ReturnType<typeof taskDraft> => ({
+  id: crypto.randomUUID(),
+  title_en: "",
+  title_ar: "",
+  description: "",
+  points: "",
+});
 export function PvTaskManager({
   actor,
   enabled,
@@ -29,12 +51,8 @@ export function PvTaskManager({
   const l = (en: string, ar: string) => (locale === "ar" ? ar : en);
   const [open, setOpen] = useState(false),
     [review, setReview] = useState<AdminReview | null>(null);
-  const [draft, setDraft] = useState(() => ({
-    id: crypto.randomUUID(),
-    title_en: "",
-    title_ar: "",
-    points: "",
-  }));
+  const [draft, setDraft] = useState(blankDraft),
+    [editing, setEditing] = useState<PvTask | null>(null);
   const [pending, setPending] = useState<TaskRequest | null>(null),
     [error, setError] = useState("");
   const [search, setSearch] = useState(""),
@@ -43,11 +61,26 @@ export function PvTaskManager({
     [saved, setSaved] = useState(false);
   const ready = enabled && !tasks.error && !!tasks.data;
   useEffect(() => {
-    onDirty(
-      "task",
-      !!draft.title_en || !!draft.title_ar || !!draft.points || !!pending || !!review,
-    );
-  }, [draft, pending, review, onDirty]);
+    const changed = editing
+      ? JSON.stringify(draft) !== JSON.stringify(taskDraft(editing))
+      : !!draft.title_en || !!draft.title_ar || !!draft.description || !!draft.points;
+    onDirty("task", changed || !!pending || !!review);
+  }, [draft, editing, pending, review, onDirty]);
+  function closeEditor() {
+    setOpen(false);
+    // An edit draft belongs to that task; the next Create starts blank.
+    if (editing) {
+      setEditing(null);
+      setDraft(blankDraft());
+    }
+  }
+  function startEdit(task: PvTask) {
+    setError("");
+    setSaved(false);
+    setEditing(task);
+    setDraft(taskDraft(task));
+    setOpen(true);
+  }
   const rows = (tasks.data ?? []).filter(
     (task) =>
       normalizeExercise(`${task.title_en} ${task.title_ar ?? ""}`).includes(
@@ -71,6 +104,38 @@ export function PvTaskManager({
     setError("");
     if (!ready) return;
     try {
+      if (editing) {
+        const values = taskInput(draft),
+          task = editing;
+        setReview({
+          title: l("Review PV task changes", "مراجعة تعديلات مهمة PV"),
+          description: locale === "ar" ? values.title_ar || values.title_en : values.title_en,
+          details: (
+            <div className="space-y-2 text-sm">
+              {task.points !== values.points && (
+                <p>
+                  <bdi>
+                    {task.points} → {values.points} PV
+                  </bdi>
+                </p>
+              )}
+              <p>
+                {l(
+                  "Approved claims keep the points they were awarded. Pending claims get the new points when approved.",
+                  "الطلبات اللي اتوافق عليها بتفضل بنقاطها. الطلبات اللي لسه مستنية بتاخد النقاط الجديدة لما تتوافق.",
+                )}
+              </p>
+            </div>
+          ),
+          save: async () => {
+            accepted(await updatePvTask(actor, task, values));
+            setEditing(null);
+            setDraft(blankDraft());
+            setOpen(false);
+          },
+        });
+        return;
+      }
       const input = pending ?? { id: draft.id, ...taskInput(draft) };
       setReview({
         title: l("Review new PV task", "مراجعة مهمة PV جديدة"),
@@ -87,7 +152,7 @@ export function PvTaskManager({
         save: async () => {
           const row = await createPvTask(actor, input, () => setPending(input));
           accepted(row);
-          setDraft({ id: crypto.randomUUID(), title_en: "", title_ar: "", points: "" });
+          setDraft(blankDraft());
           setPending(null);
           setOpen(false);
         },
@@ -151,7 +216,7 @@ export function PvTaskManager({
             <option value="hidden">{t("hidden")}</option>
           </NativeSelect>
         </label>
-        <Button disabled={!ready} onClick={() => setOpen(true)}>
+        <Button disabled={!ready || !!editing} onClick={() => setOpen(true)}>
           {l("Create PV task", "إنشاء مهمة PV")}
         </Button>
       </div>
@@ -188,12 +253,24 @@ export function PvTaskManager({
             <p className="break-words font-medium">
               {locale === "ar" ? task.title_ar || task.title_en : task.title_en}
             </p>
+            {task.description && (
+              <p className="break-words text-sm text-muted-foreground">{task.description}</p>
+            )}
             <p className="text-sm">
               <bdi>{task.points} PV</bdi> · {task.active ? t("active") : t("hidden")}
             </p>
-            <Button variant="outline" disabled={!ready || !!review} onClick={() => toggle(task)}>
-              {task.active ? l("Hide task", "إخفاء المهمة") : l("Activate task", "تفعيل المهمة")}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                disabled={!ready || !!review || !!pending}
+                onClick={() => startEdit(task)}
+              >
+                {l("Edit task", "تعديل المهمة")}
+              </Button>
+              <Button variant="outline" disabled={!ready || !!review} onClick={() => toggle(task)}>
+                {task.active ? l("Hide task", "إخفاء المهمة") : l("Activate task", "تفعيل المهمة")}
+              </Button>
+            </div>
           </li>
         ))}
       </ul>
@@ -217,9 +294,9 @@ export function PvTaskManager({
       )}
       <AdminEditorDrawer
         open={visible && open}
-        close={() => setOpen(false)}
+        close={closeEditor}
         locked={!!review}
-        title={l("Create PV task", "إنشاء مهمة PV")}
+        title={editing ? l("Edit PV task", "تعديل مهمة PV") : l("Create PV task", "إنشاء مهمة PV")}
         description={l(
           "Set bilingual task titles and a whole-number PV award.",
           "حدد عنوانَي المهمة وقيمة مكافأة PV كعدد صحيح.",
@@ -250,6 +327,16 @@ export function PvTaskManager({
             />
           </label>
           <label className="block text-sm">
+            {l("Description (optional)", "الوصف (اختياري)")}
+            <Textarea
+              className="mt-1"
+              maxLength={1000}
+              disabled={!!pending || !!review}
+              value={draft.description}
+              onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+            />
+          </label>
+          <label className="block text-sm">
             {l("PV points", "نقاط PV")}
             <Input
               className="mt-1"
@@ -274,7 +361,9 @@ export function PvTaskManager({
             </p>
           )}
           <Button type="submit" disabled={!ready || !!review}>
-            {l("Review new PV task", "مراجعة مهمة PV جديدة")}
+            {editing
+              ? l("Review task changes", "مراجعة تعديلات المهمة")
+              : l("Review new PV task", "مراجعة مهمة PV جديدة")}
           </Button>
         </form>
       </AdminEditorDrawer>

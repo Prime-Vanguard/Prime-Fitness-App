@@ -288,7 +288,7 @@ function Page() {
                         <bdi>{adminDate(claim.created_at, locale)}</bdi>
                       </td>
                       <td className="tabular-nums text-gold">
-                        <bdi>{claim.pv_tasks?.points ?? "—"}</bdi>
+                        <bdi>{claim.pv_ledger?.points ?? claim.pv_tasks?.points ?? "—"}</bdi>
                       </td>
                       <td>{statusName(claim.status)}</td>
                       <td>{openClaim(claim.id)}</td>

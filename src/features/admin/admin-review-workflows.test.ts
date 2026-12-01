@@ -189,10 +189,19 @@ it("requires whole positive task points and supports Arabic numerals", () => {
   expect(taskInput({ title_en: " Task ", title_ar: "", points: "٥٠" })).toEqual({
     title_en: "Task",
     title_ar: null,
+    description: null,
     points: 50,
   });
   for (const points of ["50x", "0", "2.5", "2147483648"])
     expect(() => taskInput({ title_en: "Task", title_ar: "", points })).toThrow();
+});
+it("trims task descriptions and caps them at 1,000 characters", () => {
+  expect(
+    taskInput({ title_en: "Task", title_ar: "", description: " Do it ", points: "5" }).description,
+  ).toBe("Do it");
+  expect(() =>
+    taskInput({ title_en: "Task", title_ar: "", description: "x".repeat(1001), points: "5" }),
+  ).toThrow("1,000");
 });
 it("reconciles task creation without overwriting a saved task", async () => {
   const ops = mock({ pv_tasks: [ok(task)] });
