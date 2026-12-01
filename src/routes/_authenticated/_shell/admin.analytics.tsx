@@ -3,16 +3,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Download } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { adminAnalytics, analyticsSearch } from "@/lib/admin-analytics";
-import { requireActiveAdmin } from "@/lib/admin-member-write";
-import { normalizeExercise } from "@/lib/exercise-guidance";
-import { adminDate } from "@/lib/admin-format";
+import { adminAnalytics, analyticsSearch, loadAuditLog } from "@/features/admin/admin-analytics";
+import { requireActiveAdmin } from "@/features/admin/admin-member-write";
+import { normalizeExercise } from "@/features/exercises/exercise-guidance";
+import { adminDate } from "@/features/admin/admin-format";
 import { csvDocument } from "@/lib/csv";
 
 export const Route = createFileRoute("/_authenticated/_shell/admin/analytics")({
@@ -33,7 +32,7 @@ export const Route = createFileRoute("/_authenticated/_shell/admin/analytics")({
 function Page() {
   const { user } = Route.useRouteContext();
   const { data: me } = useMe(user.id);
-  const { t, locale } = useI18n();
+  const { t, locale, l } = useI18n();
   const search = Route.useSearch(),
     navigate = Route.useNavigate();
   const filter = search.filter ?? "",
@@ -72,18 +71,7 @@ function Page() {
     queryKey: ["admin-audit", user.id],
     enabled: allowed && !!search.audit,
     retry: false,
-    queryFn: async ({ signal }) => {
-      const { data, error } = await supabase
-        .from("audit_log")
-        .select("id,actor_id,action,target_type,created_at")
-        .order("created_at", { ascending: false })
-        .order("id", { ascending: false })
-        .limit(200)
-        .abortSignal(signal)
-        .retry(false);
-      if (error) throw error;
-      return data;
-    },
+    queryFn: ({ signal }) => loadAuditLog(signal),
   });
 
   if (me && !allowed) return <p className="mt-10 text-muted-foreground">{t("notAllowed")}</p>;
@@ -131,9 +119,7 @@ function Page() {
       a.download = `prime-fitness-members-${new Date(snapshot.asOf).toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" })}.csv`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      setExportStatus(
-        `${snapshot.rows.length} ${locale === "ar" ? "عضواً تم تصديرهم" : "members exported"}`,
-      );
+      setExportStatus(`${snapshot.rows.length} ${l("members exported", "عضواً تم تصديرهم")}`);
     } catch (e) {
       setExportError((e as Error).message);
     } finally {
@@ -183,43 +169,46 @@ function Page() {
   return (
     <>
       <PageHeader
-        eyebrow={locale === "ar" ? "مساحة العمليات" : "Operations workspace"}
+        eyebrow={l("Operations workspace", "مساحة العمليات")}
         eyebrowTone="accent"
         title={t("analytics")}
       />
       <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-        {locale === "ar"
-          ? "راجع نشاط الأعضاء ونقاط PV وسجلات التدقيق. تعتمد المؤشرات على السجلات المحفوظة والفترات الموضحة أدناه."
-          : "Review member activity, PV Points and audit events. Metrics use saved records and the periods defined below."}
+        {l(
+          "Review member activity, PV Points and audit events. Metrics use saved records and the periods defined below.",
+          "راجع نشاط الأعضاء ونقاط PV وسجلات التدقيق. تعتمد المؤشرات على السجلات المحفوظة والفترات الموضحة أدناه.",
+        )}
       </p>
       {error && (
         <div role="alert" className="mt-4 text-sm text-destructive">
-          {locale === "ar"
-            ? "تعذر تحميل إحصاءات كاملة. أعد المحاولة قبل التصدير."
-            : "Complete analytics could not be loaded. Retry before exporting."}
+          {l(
+            "Complete analytics could not be loaded. Retry before exporting.",
+            "تعذر تحميل إحصاءات كاملة. أعد المحاولة قبل التصدير.",
+          )}
           <Button variant="ghost" onClick={() => void refetch()}>
-            {locale === "ar" ? "إعادة المحاولة" : "Retry analytics"}
+            {l("Retry analytics", "إعادة المحاولة")}
           </Button>
         </div>
       )}
       {(isPending || isFetching) && (
         <p role="status" className="mt-3 text-sm text-muted-foreground">
-          {locale === "ar" ? "جارٍ تحميل الإحصاءات…" : "Loading analytics…"}
+          {l("Loading analytics…", "جارٍ تحميل الإحصاءات…")}
         </p>
       )}
       {data && (
         <p className="mt-3 text-xs text-muted-foreground">
-          {locale === "ar"
-            ? "آخر 7 و30 يوماً تقويمياً بتوقيت القاهرة، بما فيها اليوم. آخر تحديث: "
-            : "Last 7 and 30 Cairo calendar days, including today. Updated: "}
-          {new Date(data.asOf).toLocaleString(locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
+          {l(
+            "Last 7 and 30 Cairo calendar days, including today. Updated: ",
+            "آخر 7 و30 يوماً تقويمياً بتوقيت القاهرة، بما فيها اليوم. آخر تحديث: ",
+          )}
+          {new Date(data.asOf).toLocaleString(l("en-GB", "ar-EG-u-nu-latn"), {
             timeZone: "Africa/Cairo",
           })}
         </p>
       )}
       {/* Complete snapshots own these totals; filters below only change the member list. */}
       <dl
-        aria-label={locale === "ar" ? "مؤشرات العمليات" : "Operations metrics"}
+        aria-label={l("Operations metrics", "مؤشرات العمليات")}
         className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4"
       >
         {cards.map(([label, v]) => (
@@ -231,24 +220,25 @@ function Page() {
       </dl>
       {data && (
         <details className="mt-4 rounded-xl border border-border p-4">
-          <summary>
-            {locale === "ar" ? "تعريفات المؤشرات والفترات" : "KPI definitions and periods"}
-          </summary>
+          <summary>{l("KPI definitions and periods", "تعريفات المؤشرات والفترات")}</summary>
           <div className="mt-3 space-y-2 text-sm">
             <p>
-              {locale === "ar"
-                ? "الأعضاء: كل الملفات الشخصية. النشطون: الحسابات ذات صلاحية وصول مفعلة، وليس النشاط الرياضي."
-                : "Members counts all profiles. Active means access is enabled, rather than recent training activity."}
+              {l(
+                "Members counts all profiles. Active means access is enabled, rather than recent training activity.",
+                "الأعضاء: كل الملفات الشخصية. النشطون: الحسابات ذات صلاحية وصول مفعلة، وليس النشاط الرياضي.",
+              )}
             </p>
             <p>
-              {locale === "ar"
-                ? "المتفاعلون: تمرين مكتمل مؤهل أو سجل طعام في آخر 7 أيام. التمارين المستوردة مستبعدة من مؤشرات التدريب."
-                : "Engaged members have a qualifying completed workout or food log in the last 7 days. Imported workouts are excluded from training KPIs."}
+              {l(
+                "Engaged members have a qualifying completed workout or food log in the last 7 days. Imported workouts are excluded from training KPIs.",
+                "المتفاعلون: تمرين مكتمل مؤهل أو سجل طعام في آخر 7 أيام. التمارين المستوردة مستبعدة من مؤشرات التدريب.",
+              )}
             </p>
             <p>
-              {locale === "ar"
-                ? "النقاط المصدرة: القيود الموجبة عدا الاسترداد؛ ليست الرصيد الحالي. طلبات النقاط تشمل المعلق وطلب المعلومات."
-                : "PV issued sums positive ledger entries excluding refunds; it is not the current balance. Pending claims includes pending and needs-information claims."}
+              {l(
+                "PV issued sums positive ledger entries excluding refunds; it is not the current balance. Pending claims includes pending and needs-information claims.",
+                "النقاط المصدرة: القيود الموجبة عدا الاسترداد؛ ليست الرصيد الحالي. طلبات النقاط تشمل المعلق وطلب المعلومات.",
+              )}
             </p>
             <p>
               <bdi>
@@ -265,7 +255,7 @@ function Page() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-lg font-bold">{t("members")}</h2>
           <Button variant="ghost" size="sm" disabled={isFetching} onClick={() => void refetch()}>
-            {locale === "ar" ? "تحديث الإحصاءات" : "Refresh analytics"}
+            {l("Refresh analytics", "تحديث الإحصاءات")}
           </Button>
           <Button
             variant="outline"
@@ -278,13 +268,14 @@ function Page() {
           </Button>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          {locale === "ar"
-            ? "يشمل التصدير جميع الأعضاء. تُسبق النصوص الشبيهة بصيغ الجداول بعلامة text: للحماية."
-            : "Export includes every member. Formula-like text receives a visible text: safety prefix."}
+          {l(
+            "Export includes every member. Formula-like text receives a visible text: safety prefix.",
+            "يشمل التصدير جميع الأعضاء. تُسبق النصوص الشبيهة بصيغ الجداول بعلامة text: للحماية.",
+          )}
         </p>
         <div className="mt-5 grid gap-4 rounded-xl border border-border bg-background p-4 sm:grid-cols-3">
           <label className="text-sm">
-            {locale === "ar" ? "بحث الأعضاء" : "Search analytics members"}
+            {l("Search analytics members", "بحث الأعضاء")}
             <Input
               className="mt-1"
               value={search.member ?? ""}
@@ -304,20 +295,20 @@ function Page() {
             [
               [
                 "access",
-                locale === "ar" ? "صلاحية الوصول" : "Access filter",
+                l("Access filter", "صلاحية الوصول"),
                 [
-                  ["", locale === "ar" ? "الكل" : "All access"],
-                  ["active", locale === "ar" ? "نشط" : "Active"],
-                  ["paused", locale === "ar" ? "متوقف" : "Paused"],
+                  ["", l("All access", "الكل")],
+                  ["active", l("Active", "نشط")],
+                  ["paused", l("Paused", "متوقف")],
                 ],
               ],
               [
                 "sort",
-                locale === "ar" ? "الترتيب" : "Member sort",
+                l("Member sort", "الترتيب"),
                 [
-                  ["", locale === "ar" ? "النقاط" : "XP"],
-                  ["name", locale === "ar" ? "الاسم" : "Name"],
-                  ["workouts", locale === "ar" ? "تمارين 30 يوماً" : "30-day workouts"],
+                  ["", l("XP", "النقاط")],
+                  ["name", l("Name", "الاسم")],
+                  ["workouts", l("30-day workouts", "تمارين 30 يوماً")],
                 ],
               ],
             ] as const
@@ -358,11 +349,11 @@ function Page() {
         )}
         {data && !ordered.length && (
           <p role="status" className="mt-4">
-            {locale === "ar" ? "لا يوجد أعضاء مطابقون." : "No members match these filters."}
+            {l("No members match these filters.", "لا يوجد أعضاء مطابقون.")}
           </p>
         )}
         <ul
-          aria-label={locale === "ar" ? "ملخصات الأعضاء" : "Member summaries"}
+          aria-label={l("Member summaries", "ملخصات الأعضاء")}
           className="mt-4 grid gap-3 md:hidden"
         >
           {ordered.slice(currentPage * 50, (currentPage + 1) * 50).map((r) => (
@@ -373,19 +364,15 @@ function Page() {
               </p>
               <p className="mt-2 text-sm">
                 {r.access_active
-                  ? locale === "ar"
-                    ? "وصول نشط"
-                    : "Access active"
-                  : locale === "ar"
-                    ? "وصول متوقف"
-                    : "Access paused"}
+                  ? l("Access active", "وصول نشط")
+                  : l("Access paused", "وصول متوقف")}
               </p>
               <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
                 {[
                   ["XP", r.xp],
                   ["PV", r.pv],
-                  [locale === "ar" ? "تمارين 7 أيام" : "7-day workouts", r.w7],
-                  [locale === "ar" ? "تمارين 30 يوماً" : "30-day workouts", r.w30],
+                  [l("7-day workouts", "تمارين 7 أيام"), r.w7],
+                  [l("30-day workouts", "تمارين 30 يوماً"), r.w30],
                 ].map(([label, value]) => (
                   <div key={label}>
                     <dt className="text-muted-foreground">{label}</dt>
@@ -403,10 +390,8 @@ function Page() {
                 <th className="py-2 text-start">{t("displayName")}</th>
                 <th className="text-end">{t("xp")}</th>
                 <th className="text-end">PV</th>
-                <th className="text-end">{locale === "ar" ? "تمارين 7 أيام" : "7-day workouts"}</th>
-                <th className="text-end">
-                  {locale === "ar" ? "تمارين 30 يوماً" : "30-day workouts"}
-                </th>
+                <th className="text-end">{l("7-day workouts", "تمارين 7 أيام")}</th>
+                <th className="text-end">{l("30-day workouts", "تمارين 30 يوماً")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border [&_td]:px-4 [&_td]:py-4">
@@ -429,7 +414,7 @@ function Page() {
             disabled={currentPage === 0 || !data}
             onClick={() => setPage(currentPage - 1)}
           >
-            {locale === "ar" ? "السابق" : "Previous members"}
+            {l("Previous members", "السابق")}
           </Button>
           <span>
             {currentPage + 1} / {pages} · {ordered.length} {t("members")}
@@ -440,7 +425,7 @@ function Page() {
             disabled={currentPage >= pages - 1 || !data}
             onClick={() => setPage(currentPage + 1)}
           >
-            {locale === "ar" ? "التالي" : "Next members"}
+            {l("Next members", "التالي")}
           </Button>
         </div>
       </section>
@@ -453,42 +438,36 @@ function Page() {
           void navigate({ search: (old) => ({ ...old, audit: old.audit ? undefined : true }) })
         }
       >
-        {locale === "ar" ? "عرض أو إخفاء سجل التدقيق" : "Show / hide audit trail"}
+        {l("Show / hide audit trail", "عرض أو إخفاء سجل التدقيق")}
       </Button>
       {search.audit && (
         <section className="mt-6 rounded-xl border border-border bg-card p-5">
           {auditError && (
             <div role="alert" className="mb-3 text-sm text-destructive">
-              {locale === "ar" ? "تعذر تحميل سجل التدقيق." : "Audit events could not be loaded."}
+              {l("Audit events could not be loaded.", "تعذر تحميل سجل التدقيق.")}
               <Button variant="ghost" size="sm" onClick={() => void retryAudit()}>
-                {locale === "ar" ? "إعادة المحاولة" : "Retry audit"}
+                {l("Retry audit", "إعادة المحاولة")}
               </Button>
             </div>
           )}
           <p className="mb-2 text-xs text-muted-foreground">
-            {locale === "ar"
-              ? "البحث ضمن أحدث 200 حدث تدقيق."
-              : "Search covers the latest 200 audit events."}
+            {l("Search covers the latest 200 audit events.", "البحث ضمن أحدث 200 حدث تدقيق.")}
           </p>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-display text-lg font-bold">{t("auditTrail")}</h2>
             <Input
               className="max-w-xs"
-              aria-label={locale === "ar" ? "بحث أحداث التدقيق" : "Search audit events"}
+              aria-label={l("Search audit events", "بحث أحداث التدقيق")}
               placeholder={t("search")}
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
             />
           </div>
           {auditPending && (
-            <p role="status">
-              {locale === "ar" ? "جارٍ تحميل السجل..." : "Loading audit events..."}
-            </p>
+            <p role="status">{l("Loading audit events...", "جارٍ تحميل السجل...")}</p>
           )}
           {!auditPending && !auditError && !rowsA.length && (
-            <p role="status">
-              {locale === "ar" ? "لا توجد أحداث مطابقة." : "No audit events match this search."}
-            </p>
+            <p role="status">{l("No audit events match this search.", "لا توجد أحداث مطابقة.")}</p>
           )}
           {/* Audit remains opt-in and bounded to the existing latest-200 read. */}
           <ul className="mt-5 space-y-3 text-sm">

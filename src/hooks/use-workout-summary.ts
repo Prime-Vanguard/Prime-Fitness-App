@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { readWorkout, watchWorkout, type Workout } from "@/lib/workout-store";
+import { readWorkout, watchWorkout, type Workout } from "@/features/workouts/workout-store";
 
 /** Read-only subscription; the shell must not seed or synchronize another controller. */
 export function useWorkoutSummary(userId: string) {

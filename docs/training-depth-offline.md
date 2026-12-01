@@ -22,7 +22,7 @@ The existing Supabase project and first 23 applied migrations were preserved. Tr
 | Offline records      | Atomic local food/water/templates/body/wellness writes; member/project isolation; seven-day caches; retained pending records; revision conflicts and retries                | Nutrition; Progress; device-sync panel          |
 | Rollout              | Staff, public and invited-member controls; per-feature master availability switch                                                                                           | Admin → Members → rollout controls              |
 
-No openGym source, instructions or media were copied. Update on October 30: the user confirmed Gym Visual catalogue licensing and authorized the available visuals. Member thumbnails/player now resolve pinned catalogue references under the Exercise Guidance flag, with proprietary attribution and Prime Vanguard display styling. This does not relabel media as MIT/CC or change database media approvals. See [the current UX implementation report](ux-ui-implementation.md).
+No openGym source, instructions or media were copied. Update on October 30: the user confirmed Gym Visual catalogue licensing and authorized the available visuals. Member thumbnails/player now resolve pinned catalogue references under the Exercise Guidance flag, with proprietary attribution and Prime Vanguard display styling. This does not relabel media as MIT/CC or change database media approvals. See [the current UX implementation report](archive/ux-ui-implementation.md).
 
 ## Integrity and compatibility
 

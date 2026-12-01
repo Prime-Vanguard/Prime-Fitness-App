@@ -105,8 +105,8 @@ replaced this with the exact position).
 
 Build once, reuse everywhere.
 
-Built 2026-11-24 on `feat/gamification-effects`: queue (`src/lib/celebrate.ts`), embers
-(`src/lib/embers.ts`), sound kit (`celebrationSound`), motion tokens, settings and the
+Built 2026-11-24 on `feat/gamification-effects`: queue (`src/features/rewards/celebrate.ts`), embers
+(`src/features/rewards/embers.ts`), sound kit (`celebrationSound`), motion tokens, settings and the
 watcher for level, rank and badges. Not yet: XP, quest and redemption events in the
 watcher. They arrive with the Phase 3 and 4 effects that show them. Settings are stored
 on the device, like the existing haptics and water-sound switches.
@@ -168,7 +168,7 @@ opens the badge.
 When all weekly quests are done: the three checks link with a gold line, then a
 "Campaign complete" seal stamps over them with the reward (needs decision 2).
 
-Built 2026-11-26 on `feat/campaign-complete` (`src/components/campaign-complete.tsx`).
+Built 2026-11-26 on `feat/campaign-complete` (`src/features/rewards/campaign-complete.tsx`).
 It plays on Today once the server has paid the campaign bonus, once per week per device,
 after any level, rank or badge moment. Subtle and reduced motion fade it in; Off skips it
 and the status line still says "Campaign complete".

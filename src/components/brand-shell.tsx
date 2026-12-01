@@ -19,7 +19,7 @@ export function BrandShell({
   focusKey?: string;
   topAligned?: boolean;
 }) {
-  const { locale, setLocale } = useI18n();
+  const { locale, setLocale, l } = useI18n();
   const heading = useRef<HTMLHeadingElement>(null),
     previousTitle = useRef(focusKey);
   useEffect(() => {
@@ -30,7 +30,7 @@ export function BrandShell({
   }, [focusKey]);
   return (
     <main
-      dir={locale === "ar" ? "rtl" : "ltr"}
+      dir={l("ltr", "rtl")}
       className={`bg-hero flex min-h-dvh justify-center px-4 py-4 sm:py-8 ${topAligned ? "items-start sm:items-center" : "items-center"}`}
     >
       <div className="w-full max-w-md">
@@ -41,9 +41,9 @@ export function BrandShell({
             disabled={languageLocked}
             className="min-h-11 rounded-lg border border-border px-4 text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
             onClick={() => setLocale(locale === "ar" ? "en" : "ar")}
-            lang={locale === "ar" ? "en" : "ar"}
+            lang={l("ar", "en")}
           >
-            {locale === "ar" ? "English" : "العربية"}
+            {l("العربية", "English")}
           </button>
         </div>
         <div className="flex flex-col items-start text-start">

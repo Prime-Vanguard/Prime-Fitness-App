@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { OnboardingWorkspace } from "@/components/onboarding-workspace";
+import { OnboardingWorkspace } from "@/features/onboarding/onboarding-workspace";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({

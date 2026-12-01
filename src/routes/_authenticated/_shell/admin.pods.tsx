@@ -1,15 +1,22 @@
+import { qk } from "@/lib/query-keys";
 import { createFileRoute, useBlocker } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMe } from "@/hooks/use-me";
 import { useI18n } from "@/lib/i18n";
 import { PageHeader } from "@/components/page-header";
-import { StaffSummary } from "@/components/staff-summary";
+import { StaffSummary } from "@/features/coach/staff-summary";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { normalizeExercise } from "@/lib/exercise-guidance";
-import { loadPods, loadPodPeople, podSearch, type PodData, type Pod } from "@/lib/admin-pods";
-import { PodCreator, PodRoster } from "@/components/admin-pod-editors";
+import { normalizeExercise } from "@/features/exercises/exercise-guidance";
+import {
+  loadPods,
+  loadPodPeople,
+  podSearch,
+  type PodData,
+  type Pod,
+} from "@/features/admin/admin-pods";
+import { PodCreator, PodRoster } from "@/features/admin/admin-pod-editors";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -101,8 +108,8 @@ function Page() {
   const page = Math.min(search.page ?? 1, pages);
   async function refresh() {
     await qc.invalidateQueries({ queryKey: key });
-    void qc.invalidateQueries({ queryKey: ["my-members"] });
-    void qc.invalidateQueries({ queryKey: ["gamification"] });
+    void qc.invalidateQueries({ queryKey: qk.myMembers() });
+    void qc.invalidateQueries({ queryKey: qk.gamification() });
   }
   function acceptedPod(pod: Pod) {
     qc.setQueryData<PodData>(key, (old) =>

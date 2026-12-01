@@ -145,8 +145,7 @@ function CardioContent({ userId, progressOnly }: { userId: string; progressOnly:
           "Offline: seven cached days plus every unsynced change. Older history needs a connection.",
           "دون اتصال: سبعة أيام مخزنة وكل التغييرات غير المتزامنة. يحتاج السجل الأقدم إلى اتصال.",
         )}{" "}
-        {local.lastSync &&
-          new Date(local.lastSync).toLocaleString(locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB")}
+        {local.lastSync && new Date(local.lastSync).toLocaleString(l("en-GB", "ar-EG-u-nu-latn"))}
       </p>
       <p className="text-xs leading-5 text-muted-foreground">
         {l(

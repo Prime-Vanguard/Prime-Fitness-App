@@ -25,15 +25,15 @@ Timer timestamps, pause accounting, completion IDs and sync remain unchanged.
 
 ## Ownership and compatibility
 
-- `src/lib/workout-completion.ts` derives display metrics with existing set
+- `src/features/workouts/workout-completion.ts` derives display metrics with existing set
   calculations. Warm-ups are excluded from external volume; drop segments count
   toward volume, not working-set count. Timed work contributes seconds. Deleted
   rows are excluded and unilateral working rows count half a set.
-- `src/lib/workout-sync.ts` retains the small receipt and clears the draft in
+- `src/features/workouts/workout-sync.ts` retains the small receipt and clears the draft in
   the same project/member-scoped IndexedDB transaction, only after the existing
   server finish acknowledgement or reconciliation of a lost acknowledgement.
   Pending/rejected completion keeps its existing draft, recovery and export UI.
-- `src/lib/workout-store.ts` has an optional version-2 receipt. Existing drafts
+- `src/features/workouts/workout-store.ts` has an optional version-2 receipt. Existing drafts
   need no IndexedDB/schema migration. It is device-only presentation metadata;
   backup conversion may omit it, while canonical completed history stays on the
   server. It is never sent as reward/progression evidence or cached by the SW.

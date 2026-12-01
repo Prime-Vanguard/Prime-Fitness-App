@@ -1,3 +1,4 @@
+import { qk } from "@/lib/query-keys";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { FoodEntryMode } from "./contracts";
@@ -12,7 +13,7 @@ export function useFoodLibrary(userId: string, entry: FoodEntryMode | undefined)
     isPending: libraryPending,
     refetch: retryLibrary,
   } = useQuery({
-    queryKey: ["food-lib", userId],
+    queryKey: qk.foodLib(userId),
     enabled: !!entry && entry !== "favorites" && navigator.onLine,
     queryFn: async () => {
       const [foods, recent] = await Promise.all([

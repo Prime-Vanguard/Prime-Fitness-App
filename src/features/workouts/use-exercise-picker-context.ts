@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { watchMemberState } from "@/lib/member-store";
-import { deviceScope } from "@/lib/device-scope";
+import { watchMemberState } from "@/features/offline/member-store";
+import { deviceScope } from "@/features/offline/device-scope";
 import {
   loadPickerHistory,
   readPickerPreferences,

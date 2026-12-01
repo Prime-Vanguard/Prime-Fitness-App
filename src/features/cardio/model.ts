@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { validActivityDate } from "@/lib/training-search";
+import { validActivityDate } from "@/features/programs/training-search";
 export const activities = [
   "walk",
   "run",

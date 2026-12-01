@@ -4,7 +4,7 @@ import {
   readRestPreferences,
   saveRestPreferences,
   type RestPreferences,
-} from "@/lib/rest-preferences";
+} from "@/features/workouts/rest-preferences";
 import { primeAudio, restSound } from "@/lib/device-feedback";
 import { Button } from "@/components/ui/button";
 export function RestAlertSettings() {

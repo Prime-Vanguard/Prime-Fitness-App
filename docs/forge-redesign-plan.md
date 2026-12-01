@@ -18,7 +18,7 @@ Goal: the app should be recognisable from one screenshot, put the game loop firs
 sharing and a private friends feed. Decisions made by the founder (2026-11-28): the feed
 reaches **accepted friends + shared pod**, v1 has **reactions + "Do this workout"** (no
 comments), and **no photos** in v1. Per memory, Fitness may diverge from Stitch where better,
-so this plan supersedes the one-to-one Stitch rule in `docs/premium-ui-ux-refactor-plan.md`
+so this plan supersedes the one-to-one Stitch rule in `docs/archive/premium-ui-ux-refactor-plan.md`
 for the screens it changes.
 
 ## Design direction: the Forge, everywhere
@@ -83,7 +83,7 @@ Branch `feat/forge-foundation`.
   - `stat-number.tsx`: display-face tabular number with a label; reuses `RollingNumber`
     (`src/components/rolling-number.tsx`) when the value changes.
   - `empty-state.tsx`: icon, one sentence, one action (button or link).
-- Update `docs/premium-ui-ux-refactor-plan.md` (design authority note) and
+- Update `docs/archive/premium-ui-ux-refactor-plan.md` (design authority note) and
   `docs/motion-and-color-refinements.md` (decision 1 approved).
 
 ## Phase 2: page redesigns
@@ -146,7 +146,7 @@ One branch per page group. Reuse the existing data hooks; layout and copy only u
 
 Branch `feat/workout-share-card`. No server change.
 
-- Generalise `src/components/share-achievement.tsx` (it already renders to canvas, exports a
+- Generalise `src/features/rewards/share-achievement.tsx` (it already renders to canvas, exports a
   blob and uses the Web Share API with a download fallback) into a shared canvas helper plus a
   new `src/features/workouts/workout-share-card.tsx`.
 - Formats: story 1080×1920 and square 1080×1080; the member picks one.

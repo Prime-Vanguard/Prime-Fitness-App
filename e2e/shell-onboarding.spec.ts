@@ -324,6 +324,8 @@ test("member sections restore URLs and profile navigation protects unsaved prefe
   await expect(page.getByLabel("Display name", { exact: true })).toBeVisible();
   if (process.env["PW_UI_SCREENSHOTS"])
     await page.screenshot({ path: "artifacts/profile-preferences-mobile.png" });
+  // The loaded profile replaces the field once; typing before that would be overwritten.
+  await expect(page.getByLabel("Display name", { exact: true })).not.toHaveValue("");
   await page.getByLabel("Display name", { exact: true }).fill("Unsaved name");
   await page.getByRole("button", { name: "Data", exact: true }).click();
   await expect(page.getByRole("alertdialog")).toContainText("Unsaved changes");

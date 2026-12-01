@@ -1,41 +1,39 @@
+import { qk } from "@/lib/query-keys";
 import { SelectionIndicator } from "@/components/selection-indicator";
 import { NativeSelect } from "@/components/ui/native-select";
-import { fetchAll } from "@/lib/pagination";
 import { useUnits } from "@/hooks/use-units";
 import { displayWeight, formatMeasure, weightUnit } from "@/lib/units";
 import { MemberSections } from "@/components/member-sections";
 import { pageSection } from "@/lib/member-sections";
 import { useActivityDay } from "@/hooks/use-activity-day";
-import { historyDateFilter } from "@/lib/training-search";
-import { normalizeExercise } from "@/lib/exercise-guidance";
+import { normalizeExercise } from "@/features/exercises/exercise-guidance";
 import { addDays, activityDay } from "@/lib/dates";
-import { weekStart } from "@/lib/streaks";
 import { createFileRoute } from "@tanstack/react-router";
 import { Activity, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
-import { DeferredProgressChart } from "@/components/deferred-progress-chart";
-import { BodyProgress } from "@/components/body-progress";
-import { StrengthEvidence } from "@/components/strength-evidence";
-import { RecordComparison } from "@/components/record-comparison";
-import { ProgressMetrics } from "@/components/progress-metrics";
+import { DeferredProgressChart } from "@/features/progress/deferred-progress-chart";
+import { BodyProgress } from "@/features/progress/body-progress";
+import { StrengthEvidence } from "@/features/progress/strength-evidence";
+import { RecordComparison } from "@/features/progress/record-comparison";
+import { ProgressMetrics } from "@/features/progress/progress-metrics";
 import { LoadingPlaceholder } from "@/components/loading-placeholder";
-import { trainingLabel } from "@/lib/training-labels";
-import { MuscleHeatmap } from "@/components/muscle-heatmap";
-import { ShareAchievement } from "@/components/share-achievement";
+import { trainingLabel } from "@/features/programs/training-labels";
+import { MuscleHeatmap } from "@/features/progress/muscle-heatmap";
+import { ShareAchievement } from "@/features/rewards/share-achievement";
 import { useMe } from "@/hooks/use-me";
 import { CardioPanel } from "@/features/cardio/cardio-panel";
 import { useTrainingFeatures } from "@/hooks/use-training-features";
 import { Trophy } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/page-header";
-import { ProgressPhotos } from "@/components/progress-photos";
+import { ProgressPhotos } from "@/features/progress/progress-photos";
 import { useI18n } from "@/lib/i18n";
-import { dailyBest, personalRecords } from "@/lib/records";
-import { WellnessCheckIn } from "@/components/wellness-checkin";
-import { ModeRecords } from "@/components/mode-records";
-import type { PerformanceSet } from "@/lib/training-model";
+import { dailyBest, personalRecords } from "@/features/progress/records";
+import { WellnessCheckIn } from "@/features/today/wellness-checkin";
+import { ModeRecords } from "@/features/progress/mode-records";
+import type { PerformanceSet } from "@/features/programs/training-model";
+import { loadProgressOverview, loadStrengthHistory } from "@/features/progress/load-progress";
 
 export const Route = createFileRoute("/_authenticated/_shell/progress")({
   head: () => ({
@@ -68,7 +66,7 @@ export const Route = createFileRoute("/_authenticated/_shell/progress")({
 
 function Page() {
   const { user } = Route.useRouteContext();
-  const { t, locale } = useI18n();
+  const { t, locale, l } = useI18n();
   const { data: me } = useMe(user.id);
   const { data: features } = useTrainingFeatures(user.id);
   const units = useUnits(user.id);
@@ -84,64 +82,17 @@ function Page() {
   const [exerciseQuery, setExerciseQuery] = useState("");
   const [period, setPeriod] = useState("90");
   const overview = useQuery({
-    queryKey: ["progress", user.id, "overview", today],
+    queryKey: qk.progress(user.id, "overview", today),
     enabled: section === "overview",
-    queryFn: async () => {
-      const [workouts, sets, weekly] = await Promise.all([
-        supabase
-          .from("workout_sessions")
-          .select("id", { count: "exact", head: true })
-          .eq("member_id", user.id)
-          .not("finished_at", "is", null),
-        supabase
-          .from("set_logs")
-          .select("id,workout_sessions!inner(finished_at,origin,activity_date,title)", {
-            count: "exact",
-            head: true,
-          })
-          .eq("member_id", user.id)
-          .not("workout_sessions.finished_at", "is", null),
-        supabase
-          .from("workout_sessions")
-          .select("id", { count: "exact", head: true })
-          .eq("member_id", user.id)
-          .not("finished_at", "is", null)
-          .or(historyDateFilter(weekStart(today))!),
-      ]);
-      for (const result of [workouts, sets, weekly]) if (result.error) throw result.error;
-      return { workouts: workouts.count ?? 0, sets: sets.count ?? 0, weekly: weekly.count ?? 0 };
-    },
+    queryFn: () => loadProgressOverview(user.id, today),
   });
   const [picked, setPicked] = useState("");
   const [loadConvention, setLoadConvention] = useState("");
 
   const { data, error, isPending, refetch } = useQuery({
-    queryKey: ["progress", user.id, "strength"],
+    queryKey: qk.progress(user.id, "strength"),
     enabled: section === "strength",
-    queryFn: async () => {
-      const [sets, ex] = await Promise.all([
-        fetchAll(
-          (from, to) =>
-            supabase
-              .from("set_logs")
-              .select(
-                "*,workout_sessions!inner(finished_at,origin,activity_date,title),workout_exercises(snapshot)",
-              )
-              .eq("member_id", user.id)
-              .not("workout_sessions.finished_at", "is", null)
-              .order("created_at")
-              .order("id")
-              .range(from, to),
-          (r) => r.id,
-        ),
-        fetchAll(
-          (from, to) =>
-            supabase.from("exercises").select("id,name_en,name_ar").order("id").range(from, to),
-          (r) => r.id,
-        ),
-      ]);
-      return { sets, exercises: ex };
-    },
+    queryFn: () => loadStrengthHistory(user.id),
   });
 
   const conventions = [
@@ -185,14 +136,11 @@ function Page() {
     [compatibleSets, current, period, today],
   );
   const fmt = (d: string) =>
-    new Date(`${activityDay(d)}T12:00:00Z`).toLocaleDateString(
-      locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
-      {
-        timeZone: "Africa/Cairo",
-        day: "numeric",
-        month: "short",
-      },
-    );
+    new Date(`${activityDay(d)}T12:00:00Z`).toLocaleDateString(l("en-GB", "ar-EG-u-nu-latn"), {
+      timeZone: "Africa/Cairo",
+      day: "numeric",
+      month: "short",
+    });
 
   return (
     <>
@@ -204,16 +152,14 @@ function Page() {
       )}
       <MemberSections
         appearance="segmented"
-        label={locale === "ar" ? "أقسام التقدم" : "Progress sections"}
+        label={l("Progress sections", "أقسام التقدم")}
         value={section}
         items={[
-          ["overview", locale === "ar" ? "ملخص" : "Overview"],
-          ["strength", locale === "ar" ? "القوة" : "Strength"],
-          ...(features?.cardio
-            ? [["cardio", locale === "ar" ? "الكارديو" : "Cardio"] as const]
-            : []),
-          ["body", locale === "ar" ? "الجسم" : "Body"],
-          ["photos", locale === "ar" ? "الصور" : "Photos"],
+          ["overview", l("Overview", "ملخص")],
+          ["strength", l("Strength", "القوة")],
+          ...(features?.cardio ? [["cardio", l("Cardio", "الكارديو")] as const] : []),
+          ["body", l("Body", "الجسم")],
+          ["photos", l("Photos", "الصور")],
         ]}
         onSelect={(section) =>
           void navigate({ search: { section: section === "overview" ? undefined : section } })
@@ -224,24 +170,23 @@ function Page() {
           <CardioPanel userId={user.id} progressOnly />
         ) : (
           <p role="status" className="mt-5 text-sm text-muted-foreground">
-            {locale === "ar"
-              ? "تعذر تأكيد إتاحة الكارديو. اتصل أو اختر قسماً آخر."
-              : "Cardio availability could not be confirmed. Reconnect or select another section."}
+            {l(
+              "Cardio availability could not be confirmed. Reconnect or select another section.",
+              "تعذر تأكيد إتاحة الكارديو. اتصل أو اختر قسماً آخر.",
+            )}
           </p>
         ))}
       {section === "overview" && (
         <>
           <MuscleHeatmap userId={user.id} />
           {overview.isPending && (
-            <LoadingPlaceholder
-              label={locale === "ar" ? "جارٍ تحميل الملخص…" : "Loading progress summary…"}
-            />
+            <LoadingPlaceholder label={l("Loading progress summary…", "جارٍ تحميل الملخص…")} />
           )}
           {overview.error && (
             <p role="alert">
-              {locale === "ar" ? "تعذر تحميل الملخص." : "Could not load summary."}
+              {l("Could not load summary.", "تعذر تحميل الملخص.")}
               <Button variant="outline" onClick={() => void overview.refetch()}>
-                {locale === "ar" ? "إعادة المحاولة" : "Retry summary"}
+                {l("Retry summary", "إعادة المحاولة")}
               </Button>
             </p>
           )}
@@ -256,21 +201,18 @@ function Page() {
       )}
       {section === "strength" && (
         <>
-          {isPending && (
-            <p role="status">
-              {locale === "ar" ? "جارٍ تحميل السجل…" : "Loading strength history…"}
-            </p>
-          )}
+          {isPending && <p role="status">{l("Loading strength history…", "جارٍ تحميل السجل…")}</p>}
           {!isPending && current && !series.length && (
             <p role="status" className="mt-3 text-sm text-muted-foreground">
-              {locale === "ar"
-                ? "لا توجد بيانات في هذه الفترة. جرّب كل الوقت."
-                : "No trend entries in this period. Try All time."}
+              {l(
+                "No trend entries in this period. Try All time.",
+                "لا توجد بيانات في هذه الفترة. جرّب كل الوقت.",
+              )}
             </p>
           )}
           {error && (
             <Button variant="outline" onClick={() => void refetch()}>
-              {locale === "ar" ? "إعادة المحاولة" : "Retry strength"}
+              {l("Retry strength", "إعادة المحاولة")}
             </Button>
           )}
           {/* A single stable control tree preserves keyboard focus even when a
@@ -311,7 +253,7 @@ function Page() {
             </label>
             <div
               role="group"
-              aria-label={locale === "ar" ? "فترة الرسم" : "Trend period"}
+              aria-label={l("Trend period", "فترة الرسم")}
               className="sliding-selection mt-3 flex gap-2"
             >
               {/* Period selection changes the view only; historical records remain untouched. */}
@@ -326,27 +268,21 @@ function Page() {
                     period === value ? "bg-raised text-foreground" : "text-muted-foreground"
                   }
                 >
-                  {value === "all"
-                    ? locale === "ar"
-                      ? "كل الوقت"
-                      : "All time"
-                    : value + " " + (locale === "ar" ? "يوماً" : "days")}
+                  {value === "all" ? l("All time", "كل الوقت") : value + " " + l("days", "يوماً")}
                 </Button>
               ))}
             </div>
             <details className="mt-3 rounded-lg bg-card px-3">
               <summary className="min-h-11 cursor-pointer py-3 text-sm">
-                {locale === "ar" ? "فلاتر إضافية" : "More strength filters"}
+                {l("More strength filters", "فلاتر إضافية")}
               </summary>
               {conventions.length > 0 && (
                 <label className="mt-4 block text-sm min-w-0 max-w-full">
-                  {locale === "ar" ? "أساس الحمل للأرقام القياسية" : "Record load convention"}
+                  {l("Record load convention", "أساس الحمل للأرقام القياسية")}
                   <NativeSelect
                     className="mt-2"
                     value={recordConvention}
-                    aria-label={
-                      locale === "ar" ? "أساس الحمل للأرقام القياسية" : "Record load convention"
-                    }
+                    aria-label={l("Record load convention", "أساس الحمل للأرقام القياسية")}
                     onChange={(event) => setLoadConvention(event.target.value)}
                   >
                     {conventions.map((value) => (
@@ -359,7 +295,7 @@ function Page() {
               )}
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <label className="text-sm">
-                  {locale === "ar" ? "البحث في التمارين" : "Search strength exercises"}
+                  {l("Search strength exercises", "البحث في التمارين")}
                   <Input
                     className="mt-1"
                     value={exerciseQuery}
@@ -367,23 +303,24 @@ function Page() {
                   />
                 </label>
                 <label className="text-sm min-w-0 max-w-full block">
-                  {locale === "ar" ? "فترة الرسم" : "Trend period"}
+                  {l("Trend period", "فترة الرسم")}
                   <NativeSelect
                     className="mt-2"
                     value={period}
                     onChange={(e) => setPeriod(e.target.value)}
                   >
-                    <option value="30">30 {locale === "ar" ? "يوماً" : "days"}</option>
-                    <option value="90">90 {locale === "ar" ? "يوماً" : "days"}</option>
-                    <option value="all">{locale === "ar" ? "كل الوقت" : "All time"}</option>
+                    <option value="30">30 {l("days", "يوماً")}</option>
+                    <option value="90">90 {l("days", "يوماً")}</option>
+                    <option value="all">{l("All time", "كل الوقت")}</option>
                   </NativeSelect>
                 </label>
               </div>
             </details>
             <p className="mt-2 text-xs text-muted-foreground">
-              {locale === "ar"
-                ? "الأرقام القياسية لكل الوقت؛ الفترة تغيّر الرسم فقط. يشمل السجل الجلسات المستوردة."
-                : "Records are all-time; the period changes the trend only. Includes imported history."}
+              {l(
+                "Records are all-time; the period changes the trend only. Includes imported history.",
+                "الأرقام القياسية لكل الوقت؛ الفترة تغيّر الرسم فقط. يشمل السجل الجلسات المستوردة.",
+              )}
             </p>
             {series.length > 1 && (
               <RecordComparison
@@ -410,9 +347,10 @@ function Page() {
             )}
             {series.length === 1 && (
               <p className="mt-4 rounded-lg bg-background p-4 text-sm text-muted-foreground">
-                {locale === "ar"
-                  ? "سجل واحد متاح. أكمل جلسة أخرى لإظهار اتجاه القوة."
-                  : "One record available. Complete another session to show a strength trend."}
+                {l(
+                  "One record available. Complete another session to show a strength trend.",
+                  "سجل واحد متاح. أكمل جلسة أخرى لإظهار اتجاه القوة.",
+                )}
               </p>
             )}
           </section>
@@ -435,9 +373,10 @@ function Page() {
             !error &&
             (prIds.length === 0 ? (
               <p className="mt-6 rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
-                {locale === "ar"
-                  ? "لا توجد أرقام ثنائية بأوزان لهذا الأساس. تُعرض أرقام الثبات ووزن الجسم والجانبين أعلاه عند توفرها."
-                  : "No bilateral weighted records for this convention. Timed, bodyweight and side records appear above when available."}
+                {l(
+                  "No bilateral weighted records for this convention. Timed, bodyweight and side records appear above when available.",
+                  "لا توجد أرقام ثنائية بأوزان لهذا الأساس. تُعرض أرقام الثبات ووزن الجسم والجانبين أعلاه عند توفرها.",
+                )}
               </p>
             ) : (
               <>
@@ -477,18 +416,16 @@ function Page() {
           {!!series.length && (
             <details className="mt-4 rounded-xl border border-border bg-card p-4">
               <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">
-                {locale === "ar" ? "بيانات الرسم" : "Trend data"}
+                {l("Trend data", "بيانات الرسم")}
               </summary>
               <div className="overflow-x-auto">
                 <table className="w-full text-start text-sm">
                   <caption className="mb-2 text-start">
-                    {locale === "ar"
-                      ? "بيانات الرسم: أقصى تكرار تقديري"
-                      : "Trend data: estimated 1RM"}
+                    {l("Trend data: estimated 1RM", "بيانات الرسم: أقصى تكرار تقديري")}
                   </caption>
                   <thead>
                     <tr>
-                      <th className="p-2 text-start">{locale === "ar" ? "التاريخ" : "Date"}</th>
+                      <th className="p-2 text-start">{l("Date", "التاريخ")}</th>
                       <th className="p-2 text-start">{wu}</th>
                     </tr>
                   </thead>

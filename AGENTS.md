@@ -5,8 +5,9 @@
 - Preserve existing work and check the working tree before editing. Follow the user's current instructions about commits, pushes, deployments and hosted changes.
 - Keep changes focused. Add comments that explain non-obvious decisions, invariants or recovery behavior; avoid restating the code.
 - Report what changed, the checks run and their results, remaining limitations, and the next relevant work. Do not claim unrun checks passed.
-- `src/routes` contains routes; `src/components` shared UI; `src/features` feature modules; `src/lib` shared utilities; `supabase/migrations` database history; `e2e` browser tests; and `scripts` verification and build tools.
-- See `docs/member-experience.md` for feature behavior and additional verification. For the premium redesign, use `docs/premium-ui-ux-refactor-plan.md` and keep `docs/premium-ui-ux-implementation.md` current.
+- `src/routes` contains routes; `src/components` shared UI used by several features; `src/features/<feature>` each feature's components, hooks and data access; `src/lib` shared utilities only; `supabase/migrations` database history; `e2e` browser tests; and `scripts` verification and build tools.
+- Route files do not query the database: put reads and writes in a feature data file (for example `features/today/load-today.ts`) and call it from the route. Query keys shared by more than one file come from `src/lib/query-keys.ts`. Inline bilingual copy uses `l(en, ar)` from `useI18n()`; keep `locale === "ar" ? … : …` for layout values such as text direction or sheet side.
+- See `docs/member-experience.md` for feature behavior and additional verification. The current design direction is `docs/forge-redesign-plan.md`; earlier plans are in `docs/archive/`.
 
 ## Security and backend
 

@@ -4,7 +4,7 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: vi.fn(), rpc: vi.fn(), auth: { getSession: vi.fn(), getUser: vi.fn() } },
 }));
 import { supabase } from "@/integrations/supabase/client";
-import { readMemberState } from "@/lib/member-store";
+import { readMemberState } from "@/features/offline/member-store";
 import { activityDay } from "@/lib/dates";
 import {
   cardioState,

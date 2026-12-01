@@ -82,6 +82,6 @@ features, not working controls in this flow. No exact 1:1 acceptance is claimed.
 `onboarding-training-preferences.tsx` collects context;
 `training-preferences-summary.tsx` shares its readable presentation;
 `onboarding-system-setup.tsx` and `onboarding-device-setup.tsx` handle optional
-post-completion screens. `src/lib/onboarding.ts` owns completion and
-`src/lib/onboarding-preferences.ts` owns client validation. Run the database
+post-completion screens. `src/features/onboarding/onboarding.ts` owns completion and
+`src/features/onboarding/onboarding-preferences.ts` owns client validation. Run the database
 contract with `npm run test:onboarding`; it is included in `test:database`.

@@ -1,3 +1,4 @@
+import { qk } from "@/lib/query-keys";
 import { MemberSections } from "@/components/member-sections";
 import { pageSection } from "@/lib/member-sections";
 import { createFileRoute } from "@tanstack/react-router";
@@ -8,19 +9,17 @@ import {
   repriceRedemptionIntent,
   sendRedemptionIntent,
   type RedemptionIntent,
-} from "@/lib/redemption-intents";
-import { watchMemberState } from "@/lib/member-store";
-import { setRewardsNew } from "@/lib/celebrate";
+} from "@/features/rewards/redemption-intents";
+import { watchMemberState } from "@/features/offline/member-store";
+import { celebrationMoves, setRewardsNew } from "@/features/rewards/celebrate";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { VanguardRoadmap } from "@/components/vanguard-roadmap";
-import { XpGuide } from "@/components/xp-guide";
+import { VanguardRoadmap } from "@/features/rewards/vanguard-roadmap";
+import { XpGuide } from "@/features/rewards/xp-guide";
 import { useFeedReactions } from "@/features/social/use-feed-reactions";
 import { loadPvActivity } from "@/features/rewards/load-pv-activity";
-import { ShareAchievement } from "@/components/share-achievement";
+import { ShareAchievement } from "@/features/rewards/share-achievement";
 import { useSinceLastVisit } from "@/hooks/use-since-last-visit";
-import { celebrationMoves } from "@/lib/celebrate";
-import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { RewardSummary } from "@/features/rewards/reward-summary";
@@ -116,9 +115,10 @@ function Page() {
         .catch(() => {
           if (alive)
             setRedemptionError(
-              locale === "ar"
-                ? "تعذر الحفظ على هذا الهاتف، لذلك لم يُرسل طلب المكافأة. حاول مرة أخرى."
-                : "This phone couldn't save it, so no reward request was sent. Try again.",
+              l(
+                "This phone couldn't save it, so no reward request was sent. Try again.",
+                "تعذر الحفظ على هذا الهاتف، لذلك لم يُرسل طلب المكافأة. حاول مرة أخرى.",
+              ),
             );
         });
     read();
@@ -127,7 +127,7 @@ function Page() {
       alive = false;
       stop();
     };
-  }, [user.id, locale]);
+  }, [user.id, l]);
 
   const {
     data,
@@ -135,7 +135,7 @@ function Page() {
     isPending: rewardsPending,
     refetch: retryRewards,
   } = useQuery({
-    queryKey: ["pv", user.id, section],
+    queryKey: qk.pv(user.id, section),
     enabled: section === "shop" || section === "activity",
     queryFn: () => loadPvActivity(user.id),
   });
@@ -199,8 +199,8 @@ function Page() {
     } finally {
       redemptionLock.current = false;
       setRedeeming(false);
-      void qc.invalidateQueries({ queryKey: ["pv", user.id] });
-      void qc.invalidateQueries({ queryKey: ["gamification", user.id] });
+      void qc.invalidateQueries({ queryKey: qk.pv(user.id) });
+      void qc.invalidateQueries({ queryKey: qk.gamification(user.id) });
     }
   }
   const title = (x: { title_en: string; title_ar: string | null } | null) =>

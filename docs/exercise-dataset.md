@@ -10,7 +10,7 @@ The user subsequently confirmed licensing for the full Gym Visual catalogue and 
 
 The catalogue resolver labels and credits Gym Visual media separately from MIT text, preserves written-guidance editorial status, does not create shared exercises or modify database approvals, and does not expose a catalogue-file download action. Media is fetched from pinned upstream URLs; managed hosting, offline media downloads and full mapping/content review remain future work. Generate the public reference manifest with `node scripts/build-exercise-visuals.mjs`.
 
-The dated review below records the earlier internal-preview implementation. Its statements about missing authorization and preview-only member access describe October 28, before the user's later licensing confirmation; see [the current implementation report](ux-ui-implementation.md) for delivery and verification details.
+The dated review below records the earlier internal-preview implementation. Its statements about missing authorization and preview-only member access describe October 28, before the user's later licensing confirmation; see [the current implementation report](archive/ux-ui-implementation.md) for delivery and verification details.
 
 ## License review
 
@@ -39,6 +39,6 @@ The preview is an internal design review implementation, not a declaration that 
 
 `node scripts/vendor-exercise-dataset.mjs` downloads only the pinned source JSON and legal notices. It emits an allowlisted text bundle and a separate manifest of upstream media paths. It validates source IDs, instructions and asset paths and fails if expected license markers disappear. Updates require explicitly reviewing a new revision and license terms.
 
-`npx vitest run src/lib/exercise-reference.test.ts` validates record coverage, duplicate prevention, media separation, attribution provenance and search behavior. TypeScript, changed-file ESLint, production build and browser checks are recorded in the implementation report when run. No physical-device or human exercise-content acceptance is implied.
+`npx vitest run src/features/exercises/exercise-reference.test.ts` validates record coverage, duplicate prevention, media separation, attribution provenance and search behavior. TypeScript, changed-file ESLint, production build and browser checks are recorded in the implementation report when run. No physical-device or human exercise-content acceptance is implied.
 
 Verified on 28 October 2026: all 136 unit tests passed; the production build passed; targeted Chromium tests passed for the dataset/editor/preview workflow and existing timed-set guidance/reload workflow (2 cases). The preview test checks opt-in media requests, illustration/GIF switching, unreviewed draft state, retained MIT provenance and no approved-media assignment. It uses mocked Supabase responses, not a live member mutation. Two original source assets were downloaded to ignored `artifacts/exercise-preview-source/` solely for the requested local visual check; test fallback assets keep the test independent of those local files. The rendered preview was inspected at `artifacts/exercise-brand-preview.png`. These artifacts are outside the app's public/build assets.

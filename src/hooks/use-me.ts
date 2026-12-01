@@ -1,12 +1,13 @@
+import { qk } from "@/lib/query-keys";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
   withConnectionTimeout,
   isTransientConnectionError,
   readOfflineIdentity,
-} from "@/lib/offline-access";
-import { readOfflineProfile, saveOfflineProfile } from "@/lib/offline-profile-cache";
-import { overlayPendingProfileSettings } from "@/lib/offline-profile-settings";
+} from "@/features/offline/offline-access";
+import { readOfflineProfile, saveOfflineProfile } from "@/features/offline/offline-profile-cache";
+import { overlayPendingProfileSettings } from "@/features/offline/offline-profile-settings";
 import type { Database } from "@/integrations/supabase/types";
 
 type MemberProfile = Database["public"]["Tables"]["profiles"]["Row"];
@@ -36,7 +37,7 @@ async function loadOfflineMemberContext(memberId: string, rolesUnavailable = fal
 const ROLE_RETRY_MS = 15000;
 export function useMe(memberId: string) {
   return useQuery({
-    queryKey: ["me", memberId],
+    queryKey: qk.me(memberId),
     networkMode: "always",
     retry: false,
     refetchInterval: (query) => (query.state.data?.rolesUnavailable ? ROLE_RETRY_MS : false),

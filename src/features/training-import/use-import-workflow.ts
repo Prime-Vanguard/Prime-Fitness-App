@@ -5,9 +5,9 @@ import {
   exactExerciseMapping,
   type ImportOptions,
   type ImportWorkout,
-} from "@/lib/training-import";
-import { importReceipt } from "@/lib/import-receipt";
-import { readMemberState, changeMemberState } from "@/lib/member-store";
+} from "@/features/training-import/training-import-data";
+import { importReceipt } from "@/features/training-import/import-receipt";
+import { readMemberState, changeMemberState } from "@/features/offline/member-store";
 import type { Json } from "@/integrations/supabase/types";
 import { useI18n } from "@/lib/i18n";
 import { useImportReview } from "./use-import-review";
@@ -126,7 +126,7 @@ export function useImportWorkflow(userId: string, enabled: boolean) {
       if (file.size > 20 * 1024 * 1024) throw new Error("CSV exceeds 20 MiB.");
       const text = await file.text();
       if (epoch !== parseEpoch.current) return;
-      const w = new Worker(new URL("../../lib/training-import.worker.ts", import.meta.url), {
+      const w = new Worker(new URL("./training-import.worker.ts", import.meta.url), {
         type: "module",
       });
       worker.current = w;

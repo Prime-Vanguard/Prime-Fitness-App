@@ -4,15 +4,15 @@ import { Input } from "@/components/ui/input";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Check, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { normalizeExercise } from "@/lib/exercise-guidance";
-import { TrainingTools } from "@/components/training-tools";
+import { normalizeExercise } from "@/features/exercises/exercise-guidance";
+import { TrainingTools } from "@/features/programs/training-tools";
 import { useI18n } from "@/lib/i18n";
-import { trainingLabel } from "@/lib/training-labels";
+import { trainingLabel } from "@/features/programs/training-labels";
 import { storedWeight, displayWeight, formatMeasure, type Units } from "@/lib/units";
 import { inputNumber } from "@/lib/numeric-input";
-import type { SetDraft } from "@/lib/workout-editor";
-import type { SetDetails } from "@/lib/training-model";
-import type { WorkoutSet } from "@/lib/workout-store";
+import type { SetDraft } from "@/features/workouts/workout-editor";
+import type { SetDetails } from "@/features/programs/training-model";
+import type { WorkoutSet } from "@/features/workouts/workout-store";
 import { AdvancedSetFields } from "./advanced-set-fields";
 
 /** Advanced exercise controls; the session owns draft and relationship changes. */

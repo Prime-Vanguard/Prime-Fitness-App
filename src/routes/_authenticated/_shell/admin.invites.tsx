@@ -1,16 +1,16 @@
 import { NativeSelect } from "@/components/ui/native-select";
-import { adminDate } from "@/lib/admin-format";
+import { adminDate } from "@/features/admin/admin-format";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMe } from "@/hooks/use-me";
 import { useI18n } from "@/lib/i18n";
 import { PageHeader } from "@/components/page-header";
-import { StaffSummary } from "@/components/staff-summary";
+import { StaffSummary } from "@/features/coach/staff-summary";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { AdminChangeReview, type AdminReview } from "@/components/admin-change-review";
-import { AdminEditorDrawer, AdminDraftWarning } from "@/components/admin-editor-drawer";
+import { AdminChangeReview, type AdminReview } from "@/features/admin/admin-change-review";
+import { AdminEditorDrawer, AdminDraftWarning } from "@/features/admin/admin-editor-drawer";
 import {
   createInvitation,
   invitationInput,
@@ -21,7 +21,7 @@ import {
   revokeInvitation,
   type Invitation,
   type InviteRole,
-} from "@/lib/admin-invites";
+} from "@/features/admin/admin-invites";
 
 export const Route = createFileRoute("/_authenticated/_shell/admin/invites")({
   validateSearch: inviteSearch,

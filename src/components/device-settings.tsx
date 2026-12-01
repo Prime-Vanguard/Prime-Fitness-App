@@ -5,10 +5,14 @@ import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/lib/i18n";
 import { celebrationSound, haptic, primeAudio, waterSound } from "@/lib/device-feedback";
 import { NativeSelect } from "@/components/ui/native-select";
-import { setCelebrationLevel, useCelebration, type CelebrationLevel } from "@/lib/celebrate";
-import { OfflinePreparationPanel } from "./offline-preparation-panel";
-import { StaffOfflineDownloads } from "./staff-offline-downloads";
-import { OfflineNutritionTargets } from "./offline-nutrition-targets";
+import {
+  setCelebrationLevel,
+  useCelebration,
+  type CelebrationLevel,
+} from "@/features/rewards/celebrate";
+import { OfflinePreparationPanel } from "@/features/offline/offline-preparation-panel";
+import { StaffOfflineDownloads } from "@/features/coach/staff-offline-downloads";
+import { OfflineNutritionTargets } from "@/features/offline/offline-nutrition-targets";
 
 // Keep the existing durable operations; this surface groups their review and recovery states.
 export function DeviceSettings({

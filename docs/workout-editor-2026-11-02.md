@@ -16,7 +16,7 @@ The subsequent [Nutrition follow-up](nutrition-architecture-2026-11-02.md) compl
 
 The hook receives narrow workout/change/online capabilities, units, an error callback and the existing command runner. It does not import a concrete workout controller hook or expose raw state setters. The session composes its typed state and actions with the card, planned-row and dialog components. Existing query keys, storage schemas and domain validators are preserved.
 
-`src/components/workout-session.tsx` decreased from **863 to 626 lines**. The editor hook is **290 lines**. View concerns such as dialogs, feature availability, rest preferences, recovery controls and finish/discard remain in the session; this does not claim all remaining architecture work is complete.
+`src/features/workouts/workout-session.tsx` decreased from **863 to 626 lines**. The editor hook is **290 lines**. View concerns such as dialogs, feature availability, rest preferences, recovery controls and finish/discard remain in the session; this does not claim all remaining architecture work is complete.
 
 ## Warm-up recovery fix
 

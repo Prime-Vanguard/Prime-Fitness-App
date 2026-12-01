@@ -1,11 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { Dumbbell } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ExerciseHero } from "@/components/exercise-hero";
+import { ExerciseHero } from "@/features/exercises/exercise-hero";
 import { useI18n } from "@/lib/i18n";
-import { exerciseWithSnapshot, type ExerciseGuidance } from "@/lib/exercise-guidance";
-import { trainingLabel } from "@/lib/training-labels";
-import type { PlanItem } from "@/lib/training-tools";
+import {
+  exerciseWithSnapshot,
+  type ExerciseGuidance,
+} from "@/features/exercises/exercise-guidance";
+import { trainingLabel } from "@/features/programs/training-labels";
+import type { PlanItem } from "@/features/programs/training-tools-data";
 
 /** Read-only dashboard presentation. Starting/synchronizing stays in Train. */
 export function TodaySessionHero({

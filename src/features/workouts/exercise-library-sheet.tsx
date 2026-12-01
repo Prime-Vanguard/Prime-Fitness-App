@@ -1,6 +1,6 @@
-import { ExerciseDiscovery } from "@/components/exercise-discovery";
+import { ExerciseDiscovery } from "@/features/exercises/exercise-discovery";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
-import type { ExerciseGuidance } from "@/lib/exercise-guidance";
+import type { ExerciseGuidance } from "@/features/exercises/exercise-guidance";
 import { useI18n } from "@/lib/i18n";
 
 /** The exercise library as a sheet, for adding exercises or swapping the active one. */

@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import { normalizePhoto } from "@/lib/photo-files";
+import { normalizePhoto } from "@/features/progress/photo-files";
 
 // Preview and frame a normalized photo locally; upload only after confirmation.
 export function AvatarCropDialog({
@@ -165,7 +165,7 @@ export function AvatarCropDialog({
     >
       <DialogContent
         className="flex max-h-[92dvh] flex-col overflow-y-auto sm:max-w-md [&>*]:shrink-0"
-        dir={locale === "ar" ? "rtl" : "ltr"}
+        dir={l("ltr", "rtl")}
       >
         <DialogHeader>
           <DialogTitle>{l("Crop profile photo", "قص صورة الملف الشخصي")}</DialogTitle>

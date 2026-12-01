@@ -1,19 +1,21 @@
+import { qk } from "@/lib/query-keys";
 import { NativeSelect } from "@/components/ui/native-select";
-import { adminDate } from "@/lib/admin-format";
+import { adminDate } from "@/features/admin/admin-format";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useMe } from "@/hooks/use-me";
 import { useI18n } from "@/lib/i18n";
-import { normalizeExercise } from "@/lib/exercise-guidance";
+import { normalizeExercise } from "@/features/exercises/exercise-guidance";
 import { PageHeader } from "@/components/page-header";
-import { StaffSummary } from "@/components/staff-summary";
+import { StaffSummary } from "@/features/coach/staff-summary";
 import { MemberSections } from "@/components/member-sections";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { AdminDraftWarning } from "@/components/admin-editor-drawer";
-import { PvClaimEditor, PvTaskManager } from "@/components/admin-pv-editors";
-import { loadClaimQueue, loadPvTasks, pvSearch } from "@/lib/admin-pv";
+import { AdminDraftWarning } from "@/features/admin/admin-editor-drawer";
+import { PvClaimEditor } from "@/features/admin/admin-pv-claim-editor";
+import { PvTaskManager } from "@/features/admin/admin-pv-editors";
+import { loadClaimQueue, loadPvTasks, pvSearch } from "@/features/admin/admin-pv";
 
 export const Route = createFileRoute("/_authenticated/_shell/admin/pv")({
   validateSearch: pvSearch,
@@ -52,13 +54,13 @@ function Page() {
       setVisited((old) => (old.includes(search.claim!) ? old : [...old, search.claim!]));
   }, [search.claim]);
   const queue = useQuery({
-    queryKey: ["admin-pv-queue", user.id, status],
+    queryKey: qk.adminPvQueue(user.id, status),
     enabled: allowed && section === "queue",
     retry: false,
     queryFn: ({ signal }) => loadClaimQueue(status, signal),
   });
   const tasks = useQuery({
-    queryKey: ["admin-pv-tasks", user.id],
+    queryKey: qk.adminPvTasks(user.id),
     enabled: allowed && section === "tasks",
     retry: false,
     queryFn: ({ signal }) => loadPvTasks(signal),

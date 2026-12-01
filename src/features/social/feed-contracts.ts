@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { activityDay } from "@/lib/dates";
-import type { WorkoutCompletion } from "@/lib/workout-completion";
+import type { WorkoutCompletion } from "@/features/workouts/workout-completion";
 
 const amount = z.coerce.number().finite().nonnegative();
 export const feedPost = z.object({

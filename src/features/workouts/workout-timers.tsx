@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { restSound, primeAudio } from "@/lib/device-feedback";
-import { celebrationLevel } from "@/lib/celebrate";
+import { celebrationLevel } from "@/features/rewards/celebrate";
 import { RestAlertSettings } from "./rest-alert-settings";
 import { toast } from "sonner";
 import { Hourglass } from "lucide-react";
@@ -33,14 +33,12 @@ export function SessionTime({ started }: { started: string }) {
 }
 export function HoldTimer({ started, onToggle }: { started: number | null; onToggle: () => void }) {
   const now = useClock();
-  const { locale } = useI18n();
+  const { locale, l } = useI18n();
   return (
     <Button variant="outline" className="mt-3 w-full" onClick={onToggle}>
       {started
-        ? `${locale === "ar" ? "إنهاء الثبات" : "Stop hold"} · ${formatDuration((now - started) / 1000)}`
-        : locale === "ar"
-          ? "بدء الثبات"
-          : "Start hold"}
+        ? `${l("Stop hold", "إنهاء الثبات")} · ${formatDuration((now - started) / 1000)}`
+        : l("Start hold", "بدء الثبات")}
     </Button>
   );
 }
@@ -65,7 +63,7 @@ export function RestTimer({
   const now = useClock(),
     done = useRef(0),
     dock = useRef<HTMLDivElement>(null);
-  const { locale, t } = useI18n();
+  const { locale, t, l } = useI18n();
   const [settings, setSettings] = useState(false),
     [custom, setCustom] = useState(String(seconds)),
     [saving, setSaving] = useState(false),
@@ -105,8 +103,10 @@ export function RestTimer({
         className="fixed inset-x-0 bottom-0 z-30 bg-card px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] md:inset-x-auto md:end-6 md:bottom-4 md:w-[min(48rem,calc(100%-8rem))] md:rounded-xl"
       >
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2">
-          <label className={`text-xs text-muted-foreground ${remaining > 0 ? "hidden" : ""}`}>
-            <span className="sr-only">{locale === "ar" ? "الراحة" : "Rest"}</span>
+          <label
+            className={`flex items-center gap-2 text-sm text-muted-foreground ${remaining > 0 ? "hidden" : ""}`}
+          >
+            <span>{l("Rest", "الراحة")}</span>
             <NativeSelect
               value={seconds}
               disabled={!ready || saving}
@@ -134,8 +134,8 @@ export function RestTimer({
             variant="ghost"
             size="icon"
             disabled={!ready || saving}
-            aria-label={locale === "ar" ? "إعداد الراحة" : "Rest settings"}
-            title={locale === "ar" ? "إعداد الراحة" : "Rest settings"}
+            aria-label={l("Rest settings", "إعداد الراحة")}
+            title={l("Rest settings", "إعداد الراحة")}
             onClick={() => {
               setCustom(String(seconds));
               setPreferenceError("");
@@ -173,9 +173,7 @@ export function RestTimer({
                   />
                 </svg>
                 <span>
-                  <span className="block text-xs text-muted-foreground">
-                    {locale === "ar" ? "راحة" : "Rest"}
-                  </span>
+                  <span className="block text-xs text-muted-foreground">{l("Rest", "راحة")}</span>
                   <strong
                     dir="ltr"
                     className={`font-display text-3xl font-bold leading-8 tabular-nums transition-colors ${remaining <= 10 ? "text-gold" : "text-foreground"}`}
@@ -189,7 +187,7 @@ export function RestTimer({
                   variant="outline"
                   size="icon"
                   className="border-transparent bg-background text-muted-foreground"
-                  aria-label={locale === "ar" ? "تقليل الراحة 15 ثانية" : "Shorten rest 15 seconds"}
+                  aria-label={l("Shorten rest 15 seconds", "تقليل الراحة 15 ثانية")}
                   onClick={() => adjust(Math.max(now, end - 15000))}
                 >
                   <bdi dir="ltr">−15</bdi>
@@ -198,7 +196,7 @@ export function RestTimer({
                   variant="outline"
                   size="icon"
                   className="border-transparent bg-background text-muted-foreground"
-                  aria-label={locale === "ar" ? "زيادة الراحة 15 ثانية" : "Extend rest 15 seconds"}
+                  aria-label={l("Extend rest 15 seconds", "زيادة الراحة 15 ثانية")}
                   onClick={() => adjust(end + 15000)}
                 >
                   <bdi dir="ltr">+15</bdi>
@@ -217,7 +215,7 @@ export function RestTimer({
                   onChange(Date.now() + seconds * 1000);
                 }}
               >
-                {locale === "ar" ? "بدء الراحة" : "Start rest"}
+                {l("Start rest", "بدء الراحة")}
               </Button>
             )
           )}
@@ -231,16 +229,15 @@ export function RestTimer({
       <Sheet open={settings} onOpenChange={setSettings}>
         <SheetContent side="bottom" className="rounded-t-2xl p-5">
           <div className="mx-auto max-w-lg space-y-4">
-            <SheetTitle>
-              {locale === "ar" ? "راحة هذا التمرين" : "Rest for this exercise slot"}
-            </SheetTitle>
+            <SheetTitle>{l("Rest for this exercise slot", "راحة هذا التمرين")}</SheetTitle>
             <SheetDescription>
-              {locale === "ar"
-                ? "يُحفظ لهذا العضو وهذه الخانة. لا تتغير بقية التمارين. المدة من 15 إلى 600 ثانية."
-                : "Saved for this member and slot. Other exercises keep their settings. Choose 15–600 seconds."}
+              {l(
+                "Saved for this member and slot. Other exercises keep their settings. Choose 15–600 seconds.",
+                "يُحفظ لهذا العضو وهذه الخانة. لا تتغير بقية التمارين. المدة من 15 إلى 600 ثانية.",
+              )}
             </SheetDescription>
             <label className="block text-sm">
-              {locale === "ar" ? "الثواني" : "Seconds"}
+              {l("Seconds", "الثواني")}
               <Input
                 inputMode="numeric"
                 value={custom}

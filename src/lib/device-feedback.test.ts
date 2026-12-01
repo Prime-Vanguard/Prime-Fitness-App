@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { saveRestPreferences } from "./rest-preferences";
+import { saveRestPreferences } from "@/features/workouts/rest-preferences";
 beforeEach(() => {
   localStorage.clear();
   vi.resetModules();

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { readMemberState, changeMemberState } from "@/lib/member-store";
-import { deviceScope } from "@/lib/device-scope";
+import { readMemberState, changeMemberState } from "@/features/offline/member-store";
+import { deviceScope } from "@/features/offline/device-scope";
 import { activityDay, addDays } from "@/lib/dates";
 import {
   authorizeQueuedSync,
@@ -9,7 +9,7 @@ import {
   queuedSyncAuthorization,
   isRetryableSyncFailure,
   SyncRequestError,
-} from "@/lib/queued-sync-access";
+} from "@/features/offline/queued-sync-access";
 import { featureCall } from "@/features/experience/api";
 import type { Json } from "@/integrations/supabase/types";
 import {

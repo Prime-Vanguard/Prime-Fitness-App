@@ -15,16 +15,16 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { MemberSections } from "@/components/member-sections";
 import { SelectionIndicator } from "@/components/selection-indicator";
-import { ExerciseThumbnail } from "@/components/exercise-thumbnail";
-import { ExerciseDetail } from "@/components/exercise-detail";
+import { ExerciseThumbnail } from "@/features/exercises/exercise-thumbnail";
+import { ExerciseDetail } from "@/features/exercises/exercise-detail";
 import {
   discoverExercises,
   isCardioReference,
   exerciseEquipment,
   type ExerciseGuidance,
-} from "@/lib/exercise-guidance";
-import { exerciseClassification } from "@/lib/exercise-classification";
-import { trainingLabel } from "@/lib/training-labels";
+} from "@/features/exercises/exercise-guidance";
+import { exerciseClassification } from "@/features/exercises/exercise-classification";
+import { trainingLabel } from "@/features/programs/training-labels";
 import { useI18n } from "@/lib/i18n";
 import { pickerResults, PICKER_PAGE_SIZE, type PickerView } from "./exercise-picker-model";
 import { rememberPickerChoices } from "./exercise-picker-store";

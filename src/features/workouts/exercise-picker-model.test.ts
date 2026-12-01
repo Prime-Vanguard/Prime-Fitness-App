@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ExerciseGuidance } from "@/lib/exercise-guidance";
+import type { ExerciseGuidance } from "@/features/exercises/exercise-guidance";
 import { pickerResults } from "./exercise-picker-model";
 const row = (
   id: string,

@@ -5,16 +5,19 @@ import { Dumbbell, Menu, User } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { toast } from "sonner";
 import { signOutMember } from "@/integrations/supabase/client";
-import { changeMemberState } from "@/lib/member-store";
-import { signOutHistory } from "@/lib/offline-history-storage";
-import { changeStaffOfflineSummaries, readStaffOfflineSummaries } from "@/lib/staff-offline-store";
-import { WorkoutCompletionRefresh } from "@/components/workout-sync";
-import { MemberSync } from "@/components/member-sync";
-import { StaffOfflineRevalidation } from "@/components/staff-offline-downloads";
-import { AutomaticOfflinePreparation } from "@/components/automatic-offline-preparation";
+import { changeMemberState } from "@/features/offline/member-store";
+import { signOutHistory } from "@/features/offline/offline-history-storage";
+import {
+  changeStaffOfflineSummaries,
+  readStaffOfflineSummaries,
+} from "@/features/coach/staff-offline-store";
+import { WorkoutCompletionRefresh } from "@/features/offline/workout-sync";
+import { MemberSync } from "@/features/offline/member-sync";
+import { StaffOfflineRevalidation } from "@/features/coach/staff-offline-downloads";
+import { AutomaticOfflinePreparation } from "@/features/offline/automatic-offline-preparation";
 import { useTrainingFeatures } from "@/hooks/use-training-features";
 import { haptic } from "@/lib/device-feedback";
-import { LevelUpWatcher } from "@/components/level-up-watcher";
+import { LevelUpWatcher } from "@/features/rewards/level-up-watcher";
 import { NotificationBell } from "@/components/notification-bell";
 import { useMe } from "@/hooks/use-me";
 import { stripAppBase } from "@/lib/app-path";
@@ -57,7 +60,7 @@ function Shell() {
   const location = useLocation();
   const path = stripAppBase(location.pathname).replace(/\/$/, "") || "/";
   const adminRoute = path === "/admin" || path.startsWith("/admin/");
-  const { t, locale, setLocale } = useI18n();
+  const { t, locale, setLocale, l } = useI18n();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -205,7 +208,7 @@ function Shell() {
           href="#main-content"
           className="fixed start-4 top-2 z-[100] -translate-y-24 rounded-lg bg-primary px-4 py-3 text-primary-foreground focus:translate-y-0"
         >
-          {locale === "ar" ? "تخطى إلى المحتوى" : "Skip to content"}
+          {l("Skip to content", "تخطى إلى المحتوى")}
         </a>
         <aside
           className={
@@ -252,7 +255,7 @@ function Shell() {
             {/* Profile lives in the menu and on Today; no duplicate icon on phones. */}
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger asChild>
-                <button className={controlClass} aria-label={locale === "ar" ? "القائمة" : "Menu"}>
+                <button className={controlClass} aria-label={l("Menu", "القائمة")}>
                   <Menu className="h-5 w-5" />
                 </button>
               </SheetTrigger>
@@ -260,7 +263,7 @@ function Shell() {
                 side={locale === "ar" ? "left" : "right"}
                 className="flex w-72 max-w-[calc(100vw-1rem)] flex-col overflow-hidden border-border bg-sidebar p-0"
               >
-                <SheetTitle className="sr-only">{locale === "ar" ? "القائمة" : "Menu"}</SheetTitle>
+                <SheetTitle className="sr-only">{l("Menu", "القائمة")}</SheetTitle>
                 <WorkspaceNavigation {...navigationProps} drawer />
               </SheetContent>
             </Sheet>
@@ -305,16 +308,17 @@ function Shell() {
               </div>
             </header>
           )}
-          {/* Staff tables use the wider reference canvas; member reading width stays bounded. */}
+          {/* Staff tables use the wider reference canvas; member pages keep a phone-like reading width. */}
           <div
             ref={pageRef}
-            className={`app-page-flow mx-auto w-full ${adminRoute ? "max-w-[1440px]" : "max-w-[960px]"}`}
+            className={`app-page-flow mx-auto w-full ${adminRoute ? "max-w-[1440px]" : "max-w-[760px]"}`}
           >
             {data?.profile && !data.offlineAccountPrepared && (
               <p role="status" className="my-4 rounded-lg border border-gold/40 p-3 text-sm">
-                {locale === "ar"
-                  ? "تعذر تجهيز بيانات حسابك للاستخدام دون اتصال. يمكنك الاستمرار عبر الإنترنت؛ تحقق من مساحة التخزين وإعدادات المتصفح ثم أعد تحميل التطبيق."
-                  : "Your account details could not be prepared for offline use. You can continue online; check device storage and browser settings, then reload the app."}
+                {l(
+                  "Your account details could not be prepared for offline use. You can continue online; check device storage and browser settings, then reload the app.",
+                  "تعذر تجهيز بيانات حسابك للاستخدام دون اتصال. يمكنك الاستمرار عبر الإنترنت؛ تحقق من مساحة التخزين وإعدادات المتصفح ثم أعد تحميل التطبيق.",
+                )}
               </p>
             )}
             {adminRoute && (permissionError || !data || !data.isAdmin) ? (
@@ -324,19 +328,16 @@ function Shell() {
                   className="mt-6 text-sm text-muted-foreground"
                 >
                   {permissionError
-                    ? locale === "ar"
-                      ? "تعذر التحقق من الصلاحيات. أعد الاتصال وحاول مرة أخرى."
-                      : "Permissions could not be verified. Reconnect and try again."
+                    ? l(
+                        "Permissions could not be verified. Reconnect and try again.",
+                        "تعذر التحقق من الصلاحيات. أعد الاتصال وحاول مرة أخرى.",
+                      )
                     : !data
-                      ? locale === "ar"
-                        ? "جارٍ التحقق من الصلاحيات…"
-                        : "Checking permissions…"
+                      ? l("Checking permissions…", "جارٍ التحقق من الصلاحيات…")
                       : t("notAllowed")}
                 </p>
                 <Button asChild variant="outline" className="mt-4">
-                  <Link to="/today">
-                    {locale === "ar" ? "العودة إلى لياقتي" : "Return to My Fitness"}
-                  </Link>
+                  <Link to="/today">{l("Return to My Fitness", "العودة إلى لياقتي")}</Link>
                 </Button>
               </div>
             ) : (
@@ -381,9 +382,7 @@ function Shell() {
               <span className="text-xs text-muted-foreground">
                 {workout.phase === "active"
                   ? t("continueWorkout")
-                  : locale === "ar"
-                    ? "بانتظار تأكيد المزامنة"
-                    : "Waiting for sync confirmation"}
+                  : l("Waiting for sync confirmation", "بانتظار تأكيد المزامنة")}
               </span>
             </span>
             <Dumbbell className="h-5 w-5 shrink-0 text-gold" />

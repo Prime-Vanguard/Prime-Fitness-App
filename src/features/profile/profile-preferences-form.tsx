@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import { useI18n, type Locale } from "@/lib/i18n";
-import type { profileSettingsStatus } from "@/lib/offline-profile-settings";
+import type { profileSettingsStatus } from "@/features/offline/offline-profile-settings";
 
 /** Preference fields; the route owns the drafts, the unsaved-changes guard and saving. */
 export function ProfilePreferencesForm({

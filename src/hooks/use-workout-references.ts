@@ -5,7 +5,7 @@ import {
   readRestPreference,
   saveRestPreference,
   type PreviousContext,
-} from "@/lib/workout-references";
+} from "@/features/workouts/workout-references";
 
 export function usePreviousPerformance(context: PreviousContext, online: boolean) {
   return useQuery({

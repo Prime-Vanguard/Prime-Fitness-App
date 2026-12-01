@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Award } from "lucide-react";
-import { BadgeArt } from "@/components/badge-art";
+import { BadgeArt } from "@/features/rewards/badge-art";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
-import { badgeArt, badgeProgress, RARITY_LABEL, type Rarity } from "@/lib/badges";
+import { badgeArt, badgeProgress, RARITY_LABEL, type Rarity } from "@/features/rewards/badges";
 import { useI18n } from "@/lib/i18n";
 import { numberLocale } from "@/lib/number-locale";
 
@@ -124,7 +124,7 @@ export function BadgesPanel({ userId }: { userId: string }) {
                 <p className="text-sm tabular-nums text-gold">
                   {b.unlockedAt
                     ? `${l("Earned", "حصلت عليه")} ${new Date(b.unlockedAt).toLocaleDateString(
-                        locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
+                        l("en-GB", "ar-EG-u-nu-latn"),
                         {
                           timeZone: "Africa/Cairo",
                           day: "numeric",

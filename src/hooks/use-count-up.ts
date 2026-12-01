@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { celebrationLevel, celebrationMoves } from "@/lib/celebrate";
+import { celebrationLevel, celebrationMoves } from "@/features/rewards/celebrate";
 
 /**
  * Counts from `from` to `to` once on mount (ease-out). Shows `to` at once when motion is

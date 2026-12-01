@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { appPath } from "@/lib/app-path";
-import type { ExerciseGuidance } from "@/lib/exercise-guidance";
+import type { ExerciseGuidance } from "@/features/exercises/exercise-guidance";
 import {
   catalogueVisual,
   indexVisualCatalogue,
   visualCatalogueSchema,
-} from "@/lib/exercise-visuals";
+} from "@/features/exercises/exercise-visuals";
 
 /** Public catalogue metadata only; does not persist or change exercise editorial review. */
 export function useExerciseVisual(exercise: ExerciseGuidance | undefined, enabled = true) {

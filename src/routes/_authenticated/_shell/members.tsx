@@ -1,3 +1,4 @@
+import { qk } from "@/lib/query-keys";
 import { NativeSelect } from "@/components/ui/native-select";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -8,9 +9,8 @@ import { useActivityDay } from "@/hooks/use-activity-day";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { StaffSummaryDownloadButton } from "@/components/staff-offline-downloads";
-import { levelFor, rankFor } from "@/lib/levels";
-import { supabase } from "@/integrations/supabase/client";
+import { StaffSummaryDownloadButton } from "@/features/coach/staff-offline-downloads";
+import { levelFor, loadLevelThresholds, rankFor } from "@/features/rewards/levels";
 import {
   loadCoachRoster,
   loadRosterSummaries,
@@ -18,7 +18,7 @@ import {
   rosterSearch,
   rosterRouteSearch,
   ROSTER_PAGE_SIZE,
-} from "@/lib/coach-roster";
+} from "@/features/coach/coach-roster";
 export const Route = createFileRoute("/_authenticated/_shell/members")({
   head: () => ({
     meta: [
@@ -48,7 +48,7 @@ function Page() {
     !!me?.profile?.access_active &&
     (me.isAdmin || me.roles.includes("coach") || me.roles.includes("pod_leader"));
   const roster = useQuery({
-    queryKey: ["my-members", user.id, me?.roles],
+    queryKey: qk.myMembers(user.id, me?.roles),
     enabled: allowed,
     queryFn: ({ signal }) => loadCoachRoster(user.id, signal),
   });
@@ -66,14 +66,7 @@ function Page() {
   const thresholds = useQuery({
     queryKey: ["roster-thresholds", user.id],
     enabled: allowed,
-    queryFn: async () => {
-      const result = await supabase
-        .from("level_thresholds")
-        .select("level,xp_required")
-        .order("level");
-      if (result.error) throw result.error;
-      return result.data;
-    },
+    queryFn: loadLevelThresholds,
   });
   const stats = new Map((summaries.data ?? []).map((row) => [row.id, row]));
   const update = (values: Partial<typeof search>) =>

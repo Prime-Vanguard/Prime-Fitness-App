@@ -1,15 +1,21 @@
+import { qk } from "@/lib/query-keys";
 import { createFileRoute, Link, useBlocker } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { useI18n } from "@/lib/i18n";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { AdminPersonPicker } from "@/components/admin-person-picker";
-import { AdminChangeReview, type AdminReview } from "@/components/admin-change-review";
-import { saveAdminTargets, sameTargets, type TargetRow } from "@/lib/admin-member-write";
+import { AdminPersonPicker } from "@/features/admin/admin-person-picker";
+import { AdminChangeReview, type AdminReview } from "@/features/admin/admin-change-review";
+import {
+  loadNutritionTargets,
+  loadProfileDirectory,
+  sameTargets,
+  saveAdminTargets,
+  type TargetRow,
+} from "@/features/admin/admin-member-write";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -21,12 +27,11 @@ import {
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
 import { targetInput } from "@/lib/numeric-input";
-import { fetchAll } from "@/lib/pagination";
 import {
   downloadOfflineTargets,
   loadOfflineTargetForReview,
   markTargetDraftConfirmed,
-} from "@/lib/offline-target-drafts";
+} from "@/features/offline/offline-target-drafts";
 
 export const Route = createFileRoute("/_authenticated/_shell/admin/targets")({
   head: () => ({
@@ -57,7 +62,7 @@ function formOf(row: TargetRow | null): Form {
 function Targets() {
   const { user } = Route.useRouteContext();
   const { data: me } = useMe(user.id);
-  const { t, locale } = useI18n();
+  const { t, locale, l } = useI18n();
   const [memberId, setMemberId] = useState("");
   const [visited, setVisited] = useState<string[]>([]);
   const [dirtyMembers, setDirtyMembers] = useState<Record<string, boolean>>({});
@@ -76,40 +81,29 @@ function Targets() {
   const members = useQuery({
     queryKey: ["all-profiles", user.id],
     enabled: allowed,
-    queryFn: () =>
-      fetchAll(
-        (from, to) =>
-          supabase
-            .from("profiles")
-            .select("id,display_name,email")
-            .order("display_name")
-            .order("id")
-            .range(from, to),
-        (row) => row.id,
-      ),
+    queryFn: loadProfileDirectory,
   });
   if (me && !allowed) return <p className="mt-10 text-muted-foreground">{t("notAllowed")}</p>;
   return (
     <>
       <PageHeader
-        eyebrow={locale === "ar" ? "مساحة التغذية" : "Nutrition workspace"}
+        eyebrow={l("Nutrition workspace", "مساحة التغذية")}
         eyebrowTone="accent"
         title={t("targets")}
       />
       <p className="mt-3 max-w-3xl text-sm text-muted-foreground">
-        {locale === "ar"
-          ? "اختر عضواً، وعدّل أهدافه اليومية، ثم راجع القيم المحفوظة والمقترحة قبل التأكيد."
-          : "Choose a member, adjust their daily targets, then review the saved and proposed values before confirming."}
+        {l(
+          "Choose a member, adjust their daily targets, then review the saved and proposed values before confirming.",
+          "اختر عضواً، وعدّل أهدافه اليومية، ثم راجع القيم المحفوظة والمقترحة قبل التأكيد.",
+        )}
       </p>
       <div className="mt-6 max-w-3xl space-y-5 rounded-xl border border-border bg-card p-4 sm:p-6">
-        {members.isPending && (
-          <p role="status">{locale === "ar" ? "جارٍ تحميل الأعضاء…" : "Loading members…"}</p>
-        )}
+        {members.isPending && <p role="status">{l("Loading members…", "جارٍ تحميل الأعضاء…")}</p>}
         {members.error && (
           <div role="alert" className="text-sm text-destructive">
             {members.error.message}
             <Button variant="ghost" onClick={() => void members.refetch()}>
-              {locale === "ar" ? "إعادة المحاولة" : "Retry members"}
+              {l("Retry members", "إعادة المحاولة")}
             </Button>
           </div>
         )}
@@ -130,9 +124,10 @@ function Targets() {
             role="status"
             className="rounded-xl border border-dashed border-border p-5 text-sm text-muted-foreground"
           >
-            {locale === "ar"
-              ? "اختر عضواً لعرض أهدافه المحفوظة. لن تتغير أي قيم حتى مراجعتها وتأكيدها."
-              : "Select a member to view their saved targets. Values change only after review and confirmation."}
+            {l(
+              "Select a member to view their saved targets. Values change only after review and confirmation.",
+              "اختر عضواً لعرض أهدافه المحفوظة. لن تتغير أي قيم حتى مراجعتها وتأكيدها.",
+            )}
           </p>
         )}
         {/* Visited editors stay mounted so switching members never replaces a draft. */}
@@ -164,24 +159,23 @@ function Targets() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {locale === "ar" ? "توجد أهداف غير محفوظة" : "Unsaved target drafts"}
+              {l("Unsaved target drafts", "توجد أهداف غير محفوظة")}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {locale === "ar"
-                ? "مغادرة الصفحة تزيل جميع مسودات الأهداف غير المحفوظة."
-                : "Leaving this page discards all unsaved member target drafts."}
+              {l(
+                "Leaving this page discards all unsaved member target drafts.",
+                "مغادرة الصفحة تزيل جميع مسودات الأهداف غير المحفوظة.",
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>
-              {locale === "ar" ? "متابعة التعديل" : "Keep editing"}
-            </AlertDialogCancel>
+            <AlertDialogCancel>{l("Keep editing", "متابعة التعديل")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 if (blocker.status === "blocked") blocker.proceed();
               }}
             >
-              {locale === "ar" ? "إزالة المسودات والمتابعة" : "Discard and continue"}
+              {l("Discard and continue", "إزالة المسودات والمتابعة")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -219,17 +213,9 @@ function TargetEditor({
   const [offlineNotice, setOfflineNotice] = useState("");
   const offlineOperation = useRef(false);
   const current = useQuery({
-    queryKey: ["targets", member, actor],
+    queryKey: qk.targets(member, actor),
     enabled,
-    queryFn: async () => {
-      const result = await supabase
-        .from("nutrition_targets")
-        .select("*")
-        .eq("member_id", member)
-        .maybeSingle();
-      if (result.error) throw result.error;
-      return result.data;
-    },
+    queryFn: () => loadNutritionTargets(member),
   });
   useEffect(() => {
     // Background refreshes must not replace a captured editing baseline.
@@ -282,7 +268,7 @@ function TargetEditor({
         setOfflineNotice(l("No saved draft for this member.", "لا توجد مسودة محفوظة لهذا العضو."));
         return;
       }
-      qc.setQueryData(["targets", member, actor], loaded.baseline);
+      qc.setQueryData(qk.targets(member, actor), loaded.baseline);
       setDraft({ baseline: loaded.baseline, form: loaded.form, deviceRevision: loaded.revision });
       setSaved(false);
       setOfflineNotice(
@@ -362,14 +348,14 @@ function TargetEditor({
           );
           setDraft({ baseline: accepted, form: formOf(accepted) });
           setSaved(true);
-          qc.setQueryData(["targets", member, actor], accepted);
-          void qc.invalidateQueries({ queryKey: ["targets", member] });
-          void qc.invalidateQueries({ queryKey: ["coach-member-nutrition", actor, member] });
+          qc.setQueryData(qk.targets(member, actor), accepted);
+          void qc.invalidateQueries({ queryKey: qk.targets(member) });
+          void qc.invalidateQueries({ queryKey: qk.coachMemberNutrition(actor, member) });
           if (draft.deviceRevision) {
             try {
               await markTargetDraftConfirmed(actor, member, draft.deviceRevision, accepted);
               setOfflineNotice("");
-              void qc.invalidateQueries({ queryKey: ["offline-nutrition-targets", actor] });
+              void qc.invalidateQueries({ queryKey: qk.offlineNutritionTargets(actor) });
             } catch {
               setOfflineNotice(
                 l(

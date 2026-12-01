@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(), read: vi.fn(), write: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: mocks.rpc } }));
-vi.mock("@/lib/member-store", () => ({
+vi.mock("@/features/offline/member-store", () => ({
   readMemberState: mocks.read,
   changeMemberState: mocks.write,
 }));

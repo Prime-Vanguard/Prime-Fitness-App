@@ -1,11 +1,11 @@
 import { useRecordFeedback } from "@/hooks/use-record-feedback";
-import { muscleLabel } from "@/lib/muscle-volume";
-import { exerciseClassification } from "@/lib/exercise-classification";
+import { muscleLabel } from "@/features/progress/muscle-volume";
+import { exerciseClassification } from "@/features/exercises/exercise-classification";
 import { formatDuration } from "@/lib/duration";
 import { useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { priorBests } from "@/lib/prior-bests";
-import { bestWorkingSet, e1rm } from "@/lib/records";
+import { priorBests } from "@/features/progress/prior-bests";
+import { bestWorkingSet, e1rm } from "@/features/progress/records";
 import {
   Check,
   ChevronDown,
@@ -19,13 +19,13 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { ExerciseThumbnail } from "@/components/exercise-thumbnail";
+import { ExerciseThumbnail } from "@/features/exercises/exercise-thumbnail";
 import { useI18n } from "@/lib/i18n";
-import { trainingLabel } from "@/lib/training-labels";
-import { workingCount } from "@/lib/workout-editor";
+import { trainingLabel } from "@/features/programs/training-labels";
+import { workingCount } from "@/features/workouts/workout-editor";
 import { displayWeight, formatMeasure, weightUnit, type Units } from "@/lib/units";
-import type { WorkoutSet } from "@/lib/workout-store";
-import type { ExerciseGuidance } from "@/lib/exercise-guidance";
+import type { WorkoutSet } from "@/features/workouts/workout-store";
+import type { ExerciseGuidance } from "@/features/exercises/exercise-guidance";
 
 /** Card presentation consumes rows and callbacks, never the persistence controller. */
 export function WorkoutExerciseCard({

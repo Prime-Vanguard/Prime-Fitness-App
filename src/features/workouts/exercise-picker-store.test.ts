@@ -37,7 +37,7 @@ vi.mock("@/integrations/supabase/client", () => ({
     },
   },
 }));
-import { changeMemberState, readMemberState } from "@/lib/member-store";
+import { changeMemberState, readMemberState } from "@/features/offline/member-store";
 import {
   decodePickerPreferences,
   loadPickerHistory,

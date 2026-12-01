@@ -1,10 +1,10 @@
-import { FoodSaveState } from "@/components/food-save-state";
+import { FoodSaveState } from "@/features/nutrition/food-save-state";
 import { useRecordFeedback } from "@/hooks/use-record-feedback";
 import { createFileRoute } from "@tanstack/react-router";
 import { Droplet, Trash2, Pencil, Plus } from "lucide-react";
-import { WaterTank } from "@/components/water-tank";
-import { WaterEntries } from "@/components/water-entries";
-import { foodUndoEntries, type FoodUndo } from "@/lib/nutrition-entries";
+import { WaterTank } from "@/features/nutrition/water-tank";
+import { WaterEntries } from "@/features/nutrition/water-entries";
+import { foodUndoEntries, type FoodUndo } from "@/features/nutrition/nutrition-entries";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,7 +12,7 @@ import { useI18n, type TKey } from "@/lib/i18n";
 import { useTrainingFeatures } from "@/hooks/use-training-features";
 import { activityDay } from "@/lib/dates";
 import { useActivityDay } from "@/hooks/use-activity-day";
-import { validActivityDate } from "@/lib/training-search";
+import { validActivityDate } from "@/features/programs/training-search";
 import { MEALS, type NutritionSearch } from "@/features/nutrition/contracts";
 import { useNutritionData } from "@/features/nutrition/use-nutrition-data";
 import { useNutritionWorkflow } from "@/features/nutrition/use-nutrition-workflow";
@@ -54,7 +54,7 @@ function Page() {
   const { user } = Route.useRouteContext();
   const { data: features } = useTrainingFeatures(user.id);
   const currentDay = useActivityDay();
-  const { t, locale } = useI18n();
+  const { t, locale, l } = useI18n();
   const search = Route.useSearch(),
     navigate = Route.useNavigate();
   const day = search.day ?? currentDay;
@@ -108,10 +108,10 @@ function Page() {
   try {
     undos = foodUndoEntries(local.references);
   } catch {
-    recoveryError =
-      locale === "ar"
-        ? "تعذر قراءة بيانات الاستعادة. صدّر نسخة الجهاز قبل إزالتها."
-        : "Could not read recovery data. Export device data before removing it.";
+    recoveryError = l(
+      "Could not read recovery data. Export device data before removing it.",
+      "تعذر قراءة بيانات الاستعادة. صدّر نسخة الجهاز قبل إزالتها.",
+    );
   }
 
   return (
@@ -126,7 +126,7 @@ function Page() {
       )}
       {!!undos.length && (
         <section
-          aria-label={locale === "ar" ? "استعادة الطعام المحذوف" : "Deleted food recovery"}
+          aria-label={l("Deleted food recovery", "استعادة الطعام المحذوف")}
           className="mt-4 space-y-3 rounded-xl border border-gold/40 p-4"
         >
           {undos.map((undo) => (
@@ -134,16 +134,10 @@ function Page() {
               <span className="min-w-0 flex-1 break-words">
                 {undo.record.name} · {undo.record.log_date} ·{" "}
                 {undo.status === "deleting"
-                  ? locale === "ar"
-                    ? "حالة الحذف غير مؤكدة"
-                    : "Deletion status unconfirmed"
+                  ? l("Deletion status unconfirmed", "حالة الحذف غير مؤكدة")
                   : undo.mode === "queued"
-                    ? locale === "ar"
-                      ? "أُزيل من الجهاز؛ الاستعادة متاحة"
-                      : "Removed on device; Undo available"
-                    : locale === "ar"
-                      ? "حُذف؛ الاستعادة متاحة"
-                      : "Deleted; Undo available"}
+                    ? l("Removed on device; Undo available", "أُزيل من الجهاز؛ الاستعادة متاحة")
+                    : l("Deleted; Undo available", "حُذف؛ الاستعادة متاحة")}
               </span>
               {undo.status === "deleting" && (
                 <Button
@@ -151,24 +145,24 @@ function Page() {
                   disabled={adding}
                   onClick={() => void workflow.finishDeletion(undo)}
                 >
-                  {locale === "ar" ? "تحقق من الحذف" : "Check deletion"}
+                  {l("Check deletion", "تحقق من الحذف")}
                 </Button>
               )}
               <Button
                 variant="outline"
                 disabled={adding}
-                aria-label={`${locale === "ar" ? "استعادة" : "Undo delete"} ${undo.record.name}`}
+                aria-label={`${l("Undo delete", "استعادة")} ${undo.record.name}`}
                 onClick={() => void workflow.restore(undo)}
               >
-                {locale === "ar" ? "استعادة" : "Undo"}
+                {l("Undo", "استعادة")}
               </Button>
               <Button
                 variant="ghost"
                 disabled={adding}
-                aria-label={`${locale === "ar" ? "تجاهل الاستعادة" : "Dismiss undo"} ${undo.record.name}`}
+                aria-label={`${l("Dismiss undo", "تجاهل الاستعادة")} ${undo.record.name}`}
                 onClick={() => void workflow.dismiss(undo)}
               >
-                {locale === "ar" ? "تجاهل" : "Dismiss"}
+                {l("Dismiss", "تجاهل")}
               </Button>
             </div>
           ))}
@@ -176,33 +170,30 @@ function Page() {
       )}
       {loadError && (
         <p role="alert">
-          {locale === "ar"
-            ? "تعذر التحديث. بتشوف المحفوظ على موبايلك."
-            : "Couldn't refresh. You're seeing what's saved on this phone."}
+          {l(
+            "Couldn't refresh. You're seeing what's saved on this phone.",
+            "تعذر التحديث. بتشوف المحفوظ على موبايلك.",
+          )}
           <Button variant="outline" onClick={() => void retryNutrition()}>
-            {locale === "ar" ? "إعادة المحاولة" : "Retry nutrition"}
+            {l("Retry nutrition", "إعادة المحاولة")}
           </Button>
         </p>
       )}
       {features?.offline && (
         <p className="mt-2 text-xs text-muted-foreground">
-          {locale === "ar"
-            ? "آخر 7 أيام شغالة من غير نت. الـXP بتوصل بعد ما ترجع أونلاين."
-            : "The last 7 days work offline. XP arrives after you reconnect."}{" "}
+          {l(
+            "The last 7 days work offline. XP arrives after you reconnect.",
+            "آخر 7 أيام شغالة من غير نت. الـXP بتوصل بعد ما ترجع أونلاين.",
+          )}{" "}
           {local.lastSync
-            ? new Date(local.lastSync).toLocaleString(
-                locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
-                {
-                  timeZone: "Africa/Cairo",
-                  month: "short",
-                  day: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                },
-              )
-            : locale === "ar"
-              ? "لم تتم المزامنة"
-              : "Not yet synced"}
+            ? new Date(local.lastSync).toLocaleString(l("en-GB", "ar-EG-u-nu-latn"), {
+                timeZone: "Africa/Cairo",
+                month: "short",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              })
+            : l("Not yet synced", "لم تتم المزامنة")}
         </p>
       )}
       <NutritionDateNav day={day} today={currentDay} onSelect={setDay} days={dayStates} />
@@ -219,7 +210,7 @@ function Page() {
       <div className="mt-4">
         {loadingTotals && !hasEntries ? (
           <NutritionLoading
-            label={locale === "ar" ? "جارٍ تحميل إجماليات التغذية…" : "Loading nutrition totals…"}
+            label={l("Loading nutrition totals…", "جارٍ تحميل إجماليات التغذية…")}
           />
         ) : (
           !totalsAvailable && (
@@ -290,9 +281,7 @@ function Page() {
       />
       <div className="mt-6" data-stitch-meals>
         <div className="mb-2 flex items-center justify-between gap-3">
-          <h2 className="font-heading text-base font-bold">
-            {locale === "ar" ? "الوجبات" : "Meals"}
-          </h2>
+          <h2 className="font-heading text-base font-bold">{l("Meals", "الوجبات")}</h2>
           {/* Optional copying stays beside meal records as a secondary action. */}
           <MealCopyReview
             userId={user.id}
@@ -378,7 +367,7 @@ function Page() {
                           variant="ghost"
                           size="icon"
                           disabled={adding}
-                          aria-label={`${locale === "ar" ? "تعديل" : "Edit"} ${x.name}`}
+                          aria-label={`${l("Edit", "تعديل")} ${x.name}`}
                           onClick={() => void beginEdit(x)}
                         >
                           <Pencil className="h-4 w-4" />

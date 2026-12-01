@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchAll } from "@/lib/pagination";
 import { activityDay, addDays } from "@/lib/dates";
-import type { ImportWorkout } from "@/lib/training-import";
+import type { ImportWorkout } from "@/features/training-import/training-import-data";
 // Load active exercise mappings and possible overlapping history for member review.
 export function useImportReview(userId: string, workouts: ImportWorkout[], enabled: boolean) {
   const {

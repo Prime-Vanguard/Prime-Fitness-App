@@ -1,19 +1,24 @@
+import { qk } from "@/lib/query-keys";
 import { NativeSelect } from "@/components/ui/native-select";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMe } from "@/hooks/use-me";
 import { useI18n } from "@/lib/i18n";
-import { normalizeExercise } from "@/lib/exercise-guidance";
-import { loadEditorExercises, type EditorExercise } from "@/lib/admin-programs";
-import { createExercise, setExerciseActive, loadExerciseCoverage } from "@/lib/admin-exercises";
+import { normalizeExercise } from "@/features/exercises/exercise-guidance";
+import { loadEditorExercises, type EditorExercise } from "@/features/admin/admin-programs";
+import {
+  createExercise,
+  setExerciseActive,
+  loadExerciseCoverage,
+} from "@/features/admin/admin-exercises";
 import { PageHeader } from "@/components/page-header";
-import { AdminEditorDrawer, AdminDraftWarning } from "@/components/admin-editor-drawer";
-import { AdminChangeReview, type AdminReview } from "@/components/admin-change-review";
-import { ExerciseEditor } from "@/components/exercise-editor";
+import { AdminEditorDrawer, AdminDraftWarning } from "@/features/admin/admin-editor-drawer";
+import { AdminChangeReview, type AdminReview } from "@/features/admin/admin-change-review";
+import { ExerciseEditor } from "@/features/coach/exercise-editor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { StaffSummary } from "@/components/staff-summary";
+import { StaffSummary } from "@/features/coach/staff-summary";
 
 export const Route = createFileRoute("/_authenticated/_shell/admin/exercises")({
   head: () => ({
@@ -95,8 +100,8 @@ function Exercises() {
       ...(old ?? []).filter((e) => e.id !== row.id),
     ]);
     void qc.invalidateQueries({ queryKey: key });
-    void qc.invalidateQueries({ queryKey: ["exercises"] });
-    void qc.invalidateQueries({ queryKey: ["program-editor-exercises"] });
+    void qc.invalidateQueries({ queryKey: qk.exercises() });
+    void qc.invalidateQueries({ queryKey: qk.programEditorExercises() });
     setSaved(true);
   }
   function edit(row: EditorExercise) {

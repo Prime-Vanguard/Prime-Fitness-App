@@ -1,3 +1,4 @@
+import { qk } from "@/lib/query-keys";
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -43,7 +44,7 @@ export function usePvClaims(userId: string) {
     setNotes({ ...notes, [taskId]: "" });
     setClaimOpen(null);
     toast.success(t("saved"));
-    qc.invalidateQueries({ queryKey: ["pv", userId] });
+    qc.invalidateQueries({ queryKey: qk.pv(userId) });
   }
   return { notes, setNotes, claiming, claimOpen, setClaimOpen, claim };
 }

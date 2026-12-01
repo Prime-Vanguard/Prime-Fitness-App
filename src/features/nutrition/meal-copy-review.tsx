@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { addDays, activityDay } from "@/lib/dates";
-import { validActivityDate } from "@/lib/training-search";
+import { validActivityDate } from "@/features/programs/training-search";
 import { fetchAll } from "@/lib/pagination";
 import { supabase } from "@/integrations/supabase/client";
-import { readMemberState, watchMemberState, type MemberRecord } from "@/lib/member-store";
-import { mealItem, scaleMealItem, type MealItem } from "@/lib/nutrition-tools";
+import {
+  readMemberState,
+  watchMemberState,
+  type MemberRecord,
+} from "@/features/offline/member-store";
+import { mealItem, scaleMealItem, type MealItem } from "@/features/nutrition/nutrition-tools";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -196,10 +200,7 @@ export function MealCopyReview({
           if (!busy) setOpen(next);
         }}
       >
-        <DialogContent
-          className="max-h-[90dvh] overflow-y-auto"
-          dir={locale === "ar" ? "rtl" : "ltr"}
-        >
+        <DialogContent className="max-h-[90dvh] overflow-y-auto" dir={l("ltr", "rtl")}>
           <DialogHeader>
             <DialogTitle>{l("Review meal copy", "مراجعة نسخ الوجبة")}</DialogTitle>
             <DialogDescription>

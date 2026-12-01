@@ -1,6 +1,6 @@
 import type { FormEvent } from "react";
-import type { MealItem } from "@/lib/nutrition-tools";
-import type { FoodEntry } from "@/lib/nutrition-entries";
+import type { MealItem } from "@/features/nutrition/nutrition-tools";
+import type { FoodEntry } from "@/features/nutrition/nutrition-entries";
 export type NutritionSearch = {
   day?: string | undefined;
   entry?: "search" | "recent" | "favorites" | "quick" | undefined;

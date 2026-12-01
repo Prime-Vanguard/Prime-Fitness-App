@@ -2,13 +2,13 @@ import { useMemo, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
-import { TrainingSuggestion } from "@/components/training-suggestion";
+import { TrainingSuggestion } from "@/features/programs/training-suggestion";
 import type { useTrainingFeatures } from "@/hooks/use-training-features";
 import type { useSlotRest } from "@/hooks/use-workout-references";
 import { formatDuration } from "@/lib/duration";
-import type { ExerciseGuidance } from "@/lib/exercise-guidance";
+import type { ExerciseGuidance } from "@/features/exercises/exercise-guidance";
 import { useI18n } from "@/lib/i18n";
-import { trainingLabel } from "@/lib/training-labels";
+import { trainingLabel } from "@/features/programs/training-labels";
 import { displayWeight, formatMeasure, weightUnit, type Units } from "@/lib/units";
 import {
   pairSuperset,
@@ -18,8 +18,8 @@ import {
   supersetPair,
   workingCount,
   workoutSlots,
-} from "@/lib/workout-editor";
-import type { WorkoutSet } from "@/lib/workout-store";
+} from "@/features/workouts/workout-editor";
+import type { WorkoutSet } from "@/features/workouts/workout-store";
 import { PlannedSetRows } from "./planned-set-rows";
 import type { WorkoutSessionController } from "./types";
 import type { useWorkoutActions } from "./use-workout-actions";
@@ -287,7 +287,7 @@ export function WorkoutExerciseList({
                       <bdi dir="ltr">{lastSet}</bdi>
                       <span className="mt-2 block text-xs text-muted-foreground">
                         {new Date(previous.data.created_at).toLocaleDateString(
-                          locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
+                          l("en-GB", "ar-EG-u-nu-latn"),
                         )}
                         {previous.data.workout_sessions?.origin === "import"
                           ? l(" · Imported", " · مستورد")
@@ -316,7 +316,7 @@ export function WorkoutExerciseList({
                         <p className="text-xs text-muted-foreground">
                           {l("Last completed set", "آخر مجموعة مكتملة")}: {lastSet} ·{" "}
                           {new Date(previous.data.created_at).toLocaleDateString(
-                            locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
+                            l("en-GB", "ar-EG-u-nu-latn"),
                           )}
                           {previous.data.cached
                             ? l(" · Cached on device", " · نسخة على الجهاز")
@@ -390,7 +390,7 @@ export function WorkoutExerciseList({
                         >
                           {l("Use previous", "استخدام السابق")}: {lastSet} ·{" "}
                           {new Date(previous.data.created_at).toLocaleDateString(
-                            locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
+                            l("en-GB", "ar-EG-u-nu-latn"),
                           )}
                           {previous.data.workout_sessions?.origin === "import"
                             ? l(" · Imported", " · مستورد")

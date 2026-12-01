@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import { inputNumber } from "@/lib/numeric-input";
 import { displayWeight, formatMeasure, weightUnit, type Units } from "@/lib/units";
-import type { SetDraft } from "@/lib/workout-editor";
+import type { SetDraft } from "@/features/workouts/workout-editor";
 
 /** Actual additional-set values. Never edits the frozen prescription or planned rows. */
 export function AdvancedSetFields({

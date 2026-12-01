@@ -1,8 +1,8 @@
 import { Check } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { useI18n } from "@/lib/i18n";
-import { workingCount, workoutSlots } from "@/lib/workout-editor";
-import type { WorkoutSet } from "@/lib/workout-store";
+import { workingCount, workoutSlots } from "@/features/workouts/workout-editor";
+import type { WorkoutSet } from "@/features/workouts/workout-store";
 
 /** The session's exercise list as a sheet: progress per slot and a jump to its card. */
 export function ExerciseOverviewSheet({

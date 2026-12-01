@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { readDeviceJson, writeDevice } from "@/lib/device-storage";
+import { readDeviceJson, writeDevice } from "@/features/offline/device-storage";
 
 type Value = string | number;
 export type SinceLastVisit = {

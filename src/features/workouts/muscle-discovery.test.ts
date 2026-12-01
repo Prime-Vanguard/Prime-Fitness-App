@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { muscleStartingPoints } from "./muscle-discovery";
-import type { ExerciseGuidance } from "@/lib/exercise-guidance";
-import { referenceRepository, referenceRevision } from "@/lib/exercise-reference";
+import type { ExerciseGuidance } from "@/features/exercises/exercise-guidance";
+import { referenceRepository, referenceRevision } from "@/features/exercises/exercise-reference";
 const exercise = (
   id: string,
   name_en: string,

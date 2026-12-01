@@ -3,7 +3,7 @@ import { QueryClient } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
 import { sessionCacheBoundary } from "./auth-session-cache";
-import { changeWorkout, readWorkout } from "./workout-store";
+import { changeWorkout, readWorkout } from "@/features/workouts/workout-store";
 
 const session = (id: string) => ({ user: { id } }) as Session;
 describe("private cache session boundaries", () => {

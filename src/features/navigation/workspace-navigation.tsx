@@ -26,18 +26,18 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { haptic } from "@/lib/device-feedback";
-import { useCelebration } from "@/lib/celebrate";
+import { useCelebration } from "@/features/rewards/celebrate";
 
 /** Gold dot on Rewards after a new badge, until Rewards is opened. */
 function NewDot({ to }: { to: WorkspaceDestination }) {
   const { rewardsNew } = useCelebration();
-  const { locale } = useI18n();
+  const { locale, l } = useI18n();
   if (to !== "/rewards" || !rewardsNew) return null;
   return (
     <span
       className="absolute -top-1 -end-1.5 size-2.5 rounded-full bg-gold ring-2 ring-sidebar"
       role="img"
-      aria-label={locale === "ar" ? "وسام جديد" : "New badge"}
+      aria-label={l("New badge", "وسام جديد")}
     />
   );
 }
@@ -209,10 +209,10 @@ export function WorkspaceBottomNavigation({
 }: {
   destinations: readonly WorkspaceDestination[];
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, l } = useI18n();
   return (
     <nav
-      aria-label={locale === "ar" ? "التنقل الرئيسي" : "Primary navigation"}
+      aria-label={l("Primary navigation", "التنقل الرئيسي")}
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       className="fixed inset-x-0 bottom-0 z-40 grid auto-cols-fr grid-flow-col border-t border-border bg-sidebar md:hidden"
     >
@@ -231,7 +231,7 @@ export function WorkspaceBottomNavigation({
               <Icon aria-hidden className="size-5" />
               <NewDot to={to} />
             </span>
-            {to === "/admin/analytics" ? (locale === "ar" ? "لوحة التحكم" : "Dashboard") : t(key)}
+            {to === "/admin/analytics" ? l("Dashboard", "لوحة التحكم") : t(key)}
           </Link>
         );
       })}
