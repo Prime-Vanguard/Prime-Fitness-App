@@ -119,7 +119,11 @@ export async function claimPhotoUrl(claimId: string) {
   if (!row.data) return null;
   const signed = await supabase.storage.from("pv-claim-photos").createSignedUrl(row.data.path, 600);
   // Only a missing file means the upload never finished; anything else is a loading failure.
-  if (signed.error && !/not found/i.test(signed.error.message)) throw signed.error;
+  const missing =
+    signed.error &&
+    ((signed.error as { statusCode?: string }).statusCode === "404" ||
+      /not found/i.test(signed.error.message));
+  if (signed.error && !missing) throw signed.error;
   return { url: signed.error ? null : signed.data.signedUrl };
 }
 export const CLAIM_PHOTO_DAYS = 30;
