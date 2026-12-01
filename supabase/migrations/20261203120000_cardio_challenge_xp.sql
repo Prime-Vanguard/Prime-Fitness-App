@@ -87,7 +87,8 @@ FOR EACH ROW EXECUTE FUNCTION private.xp_on_cardio();
 -- and nobody has to tap refresh. A challenge pays once it has ended with its goal met, ran
 -- a week or more with two or more members, set a goal of at least 3 workout days or
 -- 60 cardio minutes per member, and the member logged rewarded activity in it themselves.
--- A member over the weekly cap is paid in a later week, up to four weeks after the end.
+-- Only challenges that ended within the offline grace window are checked, which bounds the
+-- work on every Social open; a member over the weekly cap is paid the next week.
 CREATE FUNCTION private.settle_challenge_xp() RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
@@ -105,7 +106,7 @@ BEGIN
       ON m.challenge_id = f.id AND m.member_id = actor AND m.status = 'accepted'
     JOIN public.social_accounts a ON a.member_id = actor AND a.sharing
     WHERE f.status <> 'cancelled' AND f.ends_on < today
-      AND f.ends_on >= greatest(rules.cardio_effective_from, today - 28)
+      AND f.ends_on >= greatest(rules.cardio_effective_from, today - rules.offline_grace_days)
       AND f.ends_on - f.starts_on + 1 >= rules.challenge_min_days
       AND NOT EXISTS (SELECT 1 FROM public.xp_events e WHERE e.member_id = actor
         AND e.source = 'challenge' AND e.source_ref = f.id::text)
