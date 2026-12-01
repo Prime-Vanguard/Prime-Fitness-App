@@ -255,6 +255,20 @@ export async function saveProgramItem(
     throw new Error("Exercise row was not confirmed. Your draft is retained.");
   return result.data;
 }
+/** Draft only: the value reaches members when a new version is published. */
+export async function saveRestDays(actor: string, program: Program, value: number | null) {
+  await requireActiveAdmin(actor);
+  if (value != null && !(Number.isInteger(value) && value >= 0 && value <= 6))
+    throw new Error("Choose 0–6 rest days a week.");
+  const result = await supabase
+    .from("programs")
+    .update({ rest_days_per_week: value })
+    .eq("id", program.id)
+    .select("*")
+    .single();
+  if (result.error) throw result.error;
+  return result.data;
+}
 export async function removeProgramItem(actor: string, row: ProgramItem) {
   await requireActiveAdmin(actor);
   const current = await supabase.from("program_items").select("*").eq("id", row.id).maybeSingle();

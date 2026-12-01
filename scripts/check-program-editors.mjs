@@ -80,6 +80,20 @@ try {
   eq(await scalar("SELECT items FROM public.program_versions WHERE id=$1", [version]), frozen);
   const second = (await review("publish", await snapshot())).version_id;
   eq(second !== version, true);
+  // Rest days per week belong to the draft: publishing freezes them; an unchanged retry reuses.
+  await db.exec(`UPDATE public.programs SET rest_days_per_week=2 WHERE id='${ids.program}'`);
+  const rested = (await review("publish", await snapshot())).version_id;
+  eq(rested !== second, true);
+  eq(
+    await scalar("SELECT rest_days_per_week FROM public.program_versions WHERE id=$1", [rested]),
+    2,
+  );
+  eq((await review("publish", await snapshot())).version_id, rested);
+  await denied(
+    `UPDATE public.programs SET rest_days_per_week=7 WHERE id='${ids.program}'`,
+    [],
+    /check/i,
+  );
   const assignment = await scalar(
     "SELECT public.review_program_assignment($1::uuid,$2::uuid,NULL)",
     [ids.member, version],
