@@ -8,7 +8,7 @@ type Titled = { title_en: string; title_ar: string | null } | null;
 
 /** Earn PV tab: active tasks, each with an optional note and a claim for staff review. */
 export function PvTasksPanel({
-  claims: { notes, setNotes, claiming, claimOpen, setClaimOpen, claim },
+  claims: { notes, setNotes, photos, setPhotos, claiming, claimOpen, setClaimOpen, claim },
   data,
   title,
 }: {
@@ -45,6 +45,21 @@ export function PvTasksPanel({
                   maxLength={500}
                   onChange={(e) => setNotes({ ...notes, [x.id]: e.target.value })}
                 />
+                <label className="w-full text-sm">
+                  {l("Photo proof (optional)", "صورة إثبات (اختياري)")}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                    className="mt-1 block w-full text-sm file:me-3 file:min-h-11 file:rounded-md file:border file:border-border file:bg-background file:px-3 file:text-foreground"
+                    onChange={(e) => setPhotos({ ...photos, [x.id]: e.target.files?.[0] ?? null })}
+                  />
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    {l(
+                      "Only you and the admins can see it. It is deleted 30 days after the decision.",
+                      "إنت والأدمن بس اللي تقدروا تشوفوها. بتتمسح بعد 30 يوم من القرار.",
+                    )}
+                  </span>
+                </label>
                 <Button disabled={!!claiming} onClick={() => claim(x.id)}>
                   {t("claim")}
                 </Button>

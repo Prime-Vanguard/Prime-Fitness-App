@@ -8,6 +8,7 @@ import { useI18n, type TKey } from "@/lib/i18n";
 import { numberLocale } from "@/lib/number-locale";
 import type { RedemptionIntent } from "@/features/rewards/redemption-intents";
 import type { PvActivity } from "./load-pv-activity";
+import { rewardImageUrl } from "./reward-image";
 import { noRewardFilters, statusCls, type RewardFilters } from "./reward-status";
 
 type Titled = { title_en: string; title_ar: string | null } | null;
@@ -98,12 +99,23 @@ export function RewardShop({
               className="flex min-w-0 flex-col justify-between gap-4 rounded-xl bg-background p-4"
             >
               <div>
+                {r.image_path && (
+                  // Decorative: the title right below names the reward.
+                  <img
+                    src={rewardImageUrl(r.image_path)}
+                    alt=""
+                    loading="lazy"
+                    className="mb-3 aspect-[4/3] w-full rounded-lg object-cover"
+                  />
+                )}
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-medium">{title(r)}</p>
                   <bdi className="font-semibold tabular-nums text-gold">{number(r.cost_pv)} PV</bdi>
                 </div>
                 {r.description && (
-                  <p className="mt-1 text-xs text-muted-foreground">{r.description}</p>
+                  <p dir="auto" className="mt-1 text-xs text-muted-foreground">
+                    {r.description}
+                  </p>
                 )}
                 {r.stock !== null && (
                   <p className="mt-1 text-xs text-muted-foreground">

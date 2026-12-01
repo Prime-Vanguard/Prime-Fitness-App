@@ -15,7 +15,12 @@ import { Input } from "@/components/ui/input";
 import { AdminDraftWarning } from "@/features/admin/admin-editor-drawer";
 import { PvClaimEditor } from "@/features/admin/admin-pv-claim-editor";
 import { PvTaskManager } from "@/features/admin/admin-pv-editors";
-import { loadClaimQueue, loadPvTasks, pvSearch } from "@/features/admin/admin-pv";
+import {
+  loadClaimQueue,
+  loadPvTasks,
+  pvSearch,
+  removeExpiredClaimPhotos,
+} from "@/features/admin/admin-pv";
 
 export const Route = createFileRoute("/_authenticated/_shell/admin/pv")({
   validateSearch: pvSearch,
@@ -58,6 +63,14 @@ function Page() {
     enabled: allowed && section === "queue",
     retry: false,
     queryFn: ({ signal }) => loadClaimQueue(status, signal),
+  });
+  // Remove photo proofs 30 days after their decision, once per visit; a failure retries next visit.
+  useQuery({
+    queryKey: ["admin-pv-photo-cleanup", user.id],
+    enabled: allowed && section === "queue",
+    retry: false,
+    staleTime: Infinity,
+    queryFn: removeExpiredClaimPhotos,
   });
   const tasks = useQuery({
     queryKey: qk.adminPvTasks(user.id),

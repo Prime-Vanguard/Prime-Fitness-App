@@ -4,6 +4,7 @@ vi.mock("@/features/admin/admin-member-write", () => ({ requireActiveAdmin: vi.f
 import { supabase } from "@/integrations/supabase/client";
 import { requireActiveAdmin } from "@/features/admin/admin-member-write";
 import {
+  rewardDescription,
   rewardInput,
   shopSearch,
   createReward,
@@ -25,6 +26,7 @@ const reward: Reward = {
   created_at: "2026-10-01T00:00:00Z",
   updated_at: "2026-10-01T00:00:00Z",
   description: null,
+  image_path: null,
 };
 const order: Redemption = {
   id: "order",
@@ -169,4 +171,10 @@ it("freshly withdrawn access blocks all shop mutations", async () => {
   await expect(createReward("admin", reward.id, form, vi.fn())).rejects.toThrow("Paused");
   await expect(changeRewardVisibility("admin", reward)).rejects.toThrow("Paused");
   expect(supabase.from).not.toHaveBeenCalled();
+});
+
+it("trims reward descriptions, clears blank ones and caps them at 500 characters", () => {
+  expect(rewardDescription("  Cold water  ")).toBe("Cold water");
+  expect(rewardDescription("   ")).toBeNull();
+  expect(() => rewardDescription("x".repeat(501))).toThrow("500");
 });

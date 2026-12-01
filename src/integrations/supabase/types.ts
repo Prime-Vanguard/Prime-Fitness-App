@@ -1362,6 +1362,35 @@ export type Database = {
           },
         ];
       };
+      pv_claim_photos: {
+        Row: {
+          claim_id: string;
+          created_at: string;
+          member_id: string;
+          path: string;
+        };
+        Insert: {
+          claim_id: string;
+          created_at?: string;
+          member_id: string;
+          path: string;
+        };
+        Update: {
+          claim_id?: string;
+          created_at?: string;
+          member_id?: string;
+          path?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pv_claim_photos_claim_id_fkey";
+            columns: ["claim_id"];
+            isOneToOne: true;
+            referencedRelation: "pv_claims";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       pv_claims: {
         Row: {
           created_at: string;
@@ -1559,6 +1588,7 @@ export type Database = {
           created_at: string;
           created_by: string | null;
           description: string | null;
+          image_path: string | null;
           id: string;
           stock: number | null;
           title_ar: string | null;
@@ -1571,6 +1601,7 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           description?: string | null;
+          image_path?: string | null;
           id?: string;
           stock?: number | null;
           title_ar?: string | null;
@@ -1583,6 +1614,7 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           description?: string | null;
+          image_path?: string | null;
           id?: string;
           stock?: number | null;
           title_ar?: string | null;

@@ -23,6 +23,7 @@ import { PageHeader } from "@/components/page-header";
 import { StaffSummary } from "@/features/coach/staff-summary";
 import { MemberSections } from "@/components/member-sections";
 import { AdminEditorDrawer, AdminDraftWarning } from "@/features/admin/admin-editor-drawer";
+import { RewardDetailsDrawer } from "@/features/admin/admin-reward-details";
 import { AdminChangeReview, type AdminReview } from "@/features/admin/admin-change-review";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,6 +50,7 @@ export function AdminShopWorkspace({
     [saved, setSaved] = useState(""),
     [createOpen, setCreateOpen] = useState(false),
     [form, setForm] = useState(emptyReward),
+    [detailsFor, setDetailsFor] = useState<Reward | null>(null),
     [id, setId] = useState(() => crypto.randomUUID()),
     [pending, setPending] = useState<ReturnType<typeof emptyReward> | null>(null),
     [error, setError] = useState("");
@@ -216,6 +218,13 @@ export function AdminShopWorkspace({
       }}
     >
       {l("Review request", "مراجعة الطلب")}
+    </Button>
+  );
+  const detailsAction = (reward: Reward) => (
+    <Button variant="outline" disabled={!ready || !!review} onClick={() => setDetailsFor(reward)}>
+      {reward.image_path
+        ? l("Edit image and description", "تعديل الصورة والوصف")
+        : l("Add image and description", "إضافة صورة ووصف")}
     </Button>
   );
   const visibilityAction = (reward: Reward) => (
@@ -475,7 +484,10 @@ export function AdminShopWorkspace({
                   {r.active ? l("Visible", "ظاهر") : l("Hidden", "مخفي")}
                   {r.stock === 0 ? ` · ${l("Out of stock", "نفد المخزون")}` : ""}
                 </p>
-                <div className="[&_button]:w-full">{visibilityAction(r)}</div>
+                <div className="grid gap-2 [&_button]:w-full">
+                  {visibilityAction(r)}
+                  {detailsAction(r)}
+                </div>
               </li>
             ))}
           </ul>
@@ -514,7 +526,12 @@ export function AdminShopWorkspace({
                       )}
                     </td>
                     <td>{r.active ? l("Visible", "ظاهر") : l("Hidden", "مخفي")}</td>
-                    <td>{visibilityAction(r)}</td>
+                    <td>
+                      <div className="flex flex-wrap gap-2">
+                        {visibilityAction(r)}
+                        {detailsAction(r)}
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -662,6 +679,15 @@ export function AdminShopWorkspace({
           </Button>
         </form>
       </AdminEditorDrawer>
+      <RewardDetailsDrawer
+        actor={actor}
+        reward={detailsFor}
+        close={() => setDetailsFor(null)}
+        saved={() => {
+          setSaved(l("Reward details saved.", "تم حفظ تفاصيل المكافأة."));
+          refresh();
+        }}
+      />
       <AdminChangeReview review={review} close={() => setReview(null)} />
       <AdminDraftWarning
         dirty={
