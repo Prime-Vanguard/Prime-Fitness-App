@@ -420,6 +420,10 @@ test("million XP guide preserves Prime Legend at level 91 and max level at 100",
   await expect(guide.getByText("+3,500 XP", { exact: true })).toBeVisible();
   await expect(guide.getByText("+650 XP", { exact: true })).toBeVisible();
   await expect(guide.getByText("+600 XP", { exact: true })).toBeVisible();
+  await expect(guide.getByText("+1,500 XP", { exact: true })).toBeVisible();
+  await expect(guide).toContainText("15+ minutes a day · up to 5 per week");
+  await expect(guide.getByText("+1,000 XP", { exact: true })).toBeVisible();
+  await expect(guide).toContainText("up to 1 per week, paid after it ends");
   await expect(guide).toContainText("19,150 XP a week");
   await expect(guide).toContainText("1,000,000 XP");
   await page.screenshot({ path: "test-results/xp-guide.png", fullPage: true });
@@ -1267,4 +1271,40 @@ test("leaderboard arrows show places moved since the last visit", async ({ page,
   await expect(board.getByRole("listitem").first()).toContainText("You");
   await expect(board.getByRole("img", { name: "Up 1 since your last visit" })).toBeVisible();
   await expect(board.getByRole("img", { name: "Down 1 since your last visit" })).toBeVisible();
+});
+
+test("running challenges say XP comes after the end date", async ({ page, context }) => {
+  await fakeBackend(context);
+  await trainingFeatures(context, { social: true });
+  const day = (offset: number) =>
+    new Date(Date.now() + offset * 86400000).toLocaleDateString("en-CA", {
+      timeZone: "Africa/Cairo",
+    });
+  const challenge = (title: string, starts: number, ends: number) => ({
+    id: crypto.randomUUID(),
+    owner_id: userId,
+    title,
+    metric: "cardio_minutes",
+    goal: 120,
+    starts_on: day(starts),
+    ends_on: day(ends),
+    status: "completed",
+    completed_at: new Date().toISOString(),
+    progress: 130,
+    participation: "accepted",
+    participants: 2,
+  });
+  const state = {
+    account: { member_id: userId, code: "PF-1234567890ABCDEF", discoverable: false, sharing: true },
+    friends: [],
+    blocked: [],
+    challenges: [challenge("Running week", -2, 4), challenge("Last week", -10, -3)],
+  };
+  await context.route("**/rest/v1/rpc/social_action", (route) => route.fulfill({ json: state }));
+  await page.goto("/rewards?section=community");
+  await page.getByRole("button", { name: "Challenges", exact: true }).click();
+  const note = page.getByText("Challenge XP is added after the end date", { exact: false });
+  await expect(page.getByRole("heading", { name: "Running week", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Last week", exact: true })).toBeVisible();
+  await expect(note).toHaveCount(1);
 });

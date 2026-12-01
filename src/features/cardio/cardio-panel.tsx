@@ -151,8 +151,8 @@ function CardioContent({ userId, progressOnly }: { userId: string; progressOnly:
       </p>
       <p className="text-xs leading-5 text-muted-foreground">
         {l(
-          "Separate from strength volume and 1RM. Cardio does not award XP or estimate calories; shared challenges use recorded activity.",
-          "منفصل عن حجم تمارين القوة و1RM. لا يمنح الكارديو XP ولا يقدّر السعرات؛ تستخدم التحديات النشاط المسجل.",
+          "Separate from strength volume and 1RM. 15 minutes or more in a day earns XP; cardio doesn't estimate calories. Shared challenges use recorded activity.",
+          "منفصل عن حجم تمارين القوة و1RM. 15 دقيقة أو أكتر في اليوم بتكسبك XP، والكارديو مش بيحسب السعرات. التحديات المشتركة بتستخدم النشاط المسجل.",
         )}
       </p>
       <div className="flex flex-wrap gap-2">
