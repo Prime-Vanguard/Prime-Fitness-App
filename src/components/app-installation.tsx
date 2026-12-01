@@ -115,8 +115,8 @@ export function AppInstallation() {
           {!prompt && (
             <p className="rounded-lg bg-background p-3 text-sm leading-relaxed text-muted-foreground">
               {l(
-                "On iPhone/iPad: Safari → Share → Add to Home Screen. On Android: browser menu → Install app or Add to Home Screen. Installation requires HTTPS (or localhost while developing).",
-                "على آيفون وآيباد: سفاري ← مشاركة ← إضافة إلى الشاشة الرئيسية. على أندرويد: قائمة المتصفح ← تثبيت التطبيق أو إضافة للشاشة الرئيسية. يتطلب التثبيت اتصال HTTPS.",
+                "On iPhone/iPad: Safari → Share → Add to Home Screen. On Android: browser menu → Install app or Add to Home Screen.",
+                "على آيفون وآيباد: سفاري ← مشاركة ← إضافة إلى الشاشة الرئيسية. على أندرويد: قائمة المتصفح ← تثبيت التطبيق أو إضافة للشاشة الرئيسية.",
               )}
             </p>
           )}

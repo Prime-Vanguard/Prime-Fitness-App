@@ -16,6 +16,7 @@ import {
   verifyMedia,
   type PersonalBackup,
 } from "@/features/offline/personal-backup";
+import { Input } from "@/components/ui/input";
 
 // Keep the existing durable operations; this surface groups their review and recovery states.
 export function BackupRestore({ userId }: { userId: string }) {
@@ -102,11 +103,10 @@ function BackupRestoreAccount({ userId }: { userId: string }) {
       </Button>
       <label className="block space-y-2 text-sm">
         {l("Choose backup to review", "اختر نسخة لمراجعتها")}
-        <input
+        <Input
           disabled={busy}
           type="file"
           accept=".json,application/json"
-          className="block max-w-full"
           onChange={(event) => {
             const file = event.target.files?.[0];
             event.target.value = "";

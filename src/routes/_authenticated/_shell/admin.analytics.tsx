@@ -18,9 +18,9 @@ export const Route = createFileRoute("/_authenticated/_shell/admin/analytics")({
   validateSearch: analyticsSearch,
   head: () => ({
     meta: [
-      { title: "Analytics — Prime Fitness Admin" },
+      { title: "Dashboard — Prime Fitness Admin" },
       { name: "description", content: "Organization KPIs, member export and audit trail." },
-      { property: "og:title", content: "Analytics — Prime Fitness Admin" },
+      { property: "og:title", content: "Dashboard — Prime Fitness Admin" },
       { property: "og:description", content: "Organization KPIs, member export and audit trail." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

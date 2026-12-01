@@ -98,10 +98,10 @@ function Today() {
   const { data: g } = useGamification(user.id);
   const { t, locale } = useI18n();
   const today = useActivityDay();
-  const { data: features } = useTrainingFeatures(user.id);
+  const { data: features, isPending: featuresPending } = useTrainingFeatures(user.id);
   const { state: local } = useMemberData(user.id);
   const workout = useWorkoutSummary(user.id);
-  const { data: shields } = useShields(user.id);
+  const { data: shields, isPending: shieldsPending } = useShields(user.id);
 
   const {
     data,
@@ -110,7 +110,8 @@ function Today() {
     refetch: retryToday,
   } = useQuery({
     queryKey: qk.today(user.id, today, !!features?.offline),
-    enabled: !features?.offline || navigator.onLine,
+    // Wait for the offline flag; it is part of the key, so reading early fetches twice.
+    enabled: !featuresPending && (!features?.offline || navigator.onLine),
     queryFn: () => loadToday(user.id, today, !!features?.offline),
   });
 
@@ -124,6 +125,7 @@ function Today() {
   const foodDays = fuelFood.map((f) => String(f.log_date));
   const { data: activity, error: activityError } = useQuery({
     queryKey: ["activity-days", user.id, today, shields?.join(",")],
+    enabled: !shieldsPending,
     queryFn: () => loadActivityDays(user.id, today),
   });
   const streak = currentStreak(

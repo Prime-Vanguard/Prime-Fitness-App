@@ -204,9 +204,6 @@ function Page() {
         <Plus aria-hidden className="size-5" />
         {t("addFood")}
       </Button>
-      {!tg && totalsAvailable && (
-        <p className="mt-4 text-sm text-muted-foreground">{t("noTargets")}</p>
-      )}
       <div className="mt-4">
         {loadingTotals && !hasEntries ? (
           <NutritionLoading

@@ -385,7 +385,7 @@ test("an admin can draft targets offline and confirm only after reviewing fresh 
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + "admin/targets");
-  await page.getByRole("combobox", { name: "member", exact: true }).selectOption(member.id);
+  await page.getByRole("combobox", { name: "Member", exact: true }).selectOption(member.id);
   await page.getByRole("button", { name: "Download targets for offline drafting" }).click();
   await expect(page.getByText("Targets saved on this device.", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Open App & offline", exact: true }).click();
@@ -411,7 +411,7 @@ test("an admin can draft targets offline and confirm only after reviewing fresh 
   target = { ...target, calories: 2300, protein_g: 160, updated_at: "2026-11-18T11:00:00Z" };
   await context.setOffline(false);
   await page.goto(base + "admin/targets");
-  await page.getByRole("combobox", { name: "member", exact: true }).selectOption(member.id);
+  await page.getByRole("combobox", { name: "Member", exact: true }).selectOption(member.id);
   await page.getByRole("button", { name: "Load device draft", exact: true }).click();
   await expect(page.getByText(/Some targets you edited changed online/)).toBeVisible();
   await expect(page.getByRole("textbox", { name: "kcal", exact: true })).toHaveValue("2400");

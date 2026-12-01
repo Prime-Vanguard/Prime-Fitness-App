@@ -254,7 +254,9 @@ function Exercises() {
           >
             <option value="">{l("All muscles", "كل العضلات")}</option>
             {[...new Set(data.data?.map((e) => e.muscle))].sort().map((m) => (
-              <option key={m}>{m}</option>
+              <option key={m} value={m}>
+                {m.charAt(0).toUpperCase() + m.slice(1).replace(/_/g, " ")}
+              </option>
             ))}
           </NativeSelect>
         </label>

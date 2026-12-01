@@ -220,6 +220,10 @@ export function TrainHistory({
                       `${s.activity_date ?? activityDay(s.started_at)}T12:00:00Z`,
                     ).toLocaleDateString(l("en-GB", "ar-EG-u-nu-latn"), {
                       timeZone: "UTC",
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
                     })}
                     {s.time_precision !== "date" &&
                       s.finished_at &&
@@ -298,7 +302,7 @@ export function TrainHistory({
             })
           }
         >
-          {l("Previous workouts", "الجلسات السابقة")}
+          {l("Newer workouts", "جلسات أحدث")}
         </Button>
         <Button
           variant="ghost"
