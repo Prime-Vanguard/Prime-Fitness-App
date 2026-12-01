@@ -91,13 +91,24 @@ export function PvTaskManager({
   const pages = Math.max(1, Math.ceil(rows.length / 25)),
     shown = Math.min(page, pages);
   function accepted(task: PvTask) {
-    qc.setQueryData<PvTask[]>(qk.adminPvTasks(actor), (old) => [
-      task,
-      ...(old ?? []).filter((r) => r.id !== task.id),
-    ]);
+    // Edits keep their place in the list; new tasks go first, as the server orders them.
+    qc.setQueryData<PvTask[]>(qk.adminPvTasks(actor), (old = []) =>
+      old.some((r) => r.id === task.id)
+        ? old.map((r) => (r.id === task.id ? task : r))
+        : [task, ...old],
+    );
     void qc.invalidateQueries({ queryKey: qk.adminPvTasks(actor) });
     void qc.invalidateQueries({ queryKey: qk.gamification() });
     setSaved(true);
+  }
+  // A refused save means the list is stale; refetch so the next attempt starts from the current row.
+  async function refreshOnFailure<T>(save: Promise<T>) {
+    try {
+      return await save;
+    } catch (failure) {
+      void qc.invalidateQueries({ queryKey: qk.adminPvTasks(actor) });
+      throw failure;
+    }
   }
   function prepare(event: FormEvent) {
     event.preventDefault();
@@ -128,7 +139,7 @@ export function PvTaskManager({
             </div>
           ),
           save: async () => {
-            accepted(await updatePvTask(actor, task, values));
+            accepted(await refreshOnFailure(updatePvTask(actor, task, values)));
             setEditing(null);
             setDraft(blankDraft());
             setOpen(false);
@@ -178,7 +189,8 @@ export function PvTaskManager({
               )}
         </p>
       ),
-      save: async () => accepted(await setPvTaskActive(actor, task, !task.active)),
+      save: async () =>
+        accepted(await refreshOnFailure(setPvTaskActive(actor, task, !task.active))),
     });
   }
   return (
@@ -254,7 +266,9 @@ export function PvTaskManager({
               {locale === "ar" ? task.title_ar || task.title_en : task.title_en}
             </p>
             {task.description && (
-              <p className="break-words text-sm text-muted-foreground">{task.description}</p>
+              <p dir="auto" className="break-words text-sm text-muted-foreground">
+                {task.description}
+              </p>
             )}
             <p className="text-sm">
               <bdi>{task.points} PV</bdi> · {task.active ? t("active") : t("hidden")}
@@ -330,6 +344,7 @@ export function PvTaskManager({
             {l("Description (optional)", "الوصف (اختياري)")}
             <Textarea
               className="mt-1"
+              dir="auto"
               maxLength={1000}
               disabled={!!pending || !!review}
               value={draft.description}
