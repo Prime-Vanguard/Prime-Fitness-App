@@ -2784,3 +2784,44 @@ test("assigned program retains its frozen exercises after reload", async ({ page
     "true",
   );
 });
+
+test("weekly cardio target tracks this week and remembers the member's choice", async ({
+  page,
+  context,
+}) => {
+  await fakeBackend(context);
+  await trainingFeatures(context, { cardio: true });
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
+  const run = (minutes: number) => ({
+    id: crypto.randomUUID(),
+    member_id: userId,
+    revision: 1,
+    activity: "run",
+    log_date: today,
+    duration_seconds: minutes * 60,
+    distance_m: null,
+    incline_pct: null,
+    resistance: null,
+    heart_rate: null,
+    notes: "",
+    intervals: null,
+    deleted_at: null,
+  });
+  const history = [run(30), run(15)];
+  await context.route("**/rest/v1/rpc/get_cardio_history", (route) =>
+    route.fulfill({ json: history }),
+  );
+  await page.goto("/train?section=cardio");
+  const target = page.locator("[data-cardio-target]:visible");
+  await expect(target).toContainText("45 / 150 min this week");
+  await expect(target).toContainText("105 min to go");
+  await target.getByRole("combobox", { name: "Minutes per week" }).selectOption("60");
+  await expect(target).toContainText("45 / 60 min this week");
+  await page.reload();
+  await expect(page.locator("[data-cardio-target]:visible")).toContainText("45 / 60 min this week");
+  await page
+    .locator("[data-cardio-target]:visible")
+    .getByRole("combobox", { name: "Minutes per week" })
+    .selectOption("90");
+  await expect(page.locator("[data-cardio-target]:visible")).toContainText("45 min to go");
+});
