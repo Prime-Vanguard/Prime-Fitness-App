@@ -10,6 +10,10 @@ const cachedResponse = (path) => caches.match(path, { cacheName: CACHE }).catch(
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
 });
+// The page asks the waiting worker to take over when the member taps "Update now".
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+});
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {

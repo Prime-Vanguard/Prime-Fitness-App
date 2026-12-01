@@ -12,6 +12,7 @@ export function AdminPersonPicker({
   label,
   disabled = false,
   emptyLabel,
+  placeholder,
 }: {
   people: Person[];
   value: string;
@@ -19,6 +20,7 @@ export function AdminPersonPicker({
   label: string;
   disabled?: boolean;
   emptyLabel?: string;
+  placeholder?: string;
 }) {
   const { locale, l } = useI18n();
   const [search, setSearch] = useState("");
@@ -46,7 +48,7 @@ export function AdminPersonPicker({
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         aria-label={`${l("Search", "بحث")} ${label}`}
-        placeholder={l("Search by name or email", "بحث بالاسم أو البريد الإلكتروني")}
+        placeholder={placeholder ?? l("Search by name or email", "بحث بالاسم أو البريد الإلكتروني")}
       />
       <NativeSelect
         id={id}

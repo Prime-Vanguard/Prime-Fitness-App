@@ -1,4 +1,5 @@
 import { qk } from "@/lib/query-keys";
+import { displayName } from "@/features/exercises/exercise-name";
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
@@ -305,7 +306,7 @@ function PostCard({
           {s.exercises.slice(0, 4).map((e) => (
             <li key={e.exercise_id} className="flex items-center justify-between gap-3">
               <span className="min-w-0 break-words">
-                {(locale === "ar" && e.name_ar) || e.name_en}
+                {displayName((locale === "ar" && e.name_ar) || e.name_en)}
               </span>
               <span className="flex shrink-0 items-center gap-2 tabular-nums">
                 {e.new_best && (

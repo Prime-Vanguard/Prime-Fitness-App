@@ -1756,7 +1756,7 @@ test("Pod summaries load complete counts and reviewed roster changes survive fai
   await expect(addition.getByRole("alert")).toBeVisible();
   await addition.getByRole("button", { name: "Confirm changes" }).click();
   await expect(addition).toHaveCount(0);
-  await expect(roster).toContainText("1006 roster members");
+  await expect(roster).toContainText("1006 members in this Pod");
   expect(additions).toBe(1);
   await roster.getByRole("textbox", { name: "Search roster", exact: true }).fill("Roster 1105");
   const added = roster.getByRole("listitem").filter({ hasText: "Roster 1105" });
@@ -1770,7 +1770,7 @@ test("Pod summaries load complete counts and reviewed roster changes survive fai
   await removal.getByRole("button", { name: "Confirm changes" }).click();
   await expect(removal).toHaveCount(0);
   await expect(added).toHaveCount(0);
-  await expect(roster).toContainText("1005 roster members");
+  await expect(roster).toContainText("1005 members in this Pod");
   expect(removals).toBe(2);
   await roster.getByRole("button", { name: "Close roster" }).click();
   await expect(summary).toContainText("Leader B");

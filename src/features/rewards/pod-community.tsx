@@ -13,7 +13,7 @@ import { useActivityDay } from "@/hooks/use-activity-day";
 
 export function PodCommunity({ userId, active = true }: { userId: string; active?: boolean }) {
   const { locale, l } = useI18n();
-  const [pod, setPod] = useState("");
+  const [picked, setPod] = useState("");
   const [saving, setSaving] = useState(false);
   const { data: me } = useMe(userId);
   const qc = useQueryClient();
@@ -33,6 +33,8 @@ export function PodCommunity({ userId, active = true }: { userId: string; active
       return r.data;
     },
   });
+  // Most members belong to one Pod: open it straight away.
+  const pod = picked || (pods?.length === 1 ? pods[0]!.id : "");
   const {
     data: board,
     error: boardError,
@@ -168,8 +170,8 @@ export function PodCommunity({ userId, active = true }: { userId: string; active
             </h3>
             <p className="mt-1 text-xs text-muted-foreground">
               {l(
-                "Uses your weekly leaderboard opt-in above.",
-                "تستخدم اختيار المشاركة في الصدارة أعلاه.",
+                'Shows members who turned on "Show me on the leaderboard" on the Weekly leaderboard tab.',
+                'بيظهر الأعضاء اللي فعّلوا "أظهرني في لوحة الصدارة" في تبويب لوحة الصدارة الأسبوعية.',
               )}
             </p>
             {boardPending && (
@@ -186,7 +188,9 @@ export function PodCommunity({ userId, active = true }: { userId: string; active
                   <span className="min-w-0 break-words">
                     {i + 1}. {r.member_id === userId ? l("You", "أنت") : r.display_name}
                   </span>
-                  <strong className="text-gold">{r.xp} XP</strong>
+                  <strong className="text-gold">
+                    {(r.xp ?? 0).toLocaleString(locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB")} XP
+                  </strong>
                 </li>
               ))}
             </ol>
@@ -205,7 +209,10 @@ export function PodCommunity({ userId, active = true }: { userId: string; active
                     <strong>{r.display_name}</strong> {l("finished", "أكمل")} {r.title}
                   </p>
                   <div className="mt-1 flex justify-between gap-2 text-xs">
-                    <span className="text-gold">+{r.xp} XP</span>
+                    <span className="text-gold">
+                      +{(r.xp ?? 0).toLocaleString(locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB")}{" "}
+                      XP
+                    </span>
                     <time dateTime={r.created_at} className="text-muted-foreground">
                       {new Date(r.created_at).toLocaleDateString(l("en-GB", "ar-EG-u-nu-latn"), {
                         timeZone: "Africa/Cairo",

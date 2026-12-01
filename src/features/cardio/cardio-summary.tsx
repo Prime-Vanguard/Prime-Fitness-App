@@ -1,5 +1,5 @@
 import { useI18n } from "@/lib/i18n";
-import { activityDay, addDays } from "@/lib/dates";
+import { activityDay, addDays, shortDay } from "@/lib/dates";
 import type { Units } from "@/lib/units";
 import type { CardioRecord } from "./model";
 
@@ -9,12 +9,14 @@ export function CardioSummary({
   available,
   loading,
   compact = false,
+  syncing = false,
 }: {
   records: CardioRecord[];
   units: Units;
   available: boolean;
   loading: boolean;
   compact?: boolean;
+  syncing?: boolean;
 }) {
   const { locale, l } = useI18n();
   const today = activityDay();
@@ -57,8 +59,8 @@ export function CardioSummary({
           </p>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          {recent.length}{" "}
-          {l("sessions · includes some still syncing", "جلسات · منها اللي لسه بيتزامن")}
+          {recent.length} {recent.length === 1 ? l("session", "جلسة") : l("sessions", "جلسات")}
+          {syncing && l(" · includes some still syncing", " · منها اللي لسه بيتزامن")}
         </p>
       </section>
     );
@@ -98,7 +100,9 @@ export function CardioSummary({
           aria-label={
             l("Daily cardio minutes over seven days", "دقائق الكارديو اليومية خلال سبعة أيام") +
             ": " +
-            days.map((day) => `${day.date}: ${Math.round(day.minutes)}`).join(", ")
+            days
+              .map((day) => `${shortDay(day.date, locale)}: ${Math.round(day.minutes)}`)
+              .join(", ")
           }
         >
           {days.map((day) => (
@@ -114,8 +118,11 @@ export function CardioSummary({
                   minHeight: day.minutes > 0 ? 3 : 0,
                 }}
               />
-              <span className="mt-2 text-muted-foreground" dir="ltr">
-                {day.date.slice(5)}
+              <span className="mt-2 text-muted-foreground">
+                {new Date(`${day.date}T12:00:00Z`).toLocaleDateString(
+                  locale === "ar" ? "ar-EG" : "en-GB",
+                  { timeZone: "UTC", weekday: "narrow" },
+                )}
               </span>
             </div>
           ))}
@@ -129,10 +136,12 @@ export function CardioSummary({
         </p>
       )}
       <p className="text-xs leading-5 text-muted-foreground">
-        {l(
-          "Includes sessions still syncing. No weekly cardio target yet.",
-          "بيشمل الجلسات اللي لسه بتتزامن. لسه مفيش هدف كارديو أسبوعي.",
-        )}
+        {syncing
+          ? l(
+              "Includes sessions still syncing. No weekly cardio target yet.",
+              "بيشمل الجلسات اللي لسه بتتزامن. لسه مفيش هدف كارديو أسبوعي.",
+            )
+          : l("No weekly cardio target yet.", "لسه مفيش هدف كارديو أسبوعي.")}
       </p>
     </section>
   );

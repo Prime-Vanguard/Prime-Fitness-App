@@ -617,7 +617,7 @@ test("waits for open tabs before an app update and retains queued work after act
         if (value) headers[name] = value;
       }
       const body = Buffer.from(await upstream.arrayBuffer());
-      if (incoming.url === base + "sw.js" && revision === "next") {
+      if (incoming.url === base + "sw.js" && revision !== "previous") {
         response
           .writeHead(upstream.status, headers)
           .end(
@@ -625,7 +625,7 @@ test("waits for open tabs before an app update and retains queued work after act
               .toString()
               .replace(
                 /const CACHE = PREFIX \+ "([a-f0-9]+)";/,
-                'const CACHE = PREFIX + "$1-next";',
+                `const CACHE = PREFIX + "$1-${revision}";`,
               ),
           );
       } else if (headers["content-type"]?.includes("text/html")) {
@@ -711,6 +711,22 @@ test("waits for open tabs before an app update and retains queued work after act
     await expect(
       reopened.getByText("Saved on this device. Waiting to sync.", { exact: true }),
     ).toBeVisible();
+    await expect(reopened.getByText("App update ready.", { exact: true })).toHaveCount(0);
+
+    // "Update now" activates the waiting version and reloads without closing the app.
+    revision = "third";
+    await reopened.evaluate(async () =>
+      (await navigator.serviceWorker.getRegistration())?.update(),
+    );
+    await expect(reopened.getByText("App update ready.", { exact: true })).toBeVisible();
+    await reopened.getByRole("button", { name: "Update now", exact: true }).click();
+    await expect(reopened.locator('meta[name="pf-preview-build"]')).toHaveAttribute(
+      "content",
+      "third",
+    );
+    await expect(reopened.getByLabel("Display name", { exact: true })).toHaveValue(
+      "Kept through update",
+    );
     await expect(reopened.getByText("App update ready.", { exact: true })).toHaveCount(0);
   } finally {
     server.closeAllConnections();

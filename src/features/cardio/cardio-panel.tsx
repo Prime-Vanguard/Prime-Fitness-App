@@ -136,6 +136,7 @@ function CardioContent({ userId, progressOnly }: { userId: string; progressOnly:
       available={remote.data !== undefined || local.lastSync !== null || records.length > 0}
       loading={remote.isPending && remote.fetchStatus === "fetching"}
       compact={compact}
+      syncing={local.queue.length > 0}
     />
   );
   const history = (

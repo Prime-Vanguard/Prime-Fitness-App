@@ -34,12 +34,15 @@ try {
     ALTER TABLE public.xp_events ENABLE TRIGGER USER;
     INSERT INTO public.pv_ledger(member_id,points,source,approved_by) VALUES
       ('${ids.member}',100,'fixture','${ids.admin}'),('${ids.member}',-40,'redemption','${ids.admin}'),('${ids.member}',40,'refund','${ids.admin}');
+    -- Rows saved before the clock clamp can still be in the future; analytics must ignore them.
+    ALTER TABLE public.workout_sessions DISABLE TRIGGER clamp_workout_times;
     INSERT INTO public.workout_sessions(member_id,started_at,finished_at)
       SELECT '${ids.member}',stamp-interval '1 hour',stamp FROM (
         SELECT now() AS stamp UNION ALL
         SELECT (((now() AT TIME ZONE 'Africa/Cairo')::date-n)::timestamp AT TIME ZONE 'Africa/Cairo')
         FROM unnest(ARRAY[6,7,29,30]) n UNION ALL SELECT now()+interval '1 day'
       ) dates;
+    ALTER TABLE public.workout_sessions ENABLE TRIGGER clamp_workout_times;
     INSERT INTO public.workout_sessions(member_id) VALUES ('${ids.member}');
     INSERT INTO public.food_logs(member_id,log_date,name) VALUES
       ('${ids.fuel}',(now() AT TIME ZONE 'Africa/Cairo')::date,'Today'),

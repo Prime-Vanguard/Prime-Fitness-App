@@ -1,4 +1,5 @@
 import { NativeSelect } from "@/components/ui/native-select";
+import { displayName } from "@/features/exercises/exercise-name";
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { normalizeExercise } from "@/features/exercises/exercise-guidance";
@@ -47,7 +48,7 @@ export function ImportMappingPicker({
         </option>
         {options.map((e) => (
           <option key={e.id} value={e.id}>
-            {ar ? e.name_ar || e.name_en : e.name_en}
+            {displayName(ar ? e.name_ar || e.name_en : e.name_en)}
           </option>
         ))}
       </NativeSelect>

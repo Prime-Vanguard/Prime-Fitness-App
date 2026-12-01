@@ -163,8 +163,8 @@ function Programs() {
       />
       <p className="mt-3 text-sm text-muted-foreground">
         {l(
-          "Build the editable draft one session at a time. Publishing creates a frozen version; assignment is a separate reviewed step.",
-          "ابنِ المسودة جلسةً واحدة في كل مرة. ينشئ النشر نسخة مجمدة؛ التعيين خطوة مراجعة منفصلة.",
+          "Build the program one session at a time, publish it, then assign it to members. Members keep the version they were assigned.",
+          "ابنِ البرنامج جلسة جلسة، انشره، وبعدين عيّنه للأعضاء. كل عضو بيفضل على النسخة اللي اتعيّنت له.",
         )}
       </p>
       <div className="mt-6 flex flex-wrap items-end gap-3 rounded-xl bg-card p-4">

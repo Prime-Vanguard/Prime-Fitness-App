@@ -1,4 +1,5 @@
 import { qk } from "@/lib/query-keys";
+import { displayName } from "@/features/exercises/exercise-name";
 import { SelectionIndicator } from "@/components/selection-indicator";
 import { useState } from "react";
 import { LockKeyhole, CalendarDays, ChevronDown, ClipboardList } from "lucide-react";
@@ -130,12 +131,12 @@ export function MyProgram({
       <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-4">
         <LockKeyhole aria-hidden className="size-5 shrink-0 text-gold" />
         <div className="min-w-0">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-gold">
-            {l("Coach assignment · Frozen program", "خطة معتمدة من مدربك")}
+          <h2 className="text-sm font-semibold text-gold">
+            {l("Your coach's plan", "خطة معتمدة من مدربك")}
           </h2>
           <p className="mt-2 text-xs leading-5 text-muted-foreground">
             {l(
-              "Targets come from your assigned program version. Moving a session preserves the program and its history.",
+              "Targets come from the plan your coach assigned. Moving a session keeps the plan and your history.",
               "الأهداف من نسخة برنامجك المعتمدة. تغيير موعد جلسة لا يغيّر البرنامج أو سجلك السابق.",
             )}
           </p>
@@ -187,7 +188,10 @@ export function MyProgram({
           {l("Weekly training schedule", "جدول الأسبوع التدريبي")}
         </h3>
         <span className="text-xs text-muted-foreground">
-          {days.length} {l("planned sessions", "جلسات مخططة")}
+          {days.length}{" "}
+          {days.length === 1
+            ? l("planned session", "جلسة مخططة")
+            : l("planned sessions", "جلسات مخططة")}
         </span>
       </div>
       <div className="space-y-3">
@@ -218,7 +222,8 @@ export function MyProgram({
                     {plannedSets} {plannedSets === 1 ? t("set").toLowerCase() : t("sets")}
                   </span>
                   <span className="mt-1 block">
-                    {sessionItems.length} {l("exercises", "تمارين")}
+                    {sessionItems.length}{" "}
+                    {sessionItems.length === 1 ? l("exercise", "تمرين") : l("exercises", "تمارين")}
                   </span>
                 </span>
                 <ChevronDown
@@ -236,7 +241,7 @@ export function MyProgram({
                           item,
                           catalogue.get(item.exercise_id),
                         )}
-                        name={(locale === "ar" && item.name_ar) || item.name_en}
+                        name={displayName((locale === "ar" && item.name_ar) || item.name_en)}
                         enabled={guidanceEnabled}
                         onOpen={() =>
                           setDetail(
@@ -250,7 +255,7 @@ export function MyProgram({
                       />
                       <span className="min-w-0 flex-1 break-words">
                         <span className="block">
-                          {(locale === "ar" && item.name_ar) || item.name_en}
+                          {displayName((locale === "ar" && item.name_ar) || item.name_en)}
                         </span>
                         {/* Keep targets below the frozen name so narrow cards do not squeeze it into a third column. */}
                         <bdi

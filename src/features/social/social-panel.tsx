@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { useI18n } from "@/lib/i18n";
-import { activityDay, addDays } from "@/lib/dates";
+import { activityDay, addDays, shortDay } from "@/lib/dates";
 import { inputNumber } from "@/lib/numeric-input";
 import { readMemberState, changeMemberState } from "@/features/offline/member-store";
 import { useTrainingFeatures } from "@/hooks/use-training-features";
@@ -489,6 +489,14 @@ function SocialContent({
                   />
                 </label>
               ))}
+              {!data.account.sharing && (
+                <p className="text-sm text-muted-foreground" data-challenge-opt-in-hint>
+                  {l(
+                    'Turn on "Opt in to shared challenge progress" above to create a challenge.',
+                    'فعّل "الموافقة على مشاركة تقدم التحديات" فوق عشان تقدر تعمل تحدي.',
+                  )}
+                </p>
+              )}
               <Button disabled={busy || !data.account.sharing || !!pending}>
                 {l("Create challenge", "إنشاء التحدي")}
               </Button>
@@ -496,8 +504,8 @@ function SocialContent({
                 <div role="status">
                   <p>
                     {l(
-                      "A saved creation request is awaiting confirmation. Retry uses the same identity.",
-                      "طلب إنشاء محفوظ ينتظر التأكيد. تستخدم المحاولة الهوية نفسها.",
+                      "Your challenge is saved but not confirmed yet. Retrying won't create a duplicate.",
+                      "التحدي اتحفظ بس لسه متأكدش. إعادة المحاولة مش هتعمل تحدي مكرر.",
                     )}{" "}
                     {pending.title}
                   </p>
@@ -555,7 +563,11 @@ function SocialContent({
                 >
                   <h3 className="font-semibold">{c.title}</h3>
                   <p>
-                    {c.starts_on} → {c.ends_on} · {c.participants} {l("participants", "مشاركون")}
+                    {shortDay(c.starts_on, locale)} – {shortDay(c.ends_on, locale)} ·{" "}
+                    {c.participants}{" "}
+                    {c.participants === 1
+                      ? l("participant", "مشارك")
+                      : l("participants", "مشاركون")}
                   </p>
                   <p>
                     {c.progress} / {c.goal}{" "}

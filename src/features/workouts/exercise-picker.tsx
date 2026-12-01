@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { displayName } from "@/features/exercises/exercise-name";
 import {
   Check,
   ChevronDown,
@@ -78,7 +79,10 @@ export function ExerciseDiscovery({
     if (scroll.current) scroll.current.scrollTop = positions.current.get(browseKey) ?? 0;
   }, [browseKey]);
   const names = useMemo(
-    () => new Map(exercises.map((e) => [e.id, (locale === "ar" && e.name_ar) || e.name_en])),
+    () =>
+      new Map(
+        exercises.map((e) => [e.id, displayName((locale === "ar" && e.name_ar) || e.name_en)]),
+      ),
     [exercises, locale],
   );
   const results = useMemo(

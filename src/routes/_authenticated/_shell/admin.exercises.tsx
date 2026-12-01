@@ -1,4 +1,5 @@
 import { qk } from "@/lib/query-keys";
+import { displayName } from "@/features/exercises/exercise-name";
 import { NativeSelect } from "@/components/ui/native-select";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useState, type FormEvent } from "react";
@@ -307,7 +308,7 @@ function Exercises() {
         {rows.slice((shown - 1) * 25, shown * 25).map((e) => (
           <li key={e.id} className="min-w-0 space-y-3 rounded-xl border border-border bg-card p-5">
             <p className="break-words font-medium">
-              {locale === "ar" ? e.name_ar || e.name_en : e.name_en}
+              {displayName(locale === "ar" ? e.name_ar || e.name_en : e.name_en)}
             </p>
             <p className="break-words text-sm text-muted-foreground">
               {e.muscle} · {e.equipment || "—"} ·{" "}

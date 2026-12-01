@@ -8,6 +8,8 @@ export type TrainSearch = {
   to?: string | undefined;
   page?: number | undefined;
   session?: string | undefined;
+  /** One-shot: Today’s Start button opens Train and starts a free session. */
+  start?: "free" | undefined;
 };
 export function validActivityDate(value: unknown): value is string {
   if (typeof value !== "string" || value.startsWith("0000-")) return false;
@@ -32,6 +34,7 @@ export function trainingSearch(raw: Record<string, unknown>): TrainSearch {
     from: validActivityDate(raw["from"]) ? raw["from"] : undefined,
     to: validActivityDate(raw["to"]) ? raw["to"] : undefined,
     page: Number.isSafeInteger(page) && page > 0 && page <= 10000 ? page : undefined,
+    start: raw["start"] === "free" ? "free" : undefined,
     session:
       typeof raw["session"] === "string" &&
       /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(raw["session"])

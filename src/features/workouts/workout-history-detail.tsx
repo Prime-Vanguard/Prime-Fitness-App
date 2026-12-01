@@ -1,4 +1,5 @@
 import { qk } from "@/lib/query-keys";
+import { displayName } from "@/features/exercises/exercise-name";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { loadWorkoutHistoryDetails } from "@/features/workouts/workout-history-data";
@@ -105,7 +106,9 @@ export function WorkoutHistoryDetail({
         </p>
       )}
       {[...groups].map(([id, group]) => {
-        const name = (locale === "ar" && group.exercise.name_ar) || group.exercise.name_en;
+        const name = displayName(
+          (locale === "ar" && group.exercise.name_ar) || group.exercise.name_en,
+        );
         return (
           <section
             key={id}

@@ -1,4 +1,5 @@
 import { qk } from "@/lib/query-keys";
+import { shortDay } from "@/lib/dates";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -167,7 +168,9 @@ export function ProgramAssignments({
           onChange={(e) => setVersion(e.target.value)}
         >
           <option value="">
-            {l("Publish the saved draft first", "انشر المسودة المحفوظة أولاً")}
+            {versions.data?.length
+              ? l("Choose a version", "اختر نسخة")
+              : l("Publish the saved draft first", "انشر المسودة المحفوظة أولاً")}
           </option>
           {versions.data?.map((v) => (
             <option key={v.id} value={v.id}>
@@ -228,8 +231,8 @@ export function ProgramAssignments({
         {assigned.data?.map((a) => (
           <li key={a.id} className="space-y-2 rounded-xl border border-border p-4">
             <p className="break-words text-sm">
-              {name(a.member_id)} · <bdi>{a.start_date}</bdi> · v
-              {versions.data?.find((v) => v.id === a.program_version_id)?.version ?? "—"}
+              {name(a.member_id)} · <bdi>{a.start_date ? shortDay(a.start_date, locale) : "—"}</bdi>{" "}
+              · v{versions.data?.find((v) => v.id === a.program_version_id)?.version ?? "—"}
             </p>
             <Button
               variant="outline"
