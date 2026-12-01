@@ -68,12 +68,16 @@ export function XpGuide() {
                         `${data.cardio_min_minutes} دقيقة أو أكتر في اليوم · حتى ${data.cardio_weekly_cap} أسبوعياً`,
                       ),
                     ],
+                  ]
+                : []),
+              ...(data.challenge_xp
+                ? [
                     [
                       l("Finished challenge", "تحدي خلص"),
                       data.challenge_xp,
                       l(
-                        `With a friend, ${data.challenge_min_days}+ days · one per week`,
-                        `مع صاحب، ${data.challenge_min_days} أيام أو أكتر · واحد في الأسبوع`,
+                        `Goal met with a friend, ${data.challenge_min_days}+ days, and you took part · up to ${data.challenge_weekly_cap} per week, paid after it ends`,
+                        `الهدف اتحقق مع صاحب، ${data.challenge_min_days} أيام أو أكتر، وانت شاركت · حتى ${data.challenge_weekly_cap} في الأسبوع، بتتصرف بعد ما يخلص`,
                       ),
                     ],
                   ]

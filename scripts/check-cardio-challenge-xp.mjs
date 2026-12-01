@@ -34,22 +34,27 @@ async function cardio(member, seconds, extra = {}) {
   );
   return id;
 }
-async function challenge(owner, members, days) {
+async function challenge(owner, members, { goal, from = -7, to = -1 }) {
   const id = randomUUID();
   await db.exec(`INSERT INTO public.friend_challenges(id,owner_id,title,metric,goal,starts_on,ends_on)
-    VALUES('${id}','${owner}','Test','workout_days',1,'${today}','${today}'::date+${days - 1});
+    VALUES('${id}','${owner}','Test','cardio_minutes',${goal},
+      '${today}'::date+${from},'${today}'::date+${to});
     INSERT INTO public.challenge_members VALUES ${[owner, ...members]
       .map((m) => `('${id}','${m}','accepted')`)
       .join(",")};`);
   return id;
 }
-const complete = (id) =>
-  db.exec(
-    `UPDATE public.friend_challenges SET status='completed',completed_at=now() WHERE id='${id}'`,
-  );
+// Opening Social settles the member's ended challenges.
+async function openSocial(member) {
+  await db.exec(`SELECT set_config('request.jwt.claim.sub','${member}',false); SET ROLE authenticated;
+    SELECT public.social_action('state'); RESET ROLE;`);
+}
+const ago = (days) => scalar(`SELECT ('${today}'::date-${days})::text`);
 
 try {
-  await db.exec("ALTER TABLE auth.users DISABLE TRIGGER on_auth_user_created");
+  await db.exec(
+    "ALTER TABLE auth.users DISABLE TRIGGER on_auth_user_created; UPDATE public.training_rollout SET enabled=true",
+  );
   const runner = await newMember("Runner");
   const rules = (await db.query("SELECT cardio_xp,challenge_xp FROM public.xp_rules")).rows[0];
 
@@ -85,23 +90,54 @@ try {
   await cardio(capped, 1800);
   await eq(xp(capped, "cardio"), 0, "weekly cardio cap holds");
 
-  // Challenges pay each accepted member once, only when shared, a week long and capped per week.
-  const friend = await newMember("Friend");
-  const shared = await challenge(runner, [friend], 7);
-  await complete(shared);
-  await eq(xp(runner, "challenge"), rules.challenge_xp, "owner earns challenge XP");
-  await eq(xp(friend, "challenge"), rules.challenge_xp, "friend earns challenge XP");
-  await db.exec(`UPDATE public.friend_challenges SET status='active' WHERE id='${shared}'`);
-  await complete(shared);
-  await eq(xp(runner, "challenge"), rules.challenge_xp, "a reopened challenge pays once");
-  await complete(await challenge(runner, [friend], 14));
-  await eq(xp(runner, "challenge"), rules.challenge_xp, "one challenge award per week");
-  const solo = await newMember("Solo");
-  await complete(await challenge(solo, [], 7));
-  await eq(xp(solo, "challenge"), 0, "solo challenges earn nothing");
-  const quick = await newMember("Quick");
-  await complete(await challenge(quick, [hiit], 3));
-  await eq(xp(quick, "challenge"), 0, "challenges shorter than a week earn nothing");
+  // Pretend cardio XP started ten days ago, so ended challenges can be tested today.
+  const view = await scalar("SELECT pg_get_viewdef('public.xp_rules')");
+  await db.exec(
+    "CREATE OR REPLACE VIEW public.xp_rules WITH (security_invoker = true) AS " +
+      view.replace(
+        /'\d{4}-\d{2}-\d{2}'::date AS cardio_effective_from/,
+        `('${today}'::date-10) AS cardio_effective_from`,
+      ),
+  );
+  const active = async (name, minutes) => {
+    const id = await newMember(name);
+    if (minutes) await cardio(id, minutes * 60, { day: await ago(2) });
+    return id;
+  };
+
+  // Members who took part are paid once the challenge has ended with its goal met.
+  const a = await active("A", 90);
+  const b = await active("B", 90);
+  const rider = await active("Rider", 0);
+  const team = await challenge(a, [b, rider], { goal: 180 });
+  await eq(xp(a, "challenge"), 0, "nothing is paid before the member opens Social");
+  await openSocial(a);
+  await openSocial(b);
+  await openSocial(rider);
+  await eq(xp(a, "challenge"), rules.challenge_xp, "owner earns challenge XP");
+  await eq(xp(b, "challenge"), rules.challenge_xp, "friend earns challenge XP");
+  await eq(xp(rider, "challenge"), 0, "a member who logged nothing earns nothing");
+  await eq(
+    scalar(`SELECT status FROM public.friend_challenges WHERE id='${team}'`),
+    "completed",
+    "the challenge is marked completed",
+  );
+  await openSocial(a);
+  await eq(xp(a, "challenge"), rules.challenge_xp, "a challenge pays once");
+  await challenge(a, [b], { goal: 120 });
+  await openSocial(a);
+  await eq(xp(a, "challenge"), rules.challenge_xp, "one challenge award per week");
+
+  // Easy, solo, short, unfinished and failed challenges pay nothing.
+  const c = await active("C", 90);
+  const d = await active("D", 90);
+  await challenge(c, [d], { goal: 60 });
+  await challenge(c, [], { goal: 60 });
+  await challenge(c, [d], { goal: 120, from: -3 });
+  await challenge(c, [d], { goal: 120, to: 0 });
+  await challenge(c, [d], { goal: 1000 });
+  await openSocial(c);
+  await eq(xp(c, "challenge"), 0, "easy, solo, short, running and failed challenges earn nothing");
 
   // Members cannot run the award functions themselves.
   await db.exec(

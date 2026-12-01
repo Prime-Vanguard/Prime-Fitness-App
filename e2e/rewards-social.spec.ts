@@ -423,6 +423,7 @@ test("million XP guide preserves Prime Legend at level 91 and max level at 100",
   await expect(guide.getByText("+1,500 XP", { exact: true })).toBeVisible();
   await expect(guide).toContainText("15+ minutes a day · up to 5 per week");
   await expect(guide.getByText("+1,000 XP", { exact: true })).toBeVisible();
+  await expect(guide).toContainText("up to 1 per week, paid after it ends");
   await expect(guide).toContainText("19,150 XP a week");
   await expect(guide).toContainText("1,000,000 XP");
   await page.screenshot({ path: "test-results/xp-guide.png", fullPage: true });

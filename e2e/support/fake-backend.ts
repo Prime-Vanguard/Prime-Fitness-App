@@ -102,6 +102,7 @@ export async function fakeBackend(
         cardio_weekly_cap: 5,
         challenge_xp: 1000,
         challenge_min_days: 7,
+        challenge_weekly_cap: 1,
       },
     ],
     member_xp_totals: [{ member_id: userId, xp: 300 }],

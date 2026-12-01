@@ -1,6 +1,6 @@
 -- Phase 2.1: XP for cardio days and for finished friend challenges.
 -- Cardio pays once per Cairo day with a minimum duration and a weekly cap, like workouts.
--- Challenges pay each accepted member once when the shared goal is reached.
+-- Challenges pay each member who took part once the challenge ends with its goal met.
 SET LOCAL lock_timeout = '5s';
 
 -- Append the new constants; existing columns keep their values and order.
@@ -21,7 +21,8 @@ BEGIN
       %L::date AS quest_effective_from,
       1500::integer AS cardio_xp, 15::integer AS cardio_min_minutes, 5::integer AS cardio_weekly_cap,
       %L::date AS cardio_effective_from,
-      1000::integer AS challenge_xp, 1::integer AS challenge_weekly_cap, 7::integer AS challenge_min_days
+      1000::integer AS challenge_xp, 1::integer AS challenge_weekly_cap, 7::integer AS challenge_min_days,
+      3::integer AS challenge_min_workout_days, 60::integer AS challenge_min_cardio_minutes
   $view$, frozen, quests, (now() AT TIME ZONE 'Africa/Cairo')::date);
 END $$;
 
@@ -82,34 +83,56 @@ REVOKE ALL ON FUNCTION private.xp_on_cardio() FROM PUBLIC, anon, authenticated;
 CREATE TRIGGER xp_on_cardio AFTER INSERT OR UPDATE ON public.cardio_logs
 FOR EACH ROW EXECUTE FUNCTION private.xp_on_cardio();
 
--- A challenge pays when it first turns completed, only if it ran at least a week with
--- two or more accepted members, so a member can't farm XP from short solo challenges.
--- award_xp ignores repeats, so a challenge that reopens and completes again pays once.
-CREATE FUNCTION private.xp_on_challenge() RETURNS trigger
+-- Members collect challenge XP the next time they open Social, so no cron job is needed
+-- and nobody has to tap refresh. A challenge pays once it has ended with its goal met, ran
+-- a week or more with two or more members, set a goal of at least 3 workout days or
+-- 60 cardio minutes per member, and the member logged rewarded activity in it themselves.
+-- A member over the weekly cap is paid in a later week, up to four weeks after the end.
+CREATE FUNCTION private.settle_challenge_xp() RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
-DECLARE rules public.xp_rules%ROWTYPE; m uuid; week_start timestamptz;
+DECLARE
+  actor uuid := (SELECT auth.uid());
+  today date := (now() AT TIME ZONE 'Africa/Cairo')::date;
+  rules public.xp_rules%ROWTYPE; c record; members integer; week_start timestamptz;
 BEGIN
+  IF actor IS NULL OR NOT private.is_active(actor) THEN RETURN; END IF;
   SELECT * INTO rules FROM public.xp_rules;
-  IF NEW.ends_on - NEW.starts_on + 1 < rules.challenge_min_days
-    OR NEW.ends_on < rules.cardio_effective_from
-    OR (SELECT count(*) FROM public.challenge_members
-      WHERE challenge_id = NEW.id AND status = 'accepted') < 2 THEN RETURN NULL; END IF;
-  week_start := date_trunc('week', (now() AT TIME ZONE 'Africa/Cairo')::date)::timestamp
-    AT TIME ZONE 'Africa/Cairo';
-  FOR m IN SELECT p.member_id FROM public.challenge_members p
-    JOIN public.social_accounts a ON a.member_id = p.member_id AND a.sharing
-    WHERE p.challenge_id = NEW.id AND p.status = 'accepted' AND private.is_active(p.member_id)
-    ORDER BY p.member_id
+  week_start := date_trunc('week', today)::timestamp AT TIME ZONE 'Africa/Cairo';
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('pf-xp:' || actor::text, 0));
+  FOR c IN
+    SELECT f.* FROM public.friend_challenges f
+    JOIN public.challenge_members m
+      ON m.challenge_id = f.id AND m.member_id = actor AND m.status = 'accepted'
+    JOIN public.social_accounts a ON a.member_id = actor AND a.sharing
+    WHERE f.status <> 'cancelled' AND f.ends_on < today
+      AND f.ends_on >= greatest(rules.cardio_effective_from, today - 28)
+      AND f.ends_on - f.starts_on + 1 >= rules.challenge_min_days
+      AND NOT EXISTS (SELECT 1 FROM public.xp_events e WHERE e.member_id = actor
+        AND e.source = 'challenge' AND e.source_ref = f.id::text)
+    ORDER BY f.ends_on, f.id
   LOOP
-    PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('pf-xp:' || m::text, 0));
-    IF (SELECT count(*) FROM public.xp_events WHERE member_id = m AND source = 'challenge'
-      AND created_at >= week_start) < rules.challenge_weekly_cap THEN
-      PERFORM public.award_xp(m, rules.challenge_xp, 'challenge', NEW.id::text);
-    END IF;
+    EXIT WHEN (SELECT count(*) FROM public.xp_events WHERE member_id = actor
+      AND source = 'challenge' AND created_at >= week_start) >= rules.challenge_weekly_cap;
+    SELECT count(*) INTO members FROM public.challenge_members
+      WHERE challenge_id = c.id AND status = 'accepted';
+    CONTINUE WHEN members < 2 OR c.goal < members * (CASE c.metric
+      WHEN 'workout_days' THEN rules.challenge_min_workout_days
+      ELSE rules.challenge_min_cardio_minutes END);
+    CONTINUE WHEN NOT EXISTS (SELECT 1 FROM private.xp_activity_credits WHERE member_id = actor
+      AND kind = (CASE c.metric WHEN 'workout_days' THEN 'workout' ELSE 'cardio' END)
+      AND credit_date BETWEEN c.starts_on AND c.ends_on);
+    CONTINUE WHEN private.challenge_total(c.id) < c.goal;
+    UPDATE public.friend_challenges SET status = 'completed', completed_at = coalesce(completed_at, now())
+      WHERE id = c.id AND status = 'active';
+    PERFORM public.award_xp(actor, rules.challenge_xp, 'challenge', c.id::text);
   END LOOP;
-  RETURN NULL;
 END $$;
-REVOKE ALL ON FUNCTION private.xp_on_challenge() FROM PUBLIC, anon, authenticated;
-CREATE TRIGGER xp_on_challenge AFTER UPDATE OF status ON public.friend_challenges
-FOR EACH ROW WHEN (NEW.status = 'completed' AND OLD.status IS DISTINCT FROM 'completed')
-EXECUTE FUNCTION private.xp_on_challenge();
+REVOKE ALL ON FUNCTION private.settle_challenge_xp() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.settle_challenge_xp() TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.social_action(_op text, _data jsonb DEFAULT '{}')
+RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
+BEGIN
+  PERFORM private.settle_challenge_xp();
+  RETURN private.social_action(_op, _data);
+END $$;
