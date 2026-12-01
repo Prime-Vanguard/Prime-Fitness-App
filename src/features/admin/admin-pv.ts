@@ -7,6 +7,7 @@ export type PvTask = Database["public"]["Tables"]["pv_tasks"]["Row"];
 export type PvClaim = Database["public"]["Tables"]["pv_claims"]["Row"];
 export type ClaimContext = PvClaim & {
   pv_tasks: Pick<PvTask, "id" | "title_en" | "title_ar" | "points" | "active"> | null;
+  pv_ledger?: { points: number } | null;
 };
 export type Decision = "approved" | "rejected" | "needs_info";
 export const claimFields = [
@@ -67,7 +68,8 @@ export async function loadClaimQueue(status: string, signal: AbortSignal) {
     (from, to) =>
       supabase
         .from("pv_claims")
-        .select("*,pv_tasks(id,title_en,title_ar,points,active)")
+        // pv_ledger holds the points actually awarded, which task edits never change.
+        .select("*,pv_tasks(id,title_en,title_ar,points,active),pv_ledger(points)")
         .in("status", statuses)
         .order("created_at")
         .order("id")
@@ -98,7 +100,7 @@ export async function loadClaimQueue(status: string, signal: AbortSignal) {
 export async function loadClaim(id: string, signal?: AbortSignal) {
   let query = supabase
     .from("pv_claims")
-    .select("*,pv_tasks(id,title_en,title_ar,points,active)")
+    .select("*,pv_tasks(id,title_en,title_ar,points,active),pv_ledger(points)")
     .eq("id", id);
   if (signal) query = query.abortSignal(signal);
   const result = await query.maybeSingle().retry(false);
@@ -106,9 +108,15 @@ export async function loadClaim(id: string, signal?: AbortSignal) {
   if (!result.data) throw new Error("This claim is unavailable. Reload the queue.");
   return result.data;
 }
-export function taskInput(form: { title_en: string; title_ar: string; points: string }) {
+export function taskInput(form: {
+  title_en: string;
+  title_ar: string;
+  description?: string | null | undefined;
+  points: string;
+}) {
   const title = form.title_en.trim(),
-    arabic = form.title_ar.trim();
+    arabic = form.title_ar.trim(),
+    description = (form.description ?? "").trim();
   if (!title || title.length > 200 || arabic.length > 200)
     throw new Error(
       "Task titles must contain at most 200 characters; an English title is required.",
@@ -120,11 +128,13 @@ export function taskInput(form: { title_en: string; title_ar: string; points: st
     integer: true,
   });
   if (points == null) throw new Error("Enter the task’s PV points.");
-  return { title_en: title, title_ar: arabic || null, points };
+  if (description.length > 1000)
+    throw new Error("Task descriptions must contain at most 1,000 characters.");
+  return { title_en: title, title_ar: arabic || null, description: description || null, points };
 }
 export async function createPvTask(
   actor: string,
-  input: { id: string; title_en: string; title_ar: string | null; points: number },
+  input: TaskValues & { id: string },
   onDispatch?: () => void,
 ) {
   await requireActiveAdmin(actor);
@@ -139,6 +149,7 @@ export async function createPvTask(
     row.created_by === actor &&
     row.title_en === values.title_en &&
     row.title_ar === values.title_ar &&
+    row.description === values.description &&
     row.points === values.points;
   if (existing.data) {
     if (matches(existing.data)) return existing.data;
@@ -155,17 +166,52 @@ export async function createPvTask(
     throw new Error("Task creation was not confirmed. Retry this same request.");
   return result.data;
 }
+export type TaskValues = ReturnType<typeof taskInput>;
+const sameTask = (a: PvTask, b: Pick<PvTask, keyof TaskValues>) =>
+  a.title_en === b.title_en &&
+  a.title_ar === b.title_ar &&
+  a.description === b.description &&
+  a.points === b.points;
+/** Edit a task only if nobody changed it since the admin opened it; approved claims keep their ledger points. */
+export async function updatePvTask(actor: string, task: PvTask, values: TaskValues) {
+  await requireActiveAdmin(actor);
+  const input = taskInput({
+    ...values,
+    title_ar: values.title_ar ?? "",
+    points: String(values.points),
+  });
+  if (sameTask(task, input)) throw new Error("This task has no changes.");
+  const current = await supabase.from("pv_tasks").select("*").eq("id", task.id).maybeSingle();
+  if (current.error) throw current.error;
+  if (!current.data) throw new Error("Task unavailable. Reload task management.");
+  if (sameTask(current.data, input)) return current.data;
+  if (!sameTask(current.data, task))
+    throw new Error("Task details changed. Reload and review again.");
+  let update = supabase
+    .from("pv_tasks")
+    .update(input)
+    .eq("id", task.id)
+    .eq("points", task.points)
+    .eq("title_en", task.title_en);
+  update =
+    task.title_ar == null ? update.is("title_ar", null) : update.eq("title_ar", task.title_ar);
+  update =
+    task.description == null
+      ? update.is("description", null)
+      : update.eq("description", task.description);
+  const result = await update.select("*").maybeSingle();
+  if (result.error) throw result.error;
+  if (!result.data || !sameTask(result.data, input))
+    throw new Error("Task changes were not confirmed. Reload and review again.");
+  return result.data;
+}
 export async function setPvTaskActive(actor: string, task: PvTask, active: boolean) {
   await requireActiveAdmin(actor);
   const current = await supabase.from("pv_tasks").select("*").eq("id", task.id).maybeSingle();
   if (current.error) throw current.error;
   if (!current.data) throw new Error("Task unavailable. Reload task management.");
   if (current.data.active === active) return current.data;
-  if (
-    current.data.points !== task.points ||
-    current.data.title_en !== task.title_en ||
-    current.data.title_ar !== task.title_ar
-  )
+  if (!sameTask(current.data, task))
     throw new Error("Task details changed. Reload and review again.");
   let update = supabase
     .from("pv_tasks")

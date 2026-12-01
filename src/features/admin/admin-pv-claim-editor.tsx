@@ -237,7 +237,7 @@ export function PvClaimEditor({
                   : snapshot.pv_tasks?.title_en}
               </h3>
               <p className="text-sm">
-                <bdi>{snapshot.pv_tasks?.points ?? "—"} PV</bdi> ·{" "}
+                <bdi>{snapshot.pv_ledger?.points ?? snapshot.pv_tasks?.points ?? "—"} PV</bdi> ·{" "}
                 {snapshot.status === "approved"
                   ? t("approved")
                   : snapshot.status === "rejected"

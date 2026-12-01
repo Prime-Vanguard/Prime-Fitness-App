@@ -132,6 +132,56 @@ try {
     await scalar(`SELECT count(*)::integer FROM public.pv_ledger WHERE claim_id='${ids.stale}'`),
     0,
   );
+  // Task edits (roadmap 2.3): approved claims keep their ledger points; each content edit is audited.
+  await as("admin");
+  equal(
+    (
+      await db.query(
+        `UPDATE public.pv_tasks SET points=80,description='Edited' WHERE id='${ids.task}' RETURNING id`,
+      )
+    ).rows.length,
+    1,
+  );
+  equal(await scalar(`SELECT points FROM public.pv_ledger WHERE claim_id='${ids.claim}'`), 50);
+  const audit = (
+    await db.query(
+      `SELECT actor_id,details FROM public.audit_log WHERE action='pv_task_edited' AND target_id='${ids.task}'`,
+    )
+  ).rows;
+  equal(audit.length, 1);
+  equal(audit[0].actor_id, ids.admin);
+  equal(
+    [
+      audit[0].details.before.points,
+      audit[0].details.after.points,
+      audit[0].details.after.description,
+    ],
+    [50, 80, "Edited"],
+  );
+  await db.exec(`UPDATE public.pv_tasks SET active=true WHERE id='${ids.task}'`);
+  equal(
+    await scalar(
+      `SELECT count(*)::integer FROM public.audit_log WHERE action='pv_task_edited' AND target_id='${ids.task}'`,
+    ),
+    1,
+  );
+  await rejected(
+    `UPDATE public.pv_tasks SET description=repeat('x',1001) WHERE id='${ids.task}'`,
+    /pv_tasks_description_length/,
+  );
+  equal(
+    await scalar(
+      `SELECT has_function_privilege('authenticated','private.audit_pv_task_edit()','execute')`,
+    ),
+    false,
+  );
+  await as("member");
+  equal(
+    (await db.query(`UPDATE public.pv_tasks SET points=1 WHERE id='${ids.task}' RETURNING id`)).rows
+      .length,
+    0,
+  );
+  await rejected(`INSERT INTO public.audit_log(action) VALUES ('forged')`, /permission/i);
   await as("otherAdmin");
   const invitation = randomUUID();
   await db.exec(
@@ -182,7 +232,7 @@ try {
     0,
   );
   console.log(
-    `${checks} admin review assertions passed: self-review denial, server receipts, terminal decisions, stale conditional reviews, single awards and paused staff.`,
+    `${checks} admin review assertions passed: self-review denial, server receipts, terminal decisions, stale conditional reviews, single awards, audited task edits and paused staff.`,
   );
 } finally {
   await db.close();
