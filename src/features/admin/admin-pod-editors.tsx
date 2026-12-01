@@ -208,8 +208,8 @@ export function PodCreator({
             </Button>
             <p className="text-xs text-muted-foreground">
               {l(
-                "Closing retains this draft for this page visit. Retry an uncertain save before leaving; the same request ID prevents a duplicate Pod.",
-                "يبقى هذا النموذج محفوظاً عند إغلاقه خلال هذه الزيارة. أعد محاولة الحفظ غير المؤكد قبل المغادرة؛ يُستخدم معرّف الطلب نفسه لمنع إنشاء مجموعة مكررة.",
+                "Your draft stays here if you close this panel. If a save doesn't confirm, try again: it won't create a second Pod.",
+                "المسودة بتفضل هنا لو قفلت اللوحة. لو الحفظ متأكدش، جرّب تاني: مش هيعمل مجموعة مكررة.",
               )}
             </p>
           </form>
@@ -417,10 +417,10 @@ export function PodRoster({
             </SheetTitle>
             <SheetDescription>
               {memberships.length}{" "}
-              {l(
-                "roster members. Leader assignment and roster membership are separate.",
-                "عضو في القائمة. تعيين القائد وعضوية المجموعة منفصلان.",
-              )}
+              {memberships.length === 1
+                ? l("member in this Pod.", "عضو في المجموعة.")
+                : l("members in this Pod.", "أعضاء في المجموعة.")}{" "}
+              {l("Adding members doesn’t change the leader.", "إضافة أعضاء مش بتغيّر القائد.")}
             </SheetDescription>
           </SheetHeader>
           <div className="mt-6 space-y-7">

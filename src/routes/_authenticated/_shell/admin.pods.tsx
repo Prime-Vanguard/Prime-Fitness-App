@@ -208,7 +208,7 @@ function Page() {
       )}
       {!pods.isPending && !pods.error && (
         <p role="status" className="mt-4 text-xs text-muted-foreground">
-          {filtered.length} {l("Pods", "مجموعة")}
+          {filtered.length} {filtered.length === 1 ? l("Pod", "مجموعة") : l("Pods", "مجموعات")}
         </p>
       )}
       {!pods.isPending && !pods.error && !filtered.length && (

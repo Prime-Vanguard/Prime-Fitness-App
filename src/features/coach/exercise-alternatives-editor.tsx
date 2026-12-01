@@ -1,4 +1,5 @@
 import { qk } from "@/lib/query-keys";
+import { displayName } from "@/features/exercises/exercise-name";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@/lib/i18n";
@@ -49,7 +50,7 @@ export function ExerciseAlternativesEditor({
   const name = (id: string) => {
     const e = catalogue.find((x) => x.id === id);
     return (
-      (locale === "ar" ? e?.name_ar || e?.name_en : e?.name_en) ||
+      displayName(locale === "ar" ? e?.name_ar || e?.name_en : e?.name_en) ||
       l("Exercise unavailable", "التمرين غير متاح")
     );
   };
@@ -128,6 +129,7 @@ export function ExerciseAlternativesEditor({
         </div>
       )}
       <AdminPersonPicker
+        placeholder={l("Search exercises", "ابحث عن تمرين")}
         label={l("Alternative exercise", "التمرين البديل")}
         people={catalogue
           .filter(

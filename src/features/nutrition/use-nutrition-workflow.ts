@@ -112,7 +112,9 @@ export function useNutritionWorkflow({
       carbs_g: String(Number(x.carbs_g)),
       fat_g: String(Number(x.fat_g)),
     });
-    void navigate({ search: { ...search, entry: "quick" }, replace: true });
+    // Search and Recent already show the portion form; only Favorites needs to switch.
+    if (search.entry === "favorites")
+      void navigate({ search: { ...search, entry: "quick" }, replace: true });
   }
   // Serialize entry actions so repeated taps cannot start overlapping writes.
   async function entryAction(action: () => Promise<void>) {

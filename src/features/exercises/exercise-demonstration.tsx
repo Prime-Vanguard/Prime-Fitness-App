@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { displayName } from "@/features/exercises/exercise-name";
 import { Dumbbell } from "lucide-react";
 import type { ExerciseGuidance } from "@/features/exercises/exercise-guidance";
 import {
@@ -39,7 +40,9 @@ export function ExerciseDemonstration({
     );
   const kind = exerciseMediaKind(media),
     poster = exercisePoster({ ...exercise, media, editorial_status: "reviewed" });
-  const name = locale === "ar" && exercise.name_ar ? exercise.name_ar : exercise.name_en;
+  const name = displayName(
+    locale === "ar" && exercise.name_ar ? exercise.name_ar : exercise.name_en,
+  );
   return (
     <section
       className="my-4 space-y-3 rounded-xl border border-[#D4AF37]/40 bg-[#0F172A] p-3 text-[#F1F5F9]"

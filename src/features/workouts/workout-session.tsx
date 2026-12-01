@@ -1,4 +1,5 @@
 import { holdForWorkout, rememberStartXp } from "@/features/rewards/celebrate";
+import { displayName } from "@/features/exercises/exercise-name";
 import { useGamification } from "@/hooks/use-gamification";
 import { useWorkoutEditor } from "@/features/workouts/use-workout-editor";
 import { RenameWorkoutSheet } from "@/features/workouts/rename-workout-sheet";
@@ -98,7 +99,7 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
         ? undefined
         : w.plan.find((p) => p.id === id && (p.slot_key ?? "") === slot)?.exercise) ??
       w.exercises.find((e) => e.id === id);
-    return (locale === "ar" && e?.name_ar) || e?.name_en || l("Exercise", "تمرين");
+    return displayName((locale === "ar" && e?.name_ar) || e?.name_en) || l("Exercise", "تمرين");
   };
   // Untitled sessions are named by what they train, e.g. "Chest · Triceps".
   const muscleTitle = [
@@ -119,6 +120,26 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
       0,
       slots.findIndex((slot) => slot.id === exerciseId && slot.key === selection),
     ) + 1;
+  // When the open exercise reaches its planned sets, open the next unfinished one.
+  const doneSets = (slot: (typeof slots)[number]) =>
+    workingCount(
+      sets.filter((set) => set.exercise_id === slot.id && (set.slot_key ?? "") === slot.key),
+    );
+  const openSlot = slots[current - 1];
+  const openDone = !!openSlot && openSlot.sets > 0 && doneSets(openSlot) >= openSlot.sets;
+  const wasDone = useRef({ key: "", done: true });
+  useEffect(() => {
+    const key = `${selection}:${exerciseId}`;
+    const before = wasDone.current;
+    wasDone.current = { key, done: openDone };
+    if (before.key !== key || before.done || !openDone) return;
+    const after = [...slots.slice(current), ...slots.slice(0, current - 1)];
+    const next = after.find((slot) =>
+      slot.sets > 0 ? doneSets(slot) < slot.sets : doneSets(slot) === 0,
+    );
+    if (next) pick(next.id, next.key);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openDone, selection, exerciseId]);
   // Live session totals for the header; same volume rules as the debrief.
   const volumeKg = sets.reduce((sum, set) => sum + setMetrics(set as PerformanceSet).kg, 0);
   const workingSets = workingCount(sets);
@@ -231,8 +252,8 @@ export function WorkoutSession({ controller }: { controller: Controller }) {
         className="mb-4 flex gap-1"
         role="img"
         aria-label={l(
-          `${slots.length} exercises in this workout`,
-          `${slots.length} تمارين في هذه الجلسة`,
+          `${slots.length} ${slots.length === 1 ? "exercise" : "exercises"} in this workout`,
+          `${slots.length} ${slots.length === 1 ? "تمرين" : "تمارين"} في هذه الجلسة`,
         )}
       >
         {slots.map((slot) => {

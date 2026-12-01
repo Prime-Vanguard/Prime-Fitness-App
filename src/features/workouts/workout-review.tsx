@@ -150,6 +150,23 @@ export function WorkoutReview({
                     </div>
                   ))}
                 </dl>
+                {completed < slots.length && (
+                  <p
+                    role="alert"
+                    className="rounded-lg border border-gold/40 bg-gold/10 p-3 text-sm"
+                    data-unfinished-exercises
+                  >
+                    {slots.length - completed === 1
+                      ? l(
+                          "1 exercise isn't finished. Go back to log it, or finish without it.",
+                          "تمرين واحد لسه مخلصش. ارجع سجّله، أو خلّص من غيره.",
+                        )
+                      : l(
+                          `${slots.length - completed} exercises aren't finished. Go back to log them, or finish without them.`,
+                          `${slots.length - completed} تمارين لسه مخلصتش. ارجع سجّلها، أو خلّص من غيرها.`,
+                        )}
+                  </p>
+                )}
                 <p>
                   {workingCount(sets)} {l("working sets completed", "مجموعات عمل مكتملة")}
                 </p>

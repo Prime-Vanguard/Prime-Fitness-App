@@ -1,4 +1,5 @@
 import { Gift } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -110,28 +111,36 @@ export function RewardShop({
                   </p>
                 )}
               </div>
-              <Button
-                variant="secondary"
-                disabled={
-                  !g ||
-                  redeeming ||
-                  !intentsReady ||
-                  intents.some((i) => i.reward_id === r.id) ||
-                  out ||
-                  poor
-                }
-                onClick={() => onReview(r.id)}
-              >
-                {redeeming
-                  ? "…"
-                  : intents.some((i) => i.reward_id === r.id)
-                    ? l("Request unconfirmed", "طلب غير مؤكد")
-                    : out
-                      ? t("outOfStock")
-                      : poor
-                        ? l(`${number(short)} PV more`, `تحتاج ${number(short)} PV أخرى`)
-                        : t("redeem")}
-              </Button>
+              {poor && !out && !intents.some((i) => i.reward_id === r.id) ? (
+                <Button asChild variant="secondary">
+                  <Link to="/rewards" search={{ section: "activity" }}>
+                    {l(`Earn ${number(short)} more PV`, `اكسب ${number(short)} PV كمان`)}
+                  </Link>
+                </Button>
+              ) : (
+                <Button
+                  variant="secondary"
+                  disabled={
+                    !g ||
+                    redeeming ||
+                    !intentsReady ||
+                    intents.some((i) => i.reward_id === r.id) ||
+                    out ||
+                    poor
+                  }
+                  onClick={() => onReview(r.id)}
+                >
+                  {redeeming
+                    ? "…"
+                    : intents.some((i) => i.reward_id === r.id)
+                      ? l("Request unconfirmed", "طلب غير مؤكد")
+                      : out
+                        ? t("outOfStock")
+                        : poor
+                          ? l(`${number(short)} PV more`, `تحتاج ${number(short)} PV أخرى`)
+                          : t("redeem")}
+                </Button>
+              )}
             </li>
           );
         })}

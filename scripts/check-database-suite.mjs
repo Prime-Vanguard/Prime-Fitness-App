@@ -10,6 +10,7 @@ const suites = [
   ["scripts/check-experience-expansion.mjs"],
   ["scripts/check-experience-performance.mjs"],
   ["scripts/check-workout-feed.mjs"],
+  ["scripts/check-workout-clock.mjs"],
   ["scripts/check-member-experience.mjs"],
   ["scripts/check-reliability.mjs"],
   ["scripts/check-progression.mjs"],

@@ -212,6 +212,25 @@ export function LevelUpWatcher({ userId }: { userId: string }) {
             {locale === "ar" ? g.rank.ar : g.rank.key}
           </span>
           {t("level")} <LevelRoll from={current.from} to={current.level} />
+          {g.recent[0] && (
+            <span className="mt-2 block text-sm text-muted-foreground" data-level-source>
+              <bdi>
+                +{g.recent[0].amount.toLocaleString(locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB")}{" "}
+                XP
+              </bdi>{" "}
+              {l("from", "من")}{" "}
+              {(
+                {
+                  workout: l("a workout", "تمرين"),
+                  nutrition_day: l("logging food", "تسجيل الأكل"),
+                  body_check: l("a body check", "قياس الجسم"),
+                  quest: l("a weekly quest", "مهمة أسبوعية"),
+                  quest_week: l("all weekly quests", "كل مهام الأسبوع"),
+                  badge: l("a badge", "شارة"),
+                } as Record<string, string>
+              )[g.recent[0].source] ?? l("a bonus", "مكافأة")}
+            </span>
+          )}
         </DialogDescription>
         <div
           className="reveal-late space-y-3"

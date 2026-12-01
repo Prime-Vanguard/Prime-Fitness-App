@@ -283,8 +283,8 @@ function Page() {
             </h2>
             <p className="my-2 text-sm">
               {l(
-                "These requests survive refresh. Checking/retrying uses the same request ID and cannot debit it twice.",
-                "تبقى هذه الطلبات بعد تحديث الصفحة. إعادة المحاولة تستخدم نفس رقم الطلب ولا تخصم النقاط مرتين.",
+                "These requests stay here after a refresh. Checking or retrying never charges your PV twice.",
+                "الطلبات دي بتفضل هنا بعد تحديث الصفحة. المراجعة أو إعادة المحاولة عمرها ما هتخصم نقاطك مرتين.",
               )}
             </p>
             {intents.map((i) => (

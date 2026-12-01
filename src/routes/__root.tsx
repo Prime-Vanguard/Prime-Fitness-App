@@ -156,6 +156,9 @@ function RootComponent() {
         <Toaster
           theme="dark"
           position="top-center"
+          // Phones can't hover to fan out a collapsed stack, so show at most two, separated.
+          expand
+          visibleToasts={2}
           mobileOffset={{ top: "calc(env(safe-area-inset-top, 0px) + 5rem)", left: 16, right: 16 }}
         />
         <PwaRegistration />

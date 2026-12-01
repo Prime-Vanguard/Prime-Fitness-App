@@ -1,7 +1,8 @@
 import { qk } from "@/lib/query-keys";
+import { displayName } from "@/features/exercises/exercise-name";
 import { useUnits } from "@/hooks/use-units";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Dumbbell, Activity, ChevronRight, History } from "lucide-react";
@@ -70,7 +71,7 @@ function Train() {
       .filter((row) => row.session_id === sessionId)
       .map((row) => {
         const snap = row.snapshot as { name_en?: string; name_ar?: string | null } | null;
-        return (locale === "ar" && snap?.name_ar) || snap?.name_en || "";
+        return displayName((locale === "ar" && snap?.name_ar) || snap?.name_en) || "";
       })
       .filter((name, i, all) => !!name && all.indexOf(name) === i);
   // Starts a free session with a past workout's exercises and working-set counts.
@@ -117,6 +118,16 @@ function Train() {
       snapshotExercises,
     );
   };
+  // Today’s Start button: start a free session once the library is ready, then drop the flag.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (search.start !== "free" || !ready || autoStarted.current) return;
+    if (!w.session && !w.exercises.length) return;
+    autoStarted.current = true;
+    void navigate({ search: { ...search, start: undefined }, replace: true });
+    if (!w.session) void controller.start(t("workout")).catch((e: Error) => toast.error(e.message));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search.start, ready, w.session, w.exercises.length]);
   if (ready && w.session && search.view !== "overview")
     return <WorkoutSession key={`${w.session.id}:${units}`} controller={controller} />;
   return (

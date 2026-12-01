@@ -19,12 +19,16 @@ export function addDays(day: string, count: number): string {
   return date.toISOString().slice(0, 10);
 }
 // "Today, 23 Nov" / "اليوم، 23 نوفمبر": friendly Cairo date for a day key or timestamp.
-export function friendlyDay(value: string, locale: "ar" | "en", today = activityDay()): string {
-  const day = /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : activityDay(value);
-  const label = new Date(`${day}T12:00:00Z`).toLocaleDateString(
+// "23 Nov" / "23 نوفمبر" for a day key (YYYY-MM-DD).
+export function shortDay(day: string, locale: "ar" | "en"): string {
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString(
     locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
     { timeZone: "UTC", day: "numeric", month: "short" },
   );
+}
+export function friendlyDay(value: string, locale: "ar" | "en", today = activityDay()): string {
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : activityDay(value);
+  const label = shortDay(day, locale);
   const near =
     day === today ? ["Today", "اليوم"] : day === addDays(today, -1) ? ["Yesterday", "أمس"] : null;
   return near ? `${near[locale === "ar" ? 1 : 0]}${locale === "ar" ? "، " : ", "}${label}` : label;

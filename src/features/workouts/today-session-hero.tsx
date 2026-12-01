@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { displayName } from "@/features/exercises/exercise-name";
 import { Dumbbell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ExerciseHero } from "@/features/exercises/exercise-hero";
@@ -54,10 +55,10 @@ export function TodaySessionHero({
           <p className="mt-2 text-sm text-muted-foreground">
             {subtitle ||
               (plan.length
-                ? `${plan.length} ${l("exercises", "تمارين")}`
+                ? `${plan.length} ${plan.length === 1 ? l("exercise", "تمرين") : l("exercises", "تمارين")}`
                 : l(
-                    "Choose your plan or start a free session in Train.",
-                    "اختر برنامجك أو ابدأ جلسة حرة في التدريب.",
+                    "Start a free session and add exercises as you go.",
+                    "ابدأ جلسة حرة وضيف التمارين وإنت بتتمرن.",
                   ))}
           </p>
         </div>
@@ -74,7 +75,7 @@ export function TodaySessionHero({
           </ul>
         )}
         <Button asChild className="min-h-12 w-full font-heading text-base font-bold">
-          <Link to="/train">
+          <Link to="/train" search={!active && !restDay && !plan.length ? { start: "free" } : {}}>
             <Dumbbell aria-hidden className="size-5" />
             {active
               ? t("continueWorkout")
@@ -102,7 +103,9 @@ export function TodaySessionHero({
                   </span>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold">
-                      {locale === "ar" ? exercise.name_ar || exercise.name_en : exercise.name_en}
+                      {displayName(
+                        locale === "ar" ? exercise.name_ar || exercise.name_en : exercise.name_en,
+                      )}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {trainingLabel(exercise.muscle, locale)} ·{" "}

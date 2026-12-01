@@ -449,7 +449,14 @@ export function AdminShopWorkspace({
       ) : (
         <section aria-label={l("Reward catalogue", "كتالوج المكافآت")} className="mt-5">
           {ready && !filteredRewards.length && (
-            <p role="status">{l("No rewards match this search.", "لا توجد مكافآت تطابق البحث.")}</p>
+            <p role="status">
+              {q
+                ? l("No rewards match this search.", "لا توجد مكافآت تطابق البحث.")
+                : l(
+                    "No rewards yet. Create one to open the shop.",
+                    "لسه مفيش مكافآت. أنشئ واحدة عشان تفتح المتجر.",
+                  )}
+            </p>
           )}
           <ul className="grid gap-3 md:hidden">
             {filteredRewards.slice(slice, slice + 25).map((r) => (

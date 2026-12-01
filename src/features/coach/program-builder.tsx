@@ -1,4 +1,5 @@
 import { qk } from "@/lib/query-keys";
+import { displayName } from "@/features/exercises/exercise-name";
 import { NativeSelect } from "@/components/ui/native-select";
 import { isCardioReference } from "@/features/exercises/exercise-guidance";
 import { useEffect, useState } from "react";
@@ -82,7 +83,7 @@ export function ProgramBuilder({
   const name = (id: string) => {
     const ex = exercises.data?.find((e) => e.id === id);
     return (
-      (locale === "ar" ? ex?.name_ar || ex?.name_en : ex?.name_en) ||
+      displayName(locale === "ar" ? ex?.name_ar || ex?.name_en : ex?.name_en) ||
       l("Exercise unavailable", "التمرين غير متاح")
     );
   };
@@ -199,8 +200,8 @@ export function ProgramBuilder({
       <h2 className="break-words font-display text-xl">{program.name}</h2>
       <p className="text-xs text-muted-foreground">
         {l(
-          "Editable draft; published versions are immutable snapshots.",
-          "مسودة قابلة للتعديل؛ النسخ المنشورة لقطات محفوظة لا تتغير.",
+          "Draft. Changes here don't affect versions you've already published.",
+          "مسودة. التعديلات هنا مش بتغيّر النسخ اللي اتنشرت قبل كده.",
         )}
       </p>
       <MemberSections
@@ -553,6 +554,7 @@ function ProgramRowEditor({
         description={`${program.name} · ${seed.week}/${seed.day}`}
       >
         <AdminPersonPicker
+          placeholder={l("Search exercises", "ابحث عن تمرين")}
           label={l("Exercise", "التمرين")}
           emptyLabel={l("Choose an exercise", "اختر تمريناً")}
           people={exercises
@@ -560,7 +562,7 @@ function ProgramRowEditor({
             .map((e) => ({
               id: e.id,
               display_name:
-                (locale === "ar" ? e.name_ar || e.name_en : e.name_en) +
+                displayName(locale === "ar" ? e.name_ar || e.name_en : e.name_en) +
                 (e.active ? "" : ` (${l("archived", "مؤرشف")})`),
               email: `${e.muscle} · ${e.equipment ?? ""}`,
             }))}

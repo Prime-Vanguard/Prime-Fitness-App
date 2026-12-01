@@ -1,4 +1,5 @@
 import { qk } from "@/lib/query-keys";
+import { displayName } from "@/features/exercises/exercise-name";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -79,7 +80,7 @@ export function Editor({
     JSON.stringify(schedule) !==
       JSON.stringify(loaded.schedule ?? { mode: "calendar", start_date: activityDay() });
   const title = (row: VersionItem) =>
-    `W${row.week} D${row.day} · ${(ar && row.name_ar) || row.name_en}`;
+    `W${row.week} D${row.day} · ${displayName((ar && row.name_ar) || row.name_en)}`;
   function change(values: Partial<PolicyDraft>) {
     if (!draft || !item) return;
     setDrafts((current) => ({

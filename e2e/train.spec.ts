@@ -2089,7 +2089,7 @@ test("full exercise catalogue can page, search Arabic and keep cardio out of str
     .getByRole("searchbox", { name: "Search exercises", exact: true })
     .fill(last.name_ar);
   await expect(
-    library.getByRole("button", { name: new RegExp(`^${reference.exercises.at(-1)!.name}`) }),
+    library.getByRole("button", { name: new RegExp(`^${reference.exercises.at(-1)!.name}`, "i") }),
   ).toBeVisible();
   await library
     .getByRole("searchbox", { name: "Search exercises", exact: true })

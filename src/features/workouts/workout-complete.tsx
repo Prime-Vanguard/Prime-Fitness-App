@@ -156,7 +156,8 @@ export function WorkoutComplete({
       if (rows.error) throw rows.error;
       return {
         quests: weeklyQuests(
-          { workouts: 0, foodDays: 0, bodyChecks: 0 },
+          // This workout counts even before the server confirms it, as Today does.
+          { workouts: 1, foodDays: 0, bodyChecks: 0 },
           Array.isArray(rows.data) ? rows.data : [],
         ),
         streak: currentStreak(

@@ -79,7 +79,9 @@ export function AdminEditorDrawer({
 export function AdminDraftWarning({ dirty }: { dirty: boolean }) {
   const { locale, l } = useI18n();
   const blocker = useBlocker({
-    shouldBlockFn: ({ current, next }) => dirty && current.pathname !== next.pathname,
+    // Pages hosting serves "/admin/programs/"; staying on the page must not count as leaving.
+    shouldBlockFn: ({ current, next }) =>
+      dirty && current.pathname.replace(/\/$/, "") !== next.pathname.replace(/\/$/, ""),
     withResolver: true,
     enableBeforeUnload: () => dirty,
   });

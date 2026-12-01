@@ -1,4 +1,5 @@
 import { qk } from "@/lib/query-keys";
+import { displayName } from "@/features/exercises/exercise-name";
 import { SelectionIndicator } from "@/components/selection-indicator";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useUnits } from "@/hooks/use-units";
@@ -122,7 +123,7 @@ function Page() {
     const snapshot = data?.sets.find((s) => s.exercise_id === id && s.workout_exercises)
       ?.workout_exercises?.snapshot as { name_en: string; name_ar: string | null } | undefined;
     const e = snapshot ?? data?.exercises.find((x) => x.id === id);
-    return (locale === "ar" && e?.name_ar) || e?.name_en || "";
+    return displayName((locale === "ar" && e?.name_ar) || e?.name_en) || "";
   };
   const prIds = [...prs.keys()].filter((id) =>
     normalizeExercise(name(id)).includes(normalizeExercise(exerciseQuery)),

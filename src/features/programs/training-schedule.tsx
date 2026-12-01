@@ -1,4 +1,5 @@
 import { qk } from "@/lib/query-keys";
+import { displayName } from "@/features/exercises/exercise-name";
 import { loadAssignedTraining } from "@/features/coach/training-assignment";
 import { trainingLabel } from "@/features/programs/training-labels";
 import { useId, useState, type ReactNode } from "react";
@@ -149,8 +150,8 @@ export function TrainingSchedule({
         }
         guidance={guidanceEnabled}
         subtitle={l(
-          `Week ${next.week} · Day ${next.day} · ${nextItems.length} exercises`,
-          `الأسبوع ${next.week} · اليوم ${next.day} · ${nextItems.length} تمارين`,
+          `Week ${next.week} · Day ${next.day} · ${nextItems.length} ${nextItems.length === 1 ? "exercise" : "exercises"}`,
+          `الأسبوع ${next.week} · اليوم ${next.day} · ${nextItems.length} ${nextItems.length === 1 ? "تمرين" : "تمارين"}`,
         )}
         exercises={exercises}
         plan={nextItems.map((item) => ({
@@ -190,7 +191,7 @@ export function TrainingSchedule({
         <div data-scheduled-preview className="space-y-4 pb-4">
           <ExerciseHero
             exercise={visual(nextItems[0]!)}
-            name={(locale === "ar" && nextItems[0]!.name_ar) || nextItems[0]!.name_en}
+            name={displayName((locale === "ar" && nextItems[0]!.name_ar) || nextItems[0]!.name_en)}
             enabled={guidanceEnabled}
             onOpen={() => setDetail(visual(nextItems[0]!))}
             overlay={
@@ -203,8 +204,8 @@ export function TrainingSchedule({
                 </h2>
                 <p className="text-xs text-muted-foreground">
                   {l(
-                    `Week ${next.week} · Day ${next.day} · ${nextItems.length} exercises`,
-                    `الأسبوع ${next.week} · اليوم ${next.day} · ${nextItems.length} تمارين`,
+                    `Week ${next.week} · Day ${next.day} · ${nextItems.length} ${nextItems.length === 1 ? "exercise" : "exercises"}`,
+                    `الأسبوع ${next.week} · اليوم ${next.day} · ${nextItems.length} ${nextItems.length === 1 ? "تمرين" : "تمارين"}`,
                   )}
                 </p>
                 {/* Only snapshot muscles are shown; duration/RPE are not inferred. */}
@@ -229,13 +230,13 @@ export function TrainingSchedule({
               <li key={item.id} className="flex items-center gap-3 rounded-xl bg-row p-3">
                 <ExerciseThumbnail
                   exercise={visual(item)}
-                  name={(locale === "ar" && item.name_ar) || item.name_en}
+                  name={displayName((locale === "ar" && item.name_ar) || item.name_en)}
                   enabled={guidanceEnabled}
                   onOpen={() => setDetail(visual(item))}
                 />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold">
-                    {(locale === "ar" && item.name_ar) || item.name_en}
+                    {displayName((locale === "ar" && item.name_ar) || item.name_en)}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {trainingLabel(item.muscle, locale)} ·{" "}

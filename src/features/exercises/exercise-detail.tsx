@@ -1,4 +1,5 @@
 // Exercise guidance remains independent of catalogue browsing and workout staging.
+import { displayName } from "@/features/exercises/exercise-name";
 import { qk } from "@/lib/query-keys";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -119,7 +120,7 @@ export function ExerciseDetail({
         {/* Only the reading area scrolls; returning to the workout stays reachable. */}
         <SheetHeader className="shrink-0 border-b border-border p-4 pe-14 text-start">
           <SheetTitle className="font-heading text-xl font-bold">
-            {(locale === "ar" && e.name_ar) || e.name_en}
+            {displayName((locale === "ar" && e.name_ar) || e.name_en)}
           </SheetTitle>
           <SheetDescription>
             {exerciseClassification(e.muscle, locale)} ·{" "}
@@ -274,7 +275,9 @@ export function ExerciseDetail({
           ) : (
             activeAlternatives.map((a) => (
               <div key={a.alternative_id} className="my-3 space-y-2 rounded-xl bg-background p-4">
-                <p>{(locale === "ar" && a.exercises?.name_ar) || a.exercises?.name_en}</p>
+                <p>
+                  {displayName((locale === "ar" && a.exercises?.name_ar) || a.exercises?.name_en)}
+                </p>
                 <p className="text-xs">{locale === "ar" ? a.reason_ar : a.reason_en}</p>
                 {onChoose && (
                   <Button
