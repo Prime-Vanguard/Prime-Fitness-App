@@ -11,28 +11,28 @@ production migrations need the founder's yes.
 
 ## Priority at a glance
 
-| # | Item | Why it matters | Size | Server change |
-|---|------|----------------|------|---------------|
-| 0.1 | Turn on leaked password protection | Only open advisor warning | XS | Dashboard switch |
-| 0.2 | Founder review + low-end Android test | New look not yet signed off | S | No |
-| 1.1 | Rank and streak on the share card | Every shared card advertises the game | S | No |
-| 1.2 | Post to feed from history | Feed only fills from the debrief today | S | No |
-| 1.3 | WhatsApp invite share | WhatsApp is the main channel | S | No |
-| 1.4 | Water goal for members | Coaches already set one; members without it saw a fixed 2 L | S | No |
-| 1.5 | ~~Plate calculator and warm-up sets~~ | Already shipped: "Plates & warm-up" on barbell exercises | — | — |
-| 2.1 | XP for cardio and challenges | Half of training earns nothing | M | Yes |
-| 2.2 | Weekly cardio target | Gives cardio a goal and a bar | S | Small |
-| 2.3 | Editable PV tasks | Admin can only hide tasks | S | Yes |
-| 2.4 | Photo proof for PV claims; reward images | Fewer "needs info" loops; a shop worth browsing | M | Yes (storage) |
-| 2.5 | Weekly league | Turns the leaderboard into a reason to come back | M | Yes |
-| 3.1 | Web push reminders | No way to bring members back today | L | Yes |
-| 3.2 | First-week quests | New members get no guided start | M | Small |
-| 3.3 | Ramadan mode | Egypt-first; training and eating change for a month | M | Small |
-| 4.1 | Program templates and copy week | Building 28 days one session at a time is slow | M | Yes |
-| 4.2 | Bulk review for claims and redemptions | Admin queue grows with members | S | No |
-| 4.3 | Coach feedback on workouts | The coach link is the app's edge | M | Yes |
-| 5.1 | Egyptian food catalogue | Search finds few local dishes | M | Data only |
-| 5.2 | Barcode scan | Fastest way to log packaged food | M | No |
+| #   | Item                                     | Why it matters                                              | Size | Server change    |
+| --- | ---------------------------------------- | ----------------------------------------------------------- | ---- | ---------------- |
+| 0.1 | Turn on leaked password protection       | Only open advisor warning                                   | XS   | Dashboard switch |
+| 0.2 | Founder review + low-end Android test    | New look not yet signed off                                 | S    | No               |
+| 1.1 | Rank and streak on the share card        | Every shared card advertises the game                       | S    | No               |
+| 1.2 | Post to feed from history                | Feed only fills from the debrief today                      | S    | No               |
+| 1.3 | WhatsApp invite share                    | WhatsApp is the main channel                                | S    | No               |
+| 1.4 | Water goal for members                   | Coaches already set one; members without it saw a fixed 2 L | S    | No               |
+| 1.5 | ~~Plate calculator and warm-up sets~~    | Already shipped: "Plates & warm-up" on barbell exercises    | —    | —                |
+| 2.1 | XP for cardio and challenges             | Half of training earns nothing                              | M    | Yes              |
+| 2.2 | Weekly cardio target                     | Gives cardio a goal and a bar                               | S    | Small            |
+| 2.3 | Editable PV tasks                        | Admin can only hide tasks                                   | S    | Yes              |
+| 2.4 | Photo proof for PV claims; reward images | Fewer "needs info" loops; a shop worth browsing             | M    | Yes (storage)    |
+| 2.5 | Weekly league                            | Turns the leaderboard into a reason to come back            | M    | Yes              |
+| 3.1 | Web push reminders                       | No way to bring members back today                          | L    | Yes              |
+| 3.2 | First-week quests                        | New members get no guided start                             | M    | Small            |
+| 3.3 | Ramadan mode                             | Egypt-first; training and eating change for a month         | M    | Small            |
+| 4.1 | Program templates and copy week          | Building 28 days one session at a time is slow              | M    | Yes              |
+| 4.2 | Bulk review for claims and redemptions   | Admin queue grows with members                              | S    | No               |
+| 4.3 | Coach feedback on workouts               | The coach link is the app's edge                            | M    | Yes              |
+| 5.1 | Egyptian food catalogue                  | Search finds few local dishes                               | M    | Data only        |
+| 5.2 | Barcode scan                             | Fastest way to log packaged food                            | M    | No               |
 
 Suggested order: 0 → 1 (quick wins, no migrations) → 2.1, 2.3, 2.4 → 3.1 → the rest by founder
 priority. Phase 1 can ship as one release; each Phase 2+ item is its own PR.
@@ -47,6 +47,7 @@ Progress, Nutrition and Rewards in EN and AR at 360px. Then one full workout on 
 phone: font load, LCP, scrolling, rest timer, offline sync.
 
 **Open decisions carried over:**
+
 - ~~Rest days for rotation-mode programs~~: decided 2026-12-01, the coach sets 0–6 per program.
 - Wording on "Ex N of M" when exercises are skipped.
 
@@ -77,6 +78,7 @@ warm-up" in their options (`src/features/programs/training-tools.tsx`).
 ## Phase 2: complete the game loop
 
 **2.1 XP for cardio and challenges.**
+
 - Cardio: award XP per Cairo day through `private.claim_activity_xp` (new kind `cardio`), with a
   minimum duration (e.g. 15 minutes) and the same weekly cap pattern as workouts. A workout and a
   cardio log on the same day both count.
@@ -91,6 +93,7 @@ on the cardio panel with a progress bar; counts toward a weekly quest if the fou
 already approved (points are copied onto the ledger row). Audit log entry per edit.
 
 **2.4 Photo proof and reward images.**
+
 - Claims: optional photo on a PV claim, private bucket, owner + admins can read, deleted when the
   claim is decided plus 30 days. Reuse the progress-photo upload and deletion queue.
 - Rewards: image and short description on each reward, public-read bucket, admin-only write.
@@ -103,6 +106,7 @@ never appear. Shows on Rewards → Community and a one-line rank on Today.
 ## Phase 3: bring members back
 
 **3.1 Web push reminders.**
+
 - Notification types (each with its own switch, all off until the member opts in):
   - planned workout day;
   - streak at risk (evening, only if a shield would be used);
@@ -119,6 +123,7 @@ set: log a workout, log a meal, do a body check, join a Pod or add a friend. Com
 them grants a badge. No new XP rules; reuse quest awards.
 
 **3.3 Ramadan mode.**
+
 - Member switch, or admin-wide dates.
 - Meal slots become Suhoor and Iftar.
 - Water reminders between iftar and suhoor only.
