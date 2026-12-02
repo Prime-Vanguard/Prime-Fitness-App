@@ -17,17 +17,17 @@ const feedbackSchema = z.object({
   message: z.string().trim().min(MESSAGE_MIN).max(MESSAGE_MAX),
 });
 
-/** Sends a bug report or idea to Sentry with the sender's name and email so the team can reply. */
+/** Sends a bug report or idea to Sentry with the sender's name and app role; no email is sent. */
 export function FeedbackDialog({
   open,
   onOpenChange,
   name,
-  email,
+  role,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   name?: string | undefined;
-  email?: string | undefined;
+  role: string;
 }) {
   const { l } = useI18n();
   const online = useOnline();
@@ -50,9 +50,7 @@ export function FeedbackDialog({
     if (!valid.success || sending) return;
     setSending(true);
     setProblem(undefined);
-    const result = await sendFeedback({ ...valid.data, name, email }).catch(
-      () => "failed" as const,
-    );
+    const result = await sendFeedback({ ...valid.data, name, role }).catch(() => "failed" as const);
     setSending(false);
     if (result !== "sent") return setProblem(result);
     toast.success(l("Feedback sent. Thank you.", "تم إرسال ملاحظتك. شكرًا لك."));
@@ -66,8 +64,8 @@ export function FeedbackDialog({
         <DialogTitle>{l("Send feedback", "أرسل ملاحظاتك")}</DialogTitle>
         <DialogDescription>
           {l(
-            "Tell us about a problem or share an idea. Your name and email are sent with it so we can reply. Don't include health details or passwords.",
-            "أخبرنا بمشكلة أو شاركنا فكرة. يُرسل اسمك وبريدك معها حتى نتمكن من الرد. لا تكتب تفاصيل صحية أو كلمات مرور.",
+            "Tell us about a problem or share an idea. Your name and app role are sent with it. Don't include health details or passwords.",
+            "أخبرنا بمشكلة أو شاركنا فكرة. يُرسل اسمك ودورك في التطبيق معها. لا تكتب تفاصيل صحية أو كلمات مرور.",
           )}
         </DialogDescription>
         <form onSubmit={(event) => void submit(event)} className="grid gap-4">

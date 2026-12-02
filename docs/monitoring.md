@@ -40,7 +40,7 @@ Errors go to the `prime-fitness-app` project in the `prime-vanguard` Sentry orga
 
 - `dataCollection` is set to collect no user info, cookies, headers, request bodies, query strings, database query data or local variables.
 - `src/lib/sentry-scrub.ts` is the second line of defence (`beforeSend` and `beforeBreadcrumb`). It removes tokens, keys and member ids from text, keeps only origin and path of URLs, drops console breadcrumbs, drops the user entirely, and drops offline and aborted-request noise. It is covered by `src/lib/sentry-scrub.test.ts`.
-- Feedback is the one exception: it carries the sender's name, email and own words so the team can reply, and the form tells them so. Feedback events skip `beforeSend`, so `sendFeedback` scrubs the text and URL itself.
+- Feedback is the one exception: it carries the sender's display name, app role (tag `role`) and own words, and the form tells them so. No email is sent. Feedback events skip `beforeSend`, so `sendFeedback` scrubs the text and URL itself.
 - The privacy page must name Sentry (EU region) as a processor, including for feedback. The founder approves that wording.
 
 ## Configuration

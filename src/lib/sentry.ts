@@ -114,7 +114,7 @@ export async function sendFeedback(input: {
   kind: FeedbackKind;
   message: string;
   name?: string | undefined;
-  email?: string | undefined;
+  role: string;
 }): Promise<FeedbackResult> {
   if (!sdk) return "failed";
   if (Date.now() - lastFeedbackAt < FEEDBACK_COOLDOWN_MS) return "wait";
@@ -143,10 +143,9 @@ export async function sendFeedback(input: {
     {
       message: scrubText(input.message),
       ...(input.name ? { name: input.name } : {}),
-      ...(input.email ? { email: input.email } : {}),
       url: scrubUrl(window.location.href),
       source: "app-menu",
-      tags: { kind: input.kind },
+      tags: { kind: input.kind, role: input.role },
       ...(link ? { associatedEventId: link } : {}),
     },
     { event_id: id },

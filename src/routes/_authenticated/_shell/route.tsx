@@ -44,6 +44,13 @@ import { feedbackAvailable } from "@/lib/sentry";
 export const Route = createFileRoute("/_authenticated/_shell")({ component: Shell });
 
 // This is an account/project-scoped presentation preference, never permission evidence.
+/** The highest role a member holds, sent with feedback instead of any contact details. */
+function feedbackRole(roles: readonly string[]): string {
+  return (
+    ["super_admin", "admin", "pod_leader", "coach"].find((role) => roles.includes(role)) ?? "member"
+  );
+}
+
 function readWorkspace(key: string): Workspace {
   try {
     return typeof window !== "undefined" && sessionStorage.getItem(key) === "staff"
@@ -377,7 +384,7 @@ function Shell() {
           open={feedbackOpen}
           onOpenChange={setFeedbackOpen}
           name={data?.profile?.display_name ?? undefined}
-          email={user.email}
+          role={feedbackRole(data?.roles ?? [])}
         />
 
         {!focused && workout?.session && (

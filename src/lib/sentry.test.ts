@@ -39,36 +39,46 @@ it("queues uncaught errors until the SDK is ready, at most ten, then stops liste
 });
 
 it("sends scrubbed feedback, reports real delivery, links recent errors and cools down", async () => {
-  expect(await sendFeedback({ kind: "idea", message: "x" })).toBe("failed");
+  expect(await sendFeedback({ kind: "idea", message: "x", role: "member" })).toBe("failed");
   vi.stubEnv("VITE_SENTRY_DSN", "https://key@o1.ingest.de.sentry.io/1");
   initSentry();
   vi.useFakeTimers({ toFake: ["Date"] });
 
   // A dropped send (rate limit, quota) has no 2xx answer and may be retried at once.
   status = undefined;
-  expect(await sendFeedback({ kind: "idea", message: "more plates" })).toBe("failed");
+  expect(await sendFeedback({ kind: "idea", message: "more plates", role: "member" })).toBe(
+    "failed",
+  );
   status = 200;
 
   const errorId = "a".repeat(32);
   options.beforeSend({ event_id: errorId, type: undefined } as ErrorEvent, {});
   const id = "123e4567-e89b-12d3-a456-426614174000";
-  expect(await sendFeedback({ kind: "bug", message: `broken for ${id}`, name: "Ali" })).toBe(
-    "sent",
-  );
+  expect(
+    await sendFeedback({
+      kind: "bug",
+      message: `broken for ${id}`,
+      name: "Ali",
+      role: "pod_leader",
+    }),
+  ).toBe("sent");
   expect(captureFeedback).toHaveBeenLastCalledWith(
     expect.objectContaining({
       message: "broken for [id]",
       name: "Ali",
-      tags: { kind: "bug" },
+      tags: { kind: "bug", role: "pod_leader" },
       associatedEventId: errorId,
     }),
     expect.anything(),
   );
-  expect(await sendFeedback({ kind: "idea", message: "again" })).toBe("wait");
+  expect(captureFeedback.mock.lastCall?.[0]).not.toHaveProperty("email");
+  expect(await sendFeedback({ kind: "idea", message: "again", role: "member" })).toBe("wait");
 
   // Past the cooldown, and with the error now old, a bug report carries no link.
   vi.setSystemTime(Date.now() + 11 * 60_000 + FEEDBACK_COOLDOWN_MS);
-  expect(await sendFeedback({ kind: "bug", message: "later problem" })).toBe("sent");
+  expect(await sendFeedback({ kind: "bug", message: "later problem", role: "member" })).toBe(
+    "sent",
+  );
   expect(captureFeedback).toHaveBeenLastCalledWith(
     expect.not.objectContaining({ associatedEventId: expect.anything() }),
     expect.anything(),
