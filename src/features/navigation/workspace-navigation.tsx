@@ -11,6 +11,7 @@ import {
   LineChart,
   LogOut,
   Mail,
+  MessageSquare,
   Target,
   User,
   Users,
@@ -70,6 +71,7 @@ export function WorkspaceNavigation({
   onSwitch,
   onClose,
   onSignOut,
+  onFeedback,
   drawer = false,
 }: {
   workspace: Workspace;
@@ -78,6 +80,7 @@ export function WorkspaceNavigation({
   onSwitch: (workspace: Workspace) => void;
   onClose: () => void;
   onSignOut: () => void;
+  onFeedback: () => void;
   drawer?: boolean;
 }) {
   const { t, locale, setLocale } = useI18n();
@@ -186,6 +189,16 @@ export function WorkspaceNavigation({
         >
           <Globe aria-hidden className="size-4 shrink-0" />
           {ar ? "English" : "العربية"}
+        </button>
+        <button
+          className={link}
+          onClick={() => {
+            onClose();
+            onFeedback();
+          }}
+        >
+          <MessageSquare aria-hidden className="size-4 shrink-0" />
+          {ar ? "أرسل ملاحظاتك" : "Send feedback"}
         </button>
         <button
           className={link}

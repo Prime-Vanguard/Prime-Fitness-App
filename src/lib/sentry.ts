@@ -1,4 +1,4 @@
-import { scrubBreadcrumb, scrubEvent } from "./sentry-scrub";
+import { scrubBreadcrumb, scrubEvent, scrubText, scrubUrl } from "./sentry-scrub";
 
 // Loaded on demand so the SDK stays out of the first download. Errors reported while it
 // loads wait on this promise; uncaught browser errors in that window (such as hydration errors)
@@ -84,6 +84,34 @@ export function reportError(
       Sentry.captureException(error);
     }),
   );
+}
+
+export type FeedbackKind = "bug" | "idea";
+
+/**
+ * Sends a member's report to Sentry User Feedback. Feedback events skip beforeSend, so text and
+ * URL are scrubbed here. A bug report links to the last error this tab sent, if any.
+ * Resolves false when monitoring is off or sending did not finish.
+ */
+export async function sendFeedback(input: {
+  kind: FeedbackKind;
+  message: string;
+  name?: string | undefined;
+  email?: string | undefined;
+}): Promise<boolean> {
+  if (!sdk) return false;
+  const Sentry = await sdk;
+  const lastError = input.kind === "bug" ? Sentry.lastEventId() : undefined;
+  Sentry.captureFeedback({
+    message: scrubText(input.message),
+    ...(input.name ? { name: input.name } : {}),
+    ...(input.email ? { email: input.email } : {}),
+    url: scrubUrl(window.location.href),
+    source: "app-menu",
+    tags: { kind: input.kind },
+    ...(lastError ? { associatedEventId: lastError } : {}),
+  });
+  return Sentry.flush(5000);
 }
 
 export function flushSentry(timeoutMs = 2000): Promise<boolean> {

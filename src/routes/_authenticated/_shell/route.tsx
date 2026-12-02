@@ -38,6 +38,7 @@ import {
   type Workspace,
 } from "@/features/navigation/workspace";
 import { Button } from "@/components/ui/button";
+import { FeedbackDialog } from "@/features/feedback/feedback-dialog";
 
 export const Route = createFileRoute("/_authenticated/_shell")({ component: Shell });
 
@@ -64,6 +65,7 @@ function Shell() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const preferenceKey = `pf-workspace:${import.meta.env["VITE_SUPABASE_URL"]}:${user.id}`;
   const [sharedWorkspace, setSharedWorkspace] = useState(() => ({
     key: preferenceKey,
@@ -199,6 +201,7 @@ function Shell() {
     onSwitch: switchWorkspace,
     onClose: () => setMenuOpen(false),
     onSignOut: () => void signOut(),
+    onFeedback: () => setFeedbackOpen(true),
   };
 
   return (
@@ -369,6 +372,12 @@ function Shell() {
             />
           </div>
         </main>
+        <FeedbackDialog
+          open={feedbackOpen}
+          onOpenChange={setFeedbackOpen}
+          name={data?.profile?.display_name ?? undefined}
+          email={user.email}
+        />
 
         {!focused && workout?.session && (
           <Link
