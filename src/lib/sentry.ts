@@ -1,4 +1,4 @@
-import { scrubBreadcrumb, scrubEvent } from "./sentry-scrub";
+import { scrubBreadcrumb, scrubEvent, scrubText, scrubUrl } from "./sentry-scrub";
 
 // Loaded on demand so the SDK stays out of the first download. Errors reported while it
 // loads wait on this promise; uncaught browser errors in that window (such as hydration errors)
@@ -60,7 +60,12 @@ export function initSentry(): void {
       // Keep them disabled until an independently tested span allowlist exists.
       tracesSampleRate: 0,
       tracesSampler: () => 0,
-      beforeSend: scrubEvent,
+      beforeSend: (event, hint) => {
+        const kept = scrubEvent(event, hint);
+        // Remember only errors that are really sent, so a bug report never links a dropped one.
+        if (kept?.event_id) lastError = { id: kept.event_id, at: Date.now() };
+        return kept;
+      },
       beforeBreadcrumb: scrubBreadcrumb,
     });
     for (const error of early)
@@ -84,6 +89,71 @@ export function reportError(
       Sentry.captureException(error);
     }),
   );
+}
+
+export type FeedbackKind = "bug" | "idea";
+export type FeedbackResult = "sent" | "failed" | "wait";
+
+let lastError: { id: string; at: number } | undefined;
+let lastFeedbackAt = -Infinity;
+const LINK_WINDOW_MS = 10 * 60_000;
+export const FEEDBACK_COOLDOWN_MS = 30_000;
+const DELIVERY_TIMEOUT_MS = 15_000;
+
+/** Feedback goes through Sentry, so the form is offered only in builds that have a DSN. */
+export function feedbackAvailable(): boolean {
+  return Boolean(import.meta.env["VITE_SENTRY_DSN"]);
+}
+
+/**
+ * Sends a member's report to Sentry User Feedback. Feedback events skip beforeSend, so text and
+ * URL are scrubbed here. A bug report links to an error this tab sent in the last ten minutes.
+ * "sent" means Sentry accepted it; a local drop (rate limit, quota) or no answer is "failed".
+ */
+export async function sendFeedback(input: {
+  kind: FeedbackKind;
+  message: string;
+  name?: string | undefined;
+  role: string;
+}): Promise<FeedbackResult> {
+  if (!sdk) return "failed";
+  if (Date.now() - lastFeedbackAt < FEEDBACK_COOLDOWN_MS) return "wait";
+  const Sentry = await sdk;
+  const client = Sentry.getClient();
+  if (!client) return "failed";
+  const link =
+    input.kind === "bug" && lastError && Date.now() - lastError.at < LINK_WINDOW_MS
+      ? lastError.id
+      : undefined;
+  const id = crypto.randomUUID().replace(/-/g, "");
+  const delivered = new Promise<"sent" | "failed" | "timeout">((resolve) => {
+    const timer = setTimeout(() => finish("timeout"), DELIVERY_TIMEOUT_MS);
+    const off = client.on("afterSendEvent", (event, response) => {
+      if (event.event_id !== id) return;
+      const ok = !!response.statusCode && response.statusCode < 300;
+      finish(ok ? "sent" : "failed");
+    });
+    function finish(result: "sent" | "failed" | "timeout") {
+      clearTimeout(timer);
+      off();
+      resolve(result);
+    }
+  });
+  Sentry.captureFeedback(
+    {
+      message: scrubText(input.message),
+      ...(input.name ? { name: input.name } : {}),
+      url: scrubUrl(window.location.href),
+      source: "app-menu",
+      tags: { kind: input.kind, role: input.role },
+      ...(link ? { associatedEventId: link } : {}),
+    },
+    { event_id: id },
+  );
+  const result = await delivered;
+  // A timed-out send may still arrive, so it starts the cooldown too; a clear failure doesn't.
+  if (result !== "failed") lastFeedbackAt = Date.now();
+  return result === "sent" ? "sent" : "failed";
 }
 
 export function flushSentry(timeoutMs = 2000): Promise<boolean> {

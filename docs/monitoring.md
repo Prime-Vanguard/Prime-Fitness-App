@@ -31,12 +31,17 @@ Errors go to the `prime-fitness-app` project in the `prime-vanguard` Sentry orga
 - Browser errors are captured by the SDK's global handlers and by the router's `defaultOnCatch` (route error boundaries). Server errors are captured in `src/start.ts` and `src/server.ts`.
 - `WorkoutSync` reports once per failure streak (four failed 15-second retries), never per attempt.
 - Use `reportError(error, { area, code, count })` for deliberate reports. Pass codes and counts only, never record contents, names or file names.
+- Any signed-in member can use "Send feedback" in the menu (`src/features/feedback/feedback-dialog.tsx`). It goes to Sentry User Feedback tagged `kind: bug` or `kind: idea`, with the page path. The item is hidden in builds without a DSN.
+  - A bug report links to an error the tab sent in the last ten minutes, if any.
+  - "Feedback sent" appears only after Sentry answers 2xx; a local drop (rate limit, quota) or no answer within 15 seconds shows a retry message.
+  - One send per 30 seconds per tab, so a member can't flood the quota.
 
 ## Privacy
 
 - `dataCollection` is set to collect no user info, cookies, headers, request bodies, query strings, database query data or local variables.
 - `src/lib/sentry-scrub.ts` is the second line of defence (`beforeSend` and `beforeBreadcrumb`). It removes tokens, keys and member ids from text, keeps only origin and path of URLs, drops console breadcrumbs, drops the user entirely, and drops offline and aborted-request noise. It is covered by `src/lib/sentry-scrub.test.ts`.
-- The privacy page must name Sentry (EU region) as a processor. The founder approves that wording.
+- Feedback is the one exception: it carries the sender's display name, app role (tag `role`) and own words, and the form tells them so. No email is sent. Feedback events skip `beforeSend`, so `sendFeedback` scrubs the text and URL itself.
+- The privacy page must name Sentry (EU region) as a processor, including for feedback. The founder approves that wording.
 
 ## Configuration
 
@@ -50,4 +55,7 @@ The Vite plugin uploads hidden source maps and deletes them afterwards. `scripts
 
 ## Alerts
 
-The project's default rule emails about high-priority new issues. Add more in Sentry once there is real traffic.
+- "Send a notification for high priority issues" (default) emails about high-priority new issues.
+- "Email on new member feedback" emails active members when a new feedback issue arrives.
+
+Sentry's feedback spam filter is on. It archived test messages ("test… please ignore") but let a real report through. Check the archived feedback view now and then so a real report that was misjudged isn't missed.

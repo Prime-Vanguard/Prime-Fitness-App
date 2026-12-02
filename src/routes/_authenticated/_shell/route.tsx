@@ -38,10 +38,19 @@ import {
   type Workspace,
 } from "@/features/navigation/workspace";
 import { Button } from "@/components/ui/button";
+import { FeedbackDialog } from "@/features/feedback/feedback-dialog";
+import { feedbackAvailable } from "@/lib/sentry";
 
 export const Route = createFileRoute("/_authenticated/_shell")({ component: Shell });
 
 // This is an account/project-scoped presentation preference, never permission evidence.
+/** The highest role a member holds, sent with feedback instead of any contact details. */
+function feedbackRole(roles: readonly string[]): string {
+  return (
+    ["super_admin", "admin", "pod_leader", "coach"].find((role) => roles.includes(role)) ?? "member"
+  );
+}
+
 function readWorkspace(key: string): Workspace {
   try {
     return typeof window !== "undefined" && sessionStorage.getItem(key) === "staff"
@@ -64,6 +73,7 @@ function Shell() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const preferenceKey = `pf-workspace:${import.meta.env["VITE_SUPABASE_URL"]}:${user.id}`;
   const [sharedWorkspace, setSharedWorkspace] = useState(() => ({
     key: preferenceKey,
@@ -199,6 +209,7 @@ function Shell() {
     onSwitch: switchWorkspace,
     onClose: () => setMenuOpen(false),
     onSignOut: () => void signOut(),
+    onFeedback: feedbackAvailable() ? () => setFeedbackOpen(true) : undefined,
   };
 
   return (
@@ -369,6 +380,12 @@ function Shell() {
             />
           </div>
         </main>
+        <FeedbackDialog
+          open={feedbackOpen}
+          onOpenChange={setFeedbackOpen}
+          name={data?.profile?.display_name ?? undefined}
+          role={feedbackRole(data?.roles ?? [])}
+        />
 
         {!focused && workout?.session && (
           <Link
