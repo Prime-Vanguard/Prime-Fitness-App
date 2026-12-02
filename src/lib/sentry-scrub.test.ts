@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ErrorEvent } from "@sentry/tanstackstart-react";
 
-import { scrubBreadcrumb, scrubEvent, scrubText, scrubUrl } from "./sentry-scrub";
+import { appAssetUrl, scrubBreadcrumb, scrubEvent, scrubText, scrubUrl } from "./sentry-scrub";
 
 const jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.c2lnbmF0dXJlMTIzNDU2";
 const member = "123e4567-e89b-12d3-a456-426614174000";
@@ -48,6 +48,60 @@ describe("sentry scrubbing", () => {
     expect(event?.request).toBeUndefined();
     expect(event?.exception?.values?.[0]?.value).toBe("Details withheld");
     expect(event?.server_name).toBeUndefined();
+  });
+
+  it("keeps the app's own bundle files and debug ids so source maps apply", () => {
+    const asset = "https://prime-vanguard.github.io/Prime-Fitness-App/assets/index-AbC12_x.js";
+    const debugId = "1b2c3d4e-0000-4a1b-8c9d-abcdefabcdef";
+    const event = scrubEvent({
+      type: undefined,
+      exception: {
+        values: [
+          {
+            type: "TypeError",
+            value: "x",
+            stacktrace: {
+              frames: [
+                { abs_path: `${asset}?v=${jwt}`, filename: asset, lineno: 1, colno: 99 },
+                { filename: "chrome-extension://abc/inject.js", lineno: 2 },
+                { filename: `https://x.co/assets/${member}.js`, lineno: 3 },
+                { filename: "blob:https://x.co/123", lineno: 4 },
+              ],
+            },
+          },
+        ],
+      },
+      debug_meta: {
+        images: [
+          { type: "sourcemap", code_file: asset, debug_id: debugId },
+          { type: "sourcemap", code_file: "chrome-extension://abc/inject.js", debug_id: debugId },
+          { type: "sourcemap", code_file: asset, debug_id: "not-an-id" },
+        ],
+      },
+    } as ErrorEvent);
+    expect(event?.exception?.values?.[0]?.stacktrace?.frames).toEqual([
+      { filename: asset, abs_path: asset, lineno: 1, colno: 99 },
+      { filename: "[redacted]", lineno: 2 },
+      { filename: "[redacted]", lineno: 3 },
+      { filename: "[redacted]", lineno: 4 },
+    ]);
+    expect(event?.debug_meta).toEqual({
+      images: [{ type: "sourcemap", code_file: asset, debug_id: debugId }],
+    });
+    expect(JSON.stringify(event)).not.toContain(jwt);
+  });
+
+  it("keeps server build files from /.output/ on and redacts every other path", () => {
+    expect(appAssetUrl("/srv/prime/.output/server/chunks/nitro/nitro.mjs")).toBe(
+      "/.output/server/chunks/nitro/nitro.mjs",
+    );
+    expect(appAssetUrl("file:///home/ali/app/.output/server/index.mjs?x=1")).toBe(
+      "/.output/server/index.mjs",
+    );
+    expect(appAssetUrl("/srv/app/src/routes/today.tsx")).toBeNull();
+    expect(appAssetUrl(`/srv/.output/server/${member}.mjs`)).toBeNull();
+    expect(appAssetUrl("/srv/.output/server/../../etc/x.mjs")).toBeNull();
+    expect(appAssetUrl("node:internal/modules/run_main")).toBeNull();
   });
 
   it("drops aborted requests", () => {

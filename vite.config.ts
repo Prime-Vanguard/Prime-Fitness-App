@@ -53,8 +53,13 @@ export default defineConfig(({ command, mode }) => {
               authToken: sentryToken,
               sentryUrl: "https://de.sentry.io",
               ...(process.env["VITE_SENTRY_RELEASE"]
-                ? { release: { name: process.env["VITE_SENTRY_RELEASE"] } }
+                ? {
+                    // The Pages workflow marks the deploy after publishing, not at build time.
+                    release: { name: process.env["VITE_SENTRY_RELEASE"] },
+                  }
                 : {}),
+              // Explicit, so no source map is ever published even if the plugin's default changes.
+              sourcemaps: { filesToDeleteAfterUpload: ["./dist/**/*.map", "./.output/**/*.map"] },
               autoInstrumentMiddleware: false,
               telemetry: false,
             }),
