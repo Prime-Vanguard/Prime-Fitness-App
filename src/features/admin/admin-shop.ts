@@ -38,6 +38,47 @@ export function rewardInput(form: ReturnType<typeof emptyReward>) {
   const stock = inputNumber(form.stock, { label: "Stock", min: 0, max: 2147483647, integer: true });
   return { title_en, title_ar: title_ar || null, cost_pv, stock };
 }
+export { rewardImageUrl } from "@/features/rewards/reward-image";
+export function rewardDescription(text: string) {
+  const description = text.trim();
+  if (description.length > 500)
+    throw new Error("Reward descriptions must contain at most 500 characters.");
+  return description || null;
+}
+/** Save a reward's description and, optionally, a new image; the old image file is removed after. */
+export async function saveRewardDetails(
+  actor: string,
+  original: Reward,
+  text: string,
+  image: Blob | null,
+) {
+  await requireActiveAdmin(actor);
+  const description = rewardDescription(text);
+  const current = await supabase.from("rewards").select("*").eq("id", original.id).maybeSingle();
+  if (current.error) throw current.error;
+  if (!current.data || current.data.updated_at !== original.updated_at)
+    throw new Error("Reward changed. Refresh and review again.");
+  const path = image ? `${original.id}/${crypto.randomUUID()}.jpg` : original.image_path;
+  const images = supabase.storage.from("reward-images");
+  if (image && path) {
+    const up = await images.upload(path, image, { contentType: "image/jpeg" });
+    if (up.error) throw up.error;
+  }
+  const result = await supabase
+    .from("rewards")
+    .update({ description, image_path: path })
+    .eq("id", original.id)
+    .eq("updated_at", original.updated_at)
+    .select("*")
+    .maybeSingle();
+  if (result.error || !result.data) {
+    if (image && path) await images.remove([path]);
+    throw result.error ?? new Error("Reward changes were not confirmed. Refresh and review again.");
+  }
+  // ponytail: a failed removal leaves an unused public file; a storage sweep can collect them later.
+  if (image && original.image_path) await images.remove([original.image_path]);
+  return result.data;
+}
 export function loadRewards(signal: AbortSignal) {
   return fetchAll(
     (a, b) =>

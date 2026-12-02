@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import {
+  claimPhotoUrl,
   decidePvClaim,
   decisionInput,
   loadClaim,
@@ -75,6 +76,14 @@ export function PvClaimEditor({
   useEffect(() => {
     onDirty(id, !!note || status !== "approved" || !!pending || !!review);
   }, [id, note, status, pending, review, onDirty]);
+  const photo = useQuery({
+    queryKey: ["admin-pv-claim-photo", actor, id],
+    enabled: enabled && open && !!snapshot,
+    retry: false,
+    // The signed link lasts 10 minutes; refresh before it expires.
+    staleTime: 5 * 60000,
+    queryFn: () => claimPhotoUrl(id),
+  });
   const person = useQuery({
     queryKey: ["admin-pv-person", actor, snapshot?.member_id],
     enabled: enabled && open && !!snapshot,
@@ -260,6 +269,25 @@ export function PvClaimEditor({
               <p className="whitespace-pre-wrap break-words text-sm">
                 {snapshot.note || l("No evidence note was submitted.", "لم تُقدم ملاحظة دليل.")}
               </p>
+              {photo.data?.url && (
+                <a href={photo.data.url} target="_blank" rel="noreferrer" className="block">
+                  <img
+                    src={photo.data.url}
+                    alt={l("Photo proof from the member", "صورة الإثبات من العضو")}
+                    className="max-h-80 w-auto rounded-lg border border-border object-contain"
+                  />
+                </a>
+              )}
+              {photo.data && !photo.data.url && (
+                <p className="text-xs text-muted-foreground">
+                  {l("The photo didn't finish uploading.", "الصورة ماكملتش رفع.")}
+                </p>
+              )}
+              {photo.error && (
+                <p role="alert" className="text-xs text-destructive">
+                  {l("Couldn't load the photo.", "تعذر تحميل الصورة.")}
+                </p>
+              )}
             </section>
             {snapshot.review_note && (
               <section className="space-y-3 rounded-xl border border-border bg-card p-4">
