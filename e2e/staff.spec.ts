@@ -2355,6 +2355,25 @@ test("PV task management is separate, validates numbers and reviews visibility",
   await expect(editor).toHaveCount(0);
   await expect(row).toContainText("75 PV");
   await expect(row).toContainText("Share one accountability check-in.");
+  // Another admin changes the task: the stale edit is refused, then the next edit loads the current row.
+  backend.tables.pv_tasks!.find((r) => r.title_en === "New accountability task")!.description =
+    "Changed by another admin.";
+  await row.getByRole("button", { name: "Edit task", exact: true }).click();
+  await editor.getByLabel("PV points", { exact: true }).fill("80");
+  await editor.getByRole("button", { name: "Review task changes" }).click();
+  await changes.getByRole("button", { name: "Confirm changes" }).click();
+  await expect(changes.getByRole("alert")).toContainText("Task details changed");
+  await changes.getByRole("button", { name: "Keep editing" }).click();
+  await expect(changes).toHaveCount(0);
+  await editor.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(editor).toHaveCount(0);
+  await expect(row).toContainText("Changed by another admin.");
+  await row.getByRole("button", { name: "Edit task", exact: true }).click();
+  await expect(editor.getByRole("textbox", { name: "Description (optional)" })).toHaveValue(
+    "Changed by another admin.",
+  );
+  await page.keyboard.press("Escape");
+  await expect(editor).toHaveCount(0);
   expect(inserts).toBe(1);
   await page.getByRole("button", { name: "Create PV task", exact: true }).click();
   await expect(creator.getByLabel("Title (English)", { exact: true })).toHaveValue("");

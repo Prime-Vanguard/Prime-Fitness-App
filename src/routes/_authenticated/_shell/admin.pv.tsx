@@ -238,7 +238,10 @@ function Page() {
                     {locale === "ar"
                       ? claim.pv_tasks?.title_ar || claim.pv_tasks?.title_en
                       : claim.pv_tasks?.title_en}{" "}
-                    · <bdi className="text-gold">{claim.pv_tasks?.points ?? "—"} PV</bdi>
+                    ·{" "}
+                    <bdi className="text-gold">
+                      {claim.pv_ledger?.points ?? claim.pv_tasks?.points ?? "—"} PV
+                    </bdi>
                   </p>
                   <p className="max-w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-muted-foreground">
                     <bdi>{adminDate(claim.created_at, locale)}</bdi> · {statusName(claim.status)}

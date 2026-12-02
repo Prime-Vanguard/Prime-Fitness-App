@@ -279,6 +279,10 @@ export async function setPvTaskActive(actor: string, task: PvTask, active: boole
     .eq("title_en", task.title_en);
   update =
     task.title_ar == null ? update.is("title_ar", null) : update.eq("title_ar", task.title_ar);
+  update =
+    task.description == null
+      ? update.is("description", null)
+      : update.eq("description", task.description);
   const result = await update.select("*").maybeSingle();
   if (result.error) throw result.error;
   if (!result.data || result.data.active !== active)
