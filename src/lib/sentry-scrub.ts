@@ -61,16 +61,22 @@ function isOfflineNoise(event: ErrorEvent, hint?: EventHint): boolean {
 }
 
 /**
- * The app's own bundle files (`…/assets/<hashed name>.js`) are build output, not member data.
- * Keeping them lets Sentry apply uploaded source maps and group errors by code location.
+ * The app's own bundle files are build output, not member data: browser bundles
+ * (`…/assets/<hashed name>.js`) and the Node server build (`…/.output/server/….mjs`, kept from
+ * `/.output/` on so the host's folder names never leave the server). Keeping them lets Sentry
+ * apply uploaded source maps and group errors by code location.
  */
 export function appAssetUrl(url: unknown): string | null {
-  if (typeof url !== "string" || !/^https?:\/\//.test(url)) return null;
-  const clean = scrubUrl(url);
-  return /^https?:\/\/[^/]+(?:\/[\w.-]+)*\/assets\/[\w.-]+\.m?js$/.test(clean) &&
-    !clean.includes("[")
-    ? clean
-    : null;
+  if (typeof url !== "string") return null;
+  if (/^https?:\/\//.test(url)) {
+    const clean = scrubUrl(url);
+    return /^https?:\/\/[^/]+(?:\/[\w.-]+)*\/assets\/[\w.-]+\.m?js$/.test(clean) &&
+      !clean.includes("[")
+      ? clean
+      : null;
+  }
+  const server = /\/\.output\/server\/[\w./-]+\.m?js$/.exec(url.replace(/[?#].*$/, ""))?.[0];
+  return server && !server.includes("..") && scrubText(server) === server ? server : null;
 }
 
 const DEBUG_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -115,7 +121,8 @@ export function scrubEvent(event: ErrorEvent, hint?: EventHint): ErrorEvent | nu
           const asset = appAssetUrl(frame.abs_path) ?? appAssetUrl(frame.filename);
           return {
             ...(asset
-              ? { filename: asset, abs_path: asset, in_app: true }
+              ? // in_app is left to Sentry: after source maps, library code is marked as such.
+                { filename: asset, abs_path: asset }
               : { filename: "[redacted]" }),
             ...(typeof frame.lineno === "number" ? { lineno: frame.lineno } : {}),
             ...(typeof frame.colno === "number" ? { colno: frame.colno } : {}),

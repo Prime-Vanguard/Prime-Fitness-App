@@ -17,6 +17,11 @@ query removed), and `debug_meta` keeps only those files' debug ids. Every other 
 (extensions, `blob:`, anything with an id in it) stays `[redacted]`. This lets Sentry apply the
 uploaded source maps and group errors by code location, so each new bug is its own issue and
 triggers the new-issue alert. Bundle names are build output and carry no member data.
+Server frames keep only the part from `/.output/server/` on, so no machine path is sent.
+
+Uncaught browser errors that happen while the SDK is still loading (such as hydration errors)
+are queued, at most ten, and sent once it starts. No user is attached to events, so Sentry's
+"Users impacted" stays 0; the event count is the measure to watch.
 
 Errors go to the `prime-fitness-app` project in the `prime-vanguard` Sentry organisation, on the EU region (`de.sentry.io`). The free plan has no Session Replay, and the app does not use it: replays would record body photos, meals and measurements.
 
@@ -30,16 +35,16 @@ Errors go to the `prime-fitness-app` project in the `prime-vanguard` Sentry orga
 ## Privacy
 
 - `dataCollection` is set to collect no user info, cookies, headers, request bodies, query strings, database query data or local variables.
-- `src/lib/sentry-scrub.ts` is the second line of defence (`beforeSend` and `beforeBreadcrumb`). It removes tokens, keys and member ids from text, keeps only origin and path of URLs, drops console breadcrumbs, keeps only the opaque member id as the user, and drops offline and aborted-request noise. It is covered by `src/lib/sentry-scrub.test.ts`.
+- `src/lib/sentry-scrub.ts` is the second line of defence (`beforeSend` and `beforeBreadcrumb`). It removes tokens, keys and member ids from text, keeps only origin and path of URLs, drops console breadcrumbs, drops the user entirely, and drops offline and aborted-request noise. It is covered by `src/lib/sentry-scrub.test.ts`.
 - The privacy page must name Sentry (EU region) as a processor. The founder approves that wording.
 
 ## Configuration
 
-| Name                  | Where                                                   | Notes                                                                                                                                     |
-| --------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `VITE_SENTRY_DSN`     | build environment; `config/pages-public.json` for Pages | Public. Must be an EU ingest address.                                                                                                     |
-| `VITE_SENTRY_RELEASE` | CI (`github.sha`)                                       | Groups errors by commit.                                                                                                                  |
-| `SENTRY_AUTH_TOKEN`   | CI secret only, never `VITE_`                           | Uploads source maps and marks the deploy (`pages-staging` or `production`); without it, neither happens. Use a Sentry organisation token. |
+| Name                  | Where                                                   | Notes                                                                                                                                               |
+| --------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_SENTRY_DSN`     | build environment; `config/pages-public.json` for Pages | Public. Must be an EU ingest address.                                                                                                               |
+| `VITE_SENTRY_RELEASE` | CI (`github.sha`)                                       | Groups errors by commit.                                                                                                                            |
+| `SENTRY_AUTH_TOKEN`   | CI secret only, never `VITE_`                           | Uploads source maps at build time; the Pages workflow marks the `pages-staging` deploy only after publishing succeeds. Without it, neither happens. |
 
 The Vite plugin uploads hidden source maps and deletes them afterwards. `scripts/check-pages-output.mjs` fails the Pages build if a `.map` file, an auth token or a Sentry token marker is in `dist/client`.
 

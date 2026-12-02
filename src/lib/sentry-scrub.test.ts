@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ErrorEvent } from "@sentry/tanstackstart-react";
 
-import { scrubBreadcrumb, scrubEvent, scrubText, scrubUrl } from "./sentry-scrub";
+import { appAssetUrl, scrubBreadcrumb, scrubEvent, scrubText, scrubUrl } from "./sentry-scrub";
 
 const jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.c2lnbmF0dXJlMTIzNDU2";
 const member = "123e4567-e89b-12d3-a456-426614174000";
@@ -80,7 +80,7 @@ describe("sentry scrubbing", () => {
       },
     } as ErrorEvent);
     expect(event?.exception?.values?.[0]?.stacktrace?.frames).toEqual([
-      { filename: asset, abs_path: asset, in_app: true, lineno: 1, colno: 99 },
+      { filename: asset, abs_path: asset, lineno: 1, colno: 99 },
       { filename: "[redacted]", lineno: 2 },
       { filename: "[redacted]", lineno: 3 },
       { filename: "[redacted]", lineno: 4 },
@@ -89,6 +89,19 @@ describe("sentry scrubbing", () => {
       images: [{ type: "sourcemap", code_file: asset, debug_id: debugId }],
     });
     expect(JSON.stringify(event)).not.toContain(jwt);
+  });
+
+  it("keeps server build files from /.output/ on and redacts every other path", () => {
+    expect(appAssetUrl("/srv/prime/.output/server/chunks/nitro/nitro.mjs")).toBe(
+      "/.output/server/chunks/nitro/nitro.mjs",
+    );
+    expect(appAssetUrl("file:///home/ali/app/.output/server/index.mjs?x=1")).toBe(
+      "/.output/server/index.mjs",
+    );
+    expect(appAssetUrl("/srv/app/src/routes/today.tsx")).toBeNull();
+    expect(appAssetUrl(`/srv/.output/server/${member}.mjs`)).toBeNull();
+    expect(appAssetUrl("/srv/.output/server/../../etc/x.mjs")).toBeNull();
+    expect(appAssetUrl("node:internal/modules/run_main")).toBeNull();
   });
 
   it("drops aborted requests", () => {

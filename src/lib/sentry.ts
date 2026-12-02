@@ -1,8 +1,28 @@
 import { scrubBreadcrumb, scrubEvent } from "./sentry-scrub";
 
 // Loaded on demand so the SDK stays out of the first download. Errors reported while it
-// loads wait on this promise; errors thrown before initSentry() runs are not captured.
+// loads wait on this promise; uncaught browser errors in that window (such as hydration errors)
+// are queued below and sent once it is ready. Errors before initSentry() runs are not captured.
 let sdk: Promise<typeof import("@sentry/tanstackstart-react")> | undefined;
+
+const EARLY_LIMIT = 10;
+/** Holds uncaught browser errors until the SDK's own handlers take over. */
+export function queueEarlyErrors(): () => unknown[] {
+  if (typeof window === "undefined") return () => [];
+  const early: unknown[] = [];
+  const keep = (error: unknown) => {
+    if (early.length < EARLY_LIMIT) early.push(error);
+  };
+  const onError = (event: ErrorEvent) => keep(event.error ?? new Error(event.message));
+  const onRejection = (event: PromiseRejectionEvent) => keep(event.reason);
+  window.addEventListener("error", onError);
+  window.addEventListener("unhandledrejection", onRejection);
+  return () => {
+    window.removeEventListener("error", onError);
+    window.removeEventListener("unhandledrejection", onRejection);
+    return early;
+  };
+}
 
 function environment(): string {
   if (import.meta.env.MODE === "pages") return "pages-staging";
@@ -16,7 +36,10 @@ function environment(): string {
 export function initSentry(): void {
   const dsn = import.meta.env["VITE_SENTRY_DSN"];
   if (sdk || !dsn) return;
+  const takeEarlyErrors = queueEarlyErrors();
   sdk = import("@sentry/tanstackstart-react").then((Sentry) => {
+    // Stop queueing before init installs the SDK's handlers, so no error is sent twice.
+    const early = takeEarlyErrors();
     Sentry.init({
       dsn,
       environment: environment(),
@@ -40,6 +63,8 @@ export function initSentry(): void {
       beforeSend: scrubEvent,
       beforeBreadcrumb: scrubBreadcrumb,
     });
+    for (const error of early)
+      Sentry.captureException(error, { mechanism: { type: "onerror", handled: false } });
     return Sentry;
   });
 }
@@ -59,10 +84,6 @@ export function reportError(
       Sentry.captureException(error);
     }),
   );
-}
-
-export function setSentryMember(id: string | null): void {
-  void sdk?.then((Sentry) => Sentry.setUser(id ? { id } : null));
 }
 
 export function flushSentry(timeoutMs = 2000): Promise<boolean> {

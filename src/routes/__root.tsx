@@ -13,7 +13,6 @@ import { sessionCacheBoundary } from "@/lib/auth-session-cache";
 import { watchOfflineReauthentication } from "@/features/offline/offline-access";
 import { safeAuthRedirect } from "@/lib/auth-flow";
 import { appPath, stripAppBase } from "@/lib/app-path";
-import { setSentryMember } from "@/lib/sentry";
 
 import appCss from "../styles.css?url";
 import { PwaRegistration } from "@/components/pwa-registration";
@@ -112,8 +111,6 @@ function RootComponent() {
       else void router.invalidate();
     };
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      // The opaque member id lets one member's repeat errors be grouped; no email or name.
-      setSentryMember(session?.user?.id ?? null);
       const reset = boundary(event, session);
       if (!reset && event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED")
         return;

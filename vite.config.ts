@@ -54,13 +54,12 @@ export default defineConfig(({ command, mode }) => {
               sentryUrl: "https://de.sentry.io",
               ...(process.env["VITE_SENTRY_RELEASE"]
                 ? {
-                    release: {
-                      name: process.env["VITE_SENTRY_RELEASE"],
-                      // Marks when each build went out, so errors can be traced to a deploy.
-                      deploy: { env: pages ? "pages-staging" : "production" },
-                    },
+                    // The Pages workflow marks the deploy after publishing, not at build time.
+                    release: { name: process.env["VITE_SENTRY_RELEASE"] },
                   }
                 : {}),
+              // Explicit, so no source map is ever published even if the plugin's default changes.
+              sourcemaps: { filesToDeleteAfterUpload: ["./dist/**/*.map", "./.output/**/*.map"] },
               autoInstrumentMiddleware: false,
               telemetry: false,
             }),
