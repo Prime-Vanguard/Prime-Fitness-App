@@ -31,12 +31,14 @@ Errors go to the `prime-fitness-app` project in the `prime-vanguard` Sentry orga
 - Browser errors are captured by the SDK's global handlers and by the router's `defaultOnCatch` (route error boundaries). Server errors are captured in `src/start.ts` and `src/server.ts`.
 - `WorkoutSync` reports once per failure streak (four failed 15-second retries), never per attempt.
 - Use `reportError(error, { area, code, count })` for deliberate reports. Pass codes and counts only, never record contents, names or file names.
+- Any signed-in member can use "Send feedback" in the menu (`src/features/feedback/feedback-dialog.tsx`). It goes to Sentry User Feedback tagged `kind: bug` or `kind: idea`, with the page path. A bug report links to the last error the tab sent, if there is one.
 
 ## Privacy
 
 - `dataCollection` is set to collect no user info, cookies, headers, request bodies, query strings, database query data or local variables.
 - `src/lib/sentry-scrub.ts` is the second line of defence (`beforeSend` and `beforeBreadcrumb`). It removes tokens, keys and member ids from text, keeps only origin and path of URLs, drops console breadcrumbs, drops the user entirely, and drops offline and aborted-request noise. It is covered by `src/lib/sentry-scrub.test.ts`.
-- The privacy page must name Sentry (EU region) as a processor. The founder approves that wording.
+- Feedback is the one exception: it carries the sender's name, email and own words so the team can reply, and the form tells them so. Feedback events skip `beforeSend`, so `sendFeedback` scrubs the text and URL itself.
+- The privacy page must name Sentry (EU region) as a processor, including for feedback. The founder approves that wording.
 
 ## Configuration
 
