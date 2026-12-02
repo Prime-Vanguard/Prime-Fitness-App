@@ -80,7 +80,8 @@ export function WorkspaceNavigation({
   onSwitch: (workspace: Workspace) => void;
   onClose: () => void;
   onSignOut: () => void;
-  onFeedback: () => void;
+  /** Omitted when the build has no feedback channel; the menu item is hidden then. */
+  onFeedback?: (() => void) | undefined;
   drawer?: boolean;
 }) {
   const { t, locale, setLocale } = useI18n();
@@ -190,16 +191,18 @@ export function WorkspaceNavigation({
           <Globe aria-hidden className="size-4 shrink-0" />
           {ar ? "English" : "العربية"}
         </button>
-        <button
-          className={link}
-          onClick={() => {
-            onClose();
-            onFeedback();
-          }}
-        >
-          <MessageSquare aria-hidden className="size-4 shrink-0" />
-          {ar ? "أرسل ملاحظاتك" : "Send feedback"}
-        </button>
+        {onFeedback && (
+          <button
+            className={link}
+            onClick={() => {
+              onClose();
+              onFeedback();
+            }}
+          >
+            <MessageSquare aria-hidden className="size-4 shrink-0" />
+            {ar ? "أرسل ملاحظاتك" : "Send feedback"}
+          </button>
+        )}
         <button
           className={link}
           onClick={() => {

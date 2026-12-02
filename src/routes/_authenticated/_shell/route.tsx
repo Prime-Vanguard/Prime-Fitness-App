@@ -39,6 +39,7 @@ import {
 } from "@/features/navigation/workspace";
 import { Button } from "@/components/ui/button";
 import { FeedbackDialog } from "@/features/feedback/feedback-dialog";
+import { feedbackAvailable } from "@/lib/sentry";
 
 export const Route = createFileRoute("/_authenticated/_shell")({ component: Shell });
 
@@ -201,7 +202,7 @@ function Shell() {
     onSwitch: switchWorkspace,
     onClose: () => setMenuOpen(false),
     onSignOut: () => void signOut(),
-    onFeedback: () => setFeedbackOpen(true),
+    onFeedback: feedbackAvailable() ? () => setFeedbackOpen(true) : undefined,
   };
 
   return (

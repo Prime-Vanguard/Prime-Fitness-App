@@ -8,12 +8,13 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { useOnline } from "@/hooks/use-online";
 import { useI18n } from "@/lib/i18n";
-import { sendFeedback, type FeedbackKind } from "@/lib/sentry";
+import { sendFeedback, type FeedbackKind, type FeedbackResult } from "@/lib/sentry";
 
+const MESSAGE_MIN = 5;
 const MESSAGE_MAX = 2000;
 const feedbackSchema = z.object({
   kind: z.enum(["bug", "idea"]),
-  message: z.string().trim().min(5).max(MESSAGE_MAX),
+  message: z.string().trim().min(MESSAGE_MIN).max(MESSAGE_MAX),
 });
 
 /** Sends a bug report or idea to Sentry with the sender's name and email so the team can reply. */
@@ -34,24 +35,33 @@ export function FeedbackDialog({
   const [kind, setKind] = useState<FeedbackKind>("bug");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [problem, setProblem] = useState<Exclude<FeedbackResult, "sent">>();
   const valid = feedbackSchema.safeParse({ kind, message });
+  const tooShort = message.trim().length > 0 && message.trim().length < MESSAGE_MIN;
+
+  // A message from an earlier attempt shouldn't greet the member when they come back.
+  const change = (next: boolean) => {
+    if (!next) setProblem(undefined);
+    onOpenChange(next);
+  };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!valid.success || sending) return;
     setSending(true);
-    setFailed(false);
-    const sent = await sendFeedback({ ...valid.data, name, email }).catch(() => false);
+    setProblem(undefined);
+    const result = await sendFeedback({ ...valid.data, name, email }).catch(
+      () => "failed" as const,
+    );
     setSending(false);
-    if (!sent) return setFailed(true);
+    if (result !== "sent") return setProblem(result);
     toast.success(l("Feedback sent. Thank you.", "تم إرسال ملاحظتك. شكرًا لك."));
     setMessage("");
-    onOpenChange(false);
+    change(false);
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={change}>
       <DialogContent className="max-w-md">
         <DialogTitle>{l("Send feedback", "أرسل ملاحظاتك")}</DialogTitle>
         <DialogDescription>
@@ -96,19 +106,31 @@ export function FeedbackDialog({
               maxLength={MESSAGE_MAX}
               rows={5}
               required
+              aria-describedby={`${id}-hint`}
+              aria-invalid={tooShort || undefined}
             />
+            <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+              {tooShort
+                ? l("Write a few more words.", "اكتب كلمات أكثر قليلًا.")
+                : l("At least 5 characters.", "خمسة أحرف على الأقل.")}
+            </p>
           </div>
           {!online && (
             <p role="status" className="text-sm text-muted-foreground">
               {l("You're offline. Connect to send.", "أنت غير متصل. اتصل بالإنترنت للإرسال.")}
             </p>
           )}
-          {failed && (
+          {problem && (
             <p role="alert" className="text-sm text-destructive">
-              {l(
-                "Feedback wasn't sent. Check your connection and try again.",
-                "لم تُرسل ملاحظتك. تحقق من الاتصال وحاول مرة أخرى.",
-              )}
+              {problem === "wait"
+                ? l(
+                    "You just sent feedback. Wait half a minute before sending more.",
+                    "أرسلت ملاحظة للتو. انتظر نصف دقيقة قبل إرسال المزيد.",
+                  )
+                : l(
+                    "We couldn't confirm it was sent. Wait a moment, then try again.",
+                    "تعذر التأكد من الإرسال. انتظر قليلًا ثم حاول مرة أخرى.",
+                  )}
             </p>
           )}
           <Button type="submit" disabled={!valid.success || !online || sending}>
