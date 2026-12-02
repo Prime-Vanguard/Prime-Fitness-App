@@ -60,6 +60,21 @@ function isOfflineNoise(event: ErrorEvent, hint?: EventHint): boolean {
   return offline && OFFLINE_NOISE.some((pattern) => pattern.test(text));
 }
 
+/**
+ * The app's own bundle files (`…/assets/<hashed name>.js`) are build output, not member data.
+ * Keeping them lets Sentry apply uploaded source maps and group errors by code location.
+ */
+export function appAssetUrl(url: unknown): string | null {
+  if (typeof url !== "string" || !/^https?:\/\//.test(url)) return null;
+  const clean = scrubUrl(url);
+  return /^https?:\/\/[^/]+(?:\/[\w.-]+)*\/assets\/[\w.-]+\.m?js$/.test(clean) &&
+    !clean.includes("[")
+    ? clean
+    : null;
+}
+
+const DEBUG_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function scrubEvent(event: ErrorEvent, hint?: EventHint): ErrorEvent | null {
   if (isOfflineNoise(event, hint)) return null;
   // Rebuild rather than redact: SDK integrations can add unexpected payload fields.
@@ -96,14 +111,27 @@ export function scrubEvent(event: ErrorEvent, hint?: EventHint): ErrorEvent | nu
         : "Error",
       value: "Details withheld",
       stacktrace: {
-        frames: (value.stacktrace?.frames ?? []).map((frame) => ({
-          filename: "[redacted]",
-          ...(typeof frame.lineno === "number" ? { lineno: frame.lineno } : {}),
-          ...(typeof frame.colno === "number" ? { colno: frame.colno } : {}),
-        })),
+        frames: (value.stacktrace?.frames ?? []).map((frame) => {
+          const asset = appAssetUrl(frame.abs_path) ?? appAssetUrl(frame.filename);
+          return {
+            ...(asset
+              ? { filename: asset, abs_path: asset, in_app: true }
+              : { filename: "[redacted]" }),
+            ...(typeof frame.lineno === "number" ? { lineno: frame.lineno } : {}),
+            ...(typeof frame.colno === "number" ? { colno: frame.colno } : {}),
+          };
+        }),
       },
     })),
   };
+  // Debug ids tie the app's bundle files to their uploaded source maps.
+  const images = (event.debug_meta?.images ?? []).flatMap((image) => {
+    const file = appAssetUrl(image.code_file);
+    return image.type === "sourcemap" && file && DEBUG_ID.test(String(image.debug_id ?? ""))
+      ? [{ type: "sourcemap" as const, code_file: file, debug_id: String(image.debug_id) }]
+      : [];
+  });
+  if (images.length) clean.debug_meta = { images };
   clean.breadcrumbs = (event.breadcrumbs ?? []).flatMap((crumb) => {
     const safe = scrubBreadcrumb(crumb);
     return safe ? [safe] : [];

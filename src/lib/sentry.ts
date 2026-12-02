@@ -37,7 +37,6 @@ export function initSentry(): void {
       // Keep them disabled until an independently tested span allowlist exists.
       tracesSampleRate: 0,
       tracesSampler: () => 0,
-      beforeSendTransaction: () => null,
       beforeSend: scrubEvent,
       beforeBreadcrumb: scrubBreadcrumb,
     });

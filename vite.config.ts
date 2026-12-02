@@ -53,7 +53,13 @@ export default defineConfig(({ command, mode }) => {
               authToken: sentryToken,
               sentryUrl: "https://de.sentry.io",
               ...(process.env["VITE_SENTRY_RELEASE"]
-                ? { release: { name: process.env["VITE_SENTRY_RELEASE"] } }
+                ? {
+                    release: {
+                      name: process.env["VITE_SENTRY_RELEASE"],
+                      // Marks when each build went out, so errors can be traced to a deploy.
+                      deploy: { env: pages ? "pages-staging" : "production" },
+                    },
+                  }
                 : {}),
               autoInstrumentMiddleware: false,
               telemetry: false,

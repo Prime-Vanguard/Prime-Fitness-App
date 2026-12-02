@@ -6,9 +6,17 @@ The implementation now rebuilds events from an allowlist and drops user/request
 details, arbitrary error text, filenames and extensible context. Only fixed
 diagnostic codes/counts, numeric stack locations and safe transport status remain.
 Tracing and router tracing integration are disabled until a separately tested
-span privacy contract exists. Source-map resolution is consequently limited.
+span privacy contract exists.
 This supersedes the earlier scrubber/tracing description below; see the
 [security checkpoint](readiness/security-remediation-2026-11-15.md) for evidence.
+
+## Source maps and grouping — December 2026
+
+Stack frames keep their file only when it is the app's own bundle (`https://…/assets/<name>.js`,
+query removed), and `debug_meta` keeps only those files' debug ids. Every other file
+(extensions, `blob:`, anything with an id in it) stays `[redacted]`. This lets Sentry apply the
+uploaded source maps and group errors by code location, so each new bug is its own issue and
+triggers the new-issue alert. Bundle names are build output and carry no member data.
 
 Errors go to the `prime-fitness-app` project in the `prime-vanguard` Sentry organisation, on the EU region (`de.sentry.io`). The free plan has no Session Replay, and the app does not use it: replays would record body photos, meals and measurements.
 
@@ -27,11 +35,11 @@ Errors go to the `prime-fitness-app` project in the `prime-vanguard` Sentry orga
 
 ## Configuration
 
-| Name                  | Where                                                   | Notes                                               |
-| --------------------- | ------------------------------------------------------- | --------------------------------------------------- |
-| `VITE_SENTRY_DSN`     | build environment; `config/pages-public.json` for Pages | Public. Must be an EU ingest address.               |
-| `VITE_SENTRY_RELEASE` | CI (`github.sha`)                                       | Groups errors by commit.                            |
-| `SENTRY_AUTH_TOKEN`   | CI secret only, never `VITE_`                           | Uploads source maps; without it, no upload happens. |
+| Name                  | Where                                                   | Notes                                                                                                                                     |
+| --------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_SENTRY_DSN`     | build environment; `config/pages-public.json` for Pages | Public. Must be an EU ingest address.                                                                                                     |
+| `VITE_SENTRY_RELEASE` | CI (`github.sha`)                                       | Groups errors by commit.                                                                                                                  |
+| `SENTRY_AUTH_TOKEN`   | CI secret only, never `VITE_`                           | Uploads source maps and marks the deploy (`pages-staging` or `production`); without it, neither happens. Use a Sentry organisation token. |
 
 The Vite plugin uploads hidden source maps and deletes them afterwards. `scripts/check-pages-output.mjs` fails the Pages build if a `.map` file, an auth token or a Sentry token marker is in `dist/client`.
 

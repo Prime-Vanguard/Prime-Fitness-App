@@ -50,6 +50,47 @@ describe("sentry scrubbing", () => {
     expect(event?.server_name).toBeUndefined();
   });
 
+  it("keeps the app's own bundle files and debug ids so source maps apply", () => {
+    const asset = "https://prime-vanguard.github.io/Prime-Fitness-App/assets/index-AbC12_x.js";
+    const debugId = "1b2c3d4e-0000-4a1b-8c9d-abcdefabcdef";
+    const event = scrubEvent({
+      type: undefined,
+      exception: {
+        values: [
+          {
+            type: "TypeError",
+            value: "x",
+            stacktrace: {
+              frames: [
+                { abs_path: `${asset}?v=${jwt}`, filename: asset, lineno: 1, colno: 99 },
+                { filename: "chrome-extension://abc/inject.js", lineno: 2 },
+                { filename: `https://x.co/assets/${member}.js`, lineno: 3 },
+                { filename: "blob:https://x.co/123", lineno: 4 },
+              ],
+            },
+          },
+        ],
+      },
+      debug_meta: {
+        images: [
+          { type: "sourcemap", code_file: asset, debug_id: debugId },
+          { type: "sourcemap", code_file: "chrome-extension://abc/inject.js", debug_id: debugId },
+          { type: "sourcemap", code_file: asset, debug_id: "not-an-id" },
+        ],
+      },
+    } as ErrorEvent);
+    expect(event?.exception?.values?.[0]?.stacktrace?.frames).toEqual([
+      { filename: asset, abs_path: asset, in_app: true, lineno: 1, colno: 99 },
+      { filename: "[redacted]", lineno: 2 },
+      { filename: "[redacted]", lineno: 3 },
+      { filename: "[redacted]", lineno: 4 },
+    ]);
+    expect(event?.debug_meta).toEqual({
+      images: [{ type: "sourcemap", code_file: asset, debug_id: debugId }],
+    });
+    expect(JSON.stringify(event)).not.toContain(jwt);
+  });
+
   it("drops aborted requests", () => {
     const event = { exception: { values: [{ type: "AbortError", value: "aborted" }] } };
     expect(scrubEvent(event as ErrorEvent)).toBeNull();
