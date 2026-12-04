@@ -1,0 +1,15 @@
+// Cloudflare test host: an assets-only Worker serving the static build from the root path.
+// Workers Builds runs `npm run build:pages` with PAGES_BASE=/ and then deploys this.
+// See docs/cloudflare-hosting.md.
+{
+  "name": "prime-fitness-app",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./dist/client",
+    // Unknown paths (member detail pages, auth return URLs) get the app shell, which routes them.
+    "not_found_handling": "single-page-application",
+    "html_handling": "auto-trailing-slash",
+  },
+}

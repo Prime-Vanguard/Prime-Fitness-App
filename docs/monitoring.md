@@ -45,11 +45,12 @@ Errors go to the `prime-fitness-app` project in the `prime-vanguard` Sentry orga
 
 ## Configuration
 
-| Name                  | Where                                                   | Notes                                                                                                                                               |
-| --------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `VITE_SENTRY_DSN`     | build environment; `config/pages-public.json` for Pages | Public. Must be an EU ingest address.                                                                                                               |
-| `VITE_SENTRY_RELEASE` | CI (`github.sha`)                                       | Groups errors by commit.                                                                                                                            |
-| `SENTRY_AUTH_TOKEN`   | CI secret only, never `VITE_`                           | Uploads source maps at build time; the Pages workflow marks the `pages-staging` deploy only after publishing succeeds. Without it, neither happens. |
+| Name                      | Where                                                      | Notes                                                                                                                                               |
+| ------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_SENTRY_DSN`         | build environment; `config/pages-public.json` for Pages    | Public. Must be an EU ingest address.                                                                                                               |
+| `VITE_SENTRY_RELEASE`     | CI (`github.sha`); Cloudflare uses `WORKERS_CI_COMMIT_SHA` | Groups errors by commit.                                                                                                                            |
+| `VITE_SENTRY_ENVIRONMENT` | Optional; set by `scripts/pages-env.mjs`                   | `pages-staging`, `cloudflare-staging` (main) or `cloudflare-preview`. See [Cloudflare hosting](cloudflare-hosting.md).                              |
+| `SENTRY_AUTH_TOKEN`       | CI secret only, never `VITE_`                              | Uploads source maps at build time; the Pages workflow marks the `pages-staging` deploy only after publishing succeeds. Without it, neither happens. |
 
 The Vite plugin uploads hidden source maps and deletes them afterwards. `scripts/check-pages-output.mjs` fails the Pages build if a `.map` file, an auth token or a Sentry token marker is in `dist/client`.
 

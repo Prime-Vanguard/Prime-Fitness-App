@@ -1,9 +1,10 @@
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { resolve, sep, extname } from "node:path";
+import { pagesBase } from "./pages-base.mjs";
 
 const root = resolve("dist/client");
-const base = "/Prime-Fitness-App/";
+const base = pagesBase();
 const types = {
   ".html": "text/html",
   ".js": "text/javascript",
@@ -59,6 +60,4 @@ createServer(async (request, response) => {
   } catch {
     response.writeHead(500).end("Static preview failed");
   }
-}).listen(3174, "127.0.0.1", () =>
-  console.log("Pages preview: http://127.0.0.1:3174/Prime-Fitness-App/"),
-);
+}).listen(3174, "127.0.0.1", () => console.log(`Pages preview: http://127.0.0.1:3174${base}`));

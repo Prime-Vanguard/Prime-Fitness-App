@@ -25,7 +25,8 @@ export default defineConfig(({ command, mode }) => {
     loadEnv(mode, process.cwd(), "SENTRY_")["SENTRY_AUTH_TOKEN"];
 
   return {
-    base: pages ? "/Prime-Fitness-App/" : "/",
+    // scripts/pages-env.mjs validates PAGES_BASE before it starts this build.
+    base: pages ? process.env["PAGES_BASE"] || "/Prime-Fitness-App/" : "/",
     server: { port: 3000 },
     resolve: {
       dedupe: ["react", "react-dom", "@tanstack/react-query", "@tanstack/query-core"],
@@ -54,7 +55,7 @@ export default defineConfig(({ command, mode }) => {
               sentryUrl: "https://de.sentry.io",
               ...(process.env["VITE_SENTRY_RELEASE"]
                 ? {
-                    // The Pages workflow marks the deploy after publishing, not at build time.
+                    // The deploy is marked after publishing (pages.yml, scripts/sentry-deploy.mjs).
                     release: { name: process.env["VITE_SENTRY_RELEASE"] },
                   }
                 : {}),

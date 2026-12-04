@@ -11,6 +11,7 @@ export default tseslint.config(
       "dist",
       ".output",
       ".vinxi",
+      ".wrangler",
       "artifacts/**",
       "test-results/**",
       "playwright-report/**",
