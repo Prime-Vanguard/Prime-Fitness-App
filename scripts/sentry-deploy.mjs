@@ -4,6 +4,8 @@
 const token = process.env.SENTRY_AUTH_TOKEN;
 const release = process.env.WORKERS_CI_COMMIT_SHA;
 const branch = process.env.WORKERS_CI_BRANCH;
+// Same name the build gave its events (scripts/pages-env.mjs), so deploys and errors line up.
+const environment = process.env.VITE_SENTRY_ENVIRONMENT || "cloudflare-staging";
 
 if (!token || !release || branch !== "main") {
   console.log(
@@ -16,12 +18,12 @@ if (!token || !release || branch !== "main") {
       {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ environment: "cloudflare-staging" }),
+        body: JSON.stringify({ environment }),
       },
     );
     console.log(
       response.ok
-        ? `Marked release ${release} as deployed to cloudflare-staging in Sentry.`
+        ? `Marked release ${release} as deployed to ${environment} in Sentry.`
         : `Sentry deploy not marked: HTTP ${response.status}.`,
     );
   } catch (error) {

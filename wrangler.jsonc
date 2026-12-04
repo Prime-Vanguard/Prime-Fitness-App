@@ -8,8 +8,10 @@
   "preview_urls": true,
   "assets": {
     "directory": "./dist/client",
-    // Unknown paths (member detail pages, auth return URLs) get the app shell, which routes them.
-    "not_found_handling": "single-page-application",
+    // Unknown paths get 404.html, which prepare-pages.mjs makes the app shell, so member detail
+    // pages still route. Unlike "single-page-application" mode, a missing JS chunk from an
+    // older version stays a 404 instead of being answered with HTML and a 200 status.
+    "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",
   },
 }

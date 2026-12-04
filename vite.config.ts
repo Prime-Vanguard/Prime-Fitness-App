@@ -24,9 +24,15 @@ export default defineConfig(({ command, mode }) => {
     process.env["SENTRY_AUTH_TOKEN"] ||
     loadEnv(mode, process.cwd(), "SENTRY_")["SENTRY_AUTH_TOKEN"];
 
+  // Same rule as scripts/pages-base.mjs, for builds started without npm run build:pages.
+  const pagesBase = process.env["PAGES_BASE"] || "/Prime-Fitness-App/";
+  if (pages && !/^\/(?:[\w-]+\/)*$/.test(pagesBase))
+    throw new Error(
+      "PAGES_BASE must start and end with a slash, for example / or /Prime-Fitness-App/.",
+    );
+
   return {
-    // scripts/pages-env.mjs validates PAGES_BASE before it starts this build.
-    base: pages ? process.env["PAGES_BASE"] || "/Prime-Fitness-App/" : "/",
+    base: pages ? pagesBase : "/",
     server: { port: 3000 },
     resolve: {
       dedupe: ["react", "react-dom", "@tanstack/react-query", "@tanstack/query-core"],

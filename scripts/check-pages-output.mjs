@@ -56,7 +56,9 @@ if (compiled.some((found) => !found)) {
 }
 const html = await readFile(join(root, "index.html"), "utf8");
 for (const match of html.matchAll(/(?:src|href)="(\/[^"\s]+)"/g)) {
-  if (!match[1].startsWith(base)) throw new Error(`Unscoped asset in Pages shell: ${match[1]}`);
+  // At the root base every path matches, so also reject one still built for the GitHub prefix.
+  if (!match[1].startsWith(base) || (base === "/" && match[1].startsWith("/Prime-Fitness-App/")))
+    throw new Error(`Asset path doesn't match the ${base} base in Pages shell: ${match[1]}`);
 }
 // A missing precache entry makes the service worker install fail, so offline use breaks.
 const worker = await readFile(join(root, "sw.js"), "utf8");

@@ -14,8 +14,10 @@ address is checked, then `pages.yml` and the subpath build are retired.
   one-year immutable cache for hashed files in `assets/`. Everything else uses Cloudflare's
   default (`max-age=0, must-revalidate`), so `index.html`, `sw.js` and the manifest are always
   checked for updates.
-- Unknown paths (member detail pages, auth return URLs) get the app shell with status 200
-  (`not_found_handling: single-page-application`). `/train` redirects to `/train/`, as on GitHub.
+- Unknown paths (member detail pages, auth return URLs) get `404.html`, which is the app shell, so
+  the app still routes them (`not_found_handling: 404-page`), exactly as on GitHub Pages. A missing
+  JavaScript file from an older version stays a 404 instead of returning HTML.
+  `/train` redirects to `/train/`, as on GitHub.
 - Sentry: the release is `WORKERS_CI_COMMIT_SHA`, and the environment is `cloudflare-staging` for
   `main` and `cloudflare-preview` for other branches. `VITE_SENTRY_ENVIRONMENT` overrides it.
 - Supabase URL, publishable key and Sentry DSN come from `config/pages-public.json`, as on GitHub
