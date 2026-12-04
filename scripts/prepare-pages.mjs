@@ -1,8 +1,10 @@
 import { readFile, writeFile, mkdir, access } from "node:fs/promises";
 import { join } from "node:path";
+import { pagesBase } from "./pages-base.mjs";
+import { securityHeaders } from "../src/lib/security-headers.ts";
 
 const root = "dist/client";
-const base = "/Prime-Fitness-App/";
+const base = pagesBase();
 let shell;
 for (const file of ["_shell.html", "_shell/index.html"]) {
   try {
@@ -31,6 +33,15 @@ for (const route of routes) {
 // GitHub serves this shell for dynamic member-detail URLs without redirecting or losing Auth fragments.
 await writeFile(join(root, "404.html"), shell);
 await writeFile(join(root, ".nojekyll"), "");
+// Cloudflare reads _headers and doesn't serve it; GitHub Pages ignores headers and serves it as a
+// plain file, which is harmless. Hashed bundles never change, so browsers may keep them a year.
+const headerLines = Object.entries({ ...securityHeaders, "X-Robots-Tag": "noindex" })
+  .map(([name, value]) => `  ${name}: ${value}`)
+  .join("\n");
+await writeFile(
+  join(root, "_headers"),
+  `/*\n${headerLines}\n\n${base}assets/*\n  Cache-Control: public, max-age=31536000, immutable\n`,
+);
 const manifest = JSON.parse(await readFile(join(root, "manifest.webmanifest"), "utf8"));
 manifest.id = base;
 manifest.scope = base;
@@ -40,7 +51,13 @@ manifest.icons = manifest.icons.map((icon) => ({
   src: base + icon.src.replace(/^\/+/, ""),
 }));
 await writeFile(join(root, "manifest.webmanifest"), JSON.stringify(manifest, null, 2) + "\n");
-for (const file of ["sw.js", "auth/index.html", "train/index.html", "reset-password/index.html"]) {
+for (const file of [
+  "sw.js",
+  "_headers",
+  "auth/index.html",
+  "train/index.html",
+  "reset-password/index.html",
+]) {
   await access(join(root, file));
 }
 console.log(`Prepared ${routes.size} static routes and the dynamic-route fallback under ${base}`);

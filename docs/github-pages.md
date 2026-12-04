@@ -1,5 +1,8 @@
 # GitHub Pages testing frontend
 
+Being replaced by the [Cloudflare test host](cloudflare-hosting.md), which serves the same build
+from the root path.
+
 Test address: `https://prime-vanguard.github.io/Prime-Fitness-App/`.
 The frontend uses the existing hosted Supabase project. GitHub Pages serves only
 `dist/client`; the generated server directory is never published.

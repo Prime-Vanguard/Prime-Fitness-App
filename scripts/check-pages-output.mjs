@@ -1,7 +1,8 @@
 import { access, readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
+import { pagesBase } from "./pages-base.mjs";
 const root = "dist/client";
-const base = "/Prime-Fitness-App/";
+const base = pagesBase();
 const publicEnv = Object.fromEntries(
   (await readFile(".env.pages.local", "utf8"))
     .split("\n")
@@ -55,8 +56,9 @@ if (compiled.some((found) => !found)) {
 }
 const html = await readFile(join(root, "index.html"), "utf8");
 for (const match of html.matchAll(/(?:src|href)="(\/[^"\s]+)"/g)) {
-  if (!match[1].startsWith("/Prime-Fitness-App/"))
-    throw new Error(`Unscoped asset in Pages shell: ${match[1]}`);
+  // At the root base every path matches, so also reject one still built for the GitHub prefix.
+  if (!match[1].startsWith(base) || (base === "/" && match[1].startsWith("/Prime-Fitness-App/")))
+    throw new Error(`Asset path doesn't match the ${base} base in Pages shell: ${match[1]}`);
 }
 // A missing precache entry makes the service worker install fail, so offline use breaks.
 const worker = await readFile(join(root, "sw.js"), "utf8");

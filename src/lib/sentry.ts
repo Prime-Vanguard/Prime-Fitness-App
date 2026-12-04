@@ -25,6 +25,9 @@ export function queueEarlyErrors(): () => unknown[] {
 }
 
 function environment(): string {
+  // Static builds name their host (pages-staging, cloudflare-staging, cloudflare-preview).
+  const named = import.meta.env["VITE_SENTRY_ENVIRONMENT"];
+  if (named) return named;
   if (import.meta.env.MODE === "pages") return "pages-staging";
   return import.meta.env.PROD ? "production" : "development";
 }

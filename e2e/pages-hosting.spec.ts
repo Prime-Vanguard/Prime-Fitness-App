@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { once } from "node:events";
 
-const base = "/Prime-Fitness-App/";
+const base = process.env["PAGES_BASE"] || "/Prime-Fitness-App/";
 for (const locale of ["en", "ar"] as const) {
   test(`selected older history downloads retain recent data and survive offline reload in ${locale}`, async ({
     page,

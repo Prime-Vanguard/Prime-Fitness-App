@@ -1,4 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
+
+const base = process.env["PAGES_BASE"] || "/Prime-Fitness-App/";
 export default defineConfig({
   testDir: "./e2e",
   testMatch: "pages-hosting.spec.ts",
@@ -17,7 +19,7 @@ export default defineConfig({
     ? undefined
     : {
         command: "node scripts/serve-pages.mjs",
-        url: "http://127.0.0.1:3174/Prime-Fitness-App/",
+        url: `http://127.0.0.1:3174${base}`,
         reuseExistingServer: false,
         timeout: 30000,
       },

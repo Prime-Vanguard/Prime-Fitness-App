@@ -102,6 +102,13 @@ jobs:
           VITE_SUPABASE_URL: https://prime-fitness-ci.supabase.invalid
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
       - run: npx playwright test --config=playwright.pages.config.ts --reporter=line,html
+      # Cloudflare serves the same build from the root path; its output checks must pass too.
+      - name: Build for the root path (Cloudflare)
+        run: npm run build:pages
+        env:
+          PAGES_BASE: /
+          VITE_SUPABASE_URL: https://prime-fitness-ci.supabase.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
       - name: Upload static-hosting diagnostics
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

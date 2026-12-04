@@ -1,0 +1,17 @@
+// Cloudflare test host: an assets-only Worker serving the static build from the root path.
+// Workers Builds runs `npm run build:pages` with PAGES_BASE=/ and then deploys this.
+// See docs/cloudflare-hosting.md.
+{
+  "name": "prime-fitness-app",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./dist/client",
+    // Unknown paths get 404.html, which prepare-pages.mjs makes the app shell, so member detail
+    // pages still route. Unlike "single-page-application" mode, a missing JS chunk from an
+    // older version stays a 404 instead of being answered with HTML and a 200 status.
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+  },
+}
