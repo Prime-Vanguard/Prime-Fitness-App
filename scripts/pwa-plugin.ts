@@ -14,7 +14,9 @@ export function pwaAssets(): Plugin {
       if (this.environment.name !== "client") return;
       const assets = [
         ...Object.keys(bundle)
-          .filter((name) => name.startsWith("assets/"))
+          // Source maps exist only until Sentry uploads and deletes them; precaching one makes the
+          // service worker install fail, which breaks offline use.
+          .filter((name) => name.startsWith("assets/") && !name.endsWith(".map"))
           .map((name) => `/${name}`),
         "/train",
         "/today",
